@@ -29,72 +29,55 @@
   .crash-mult{position:absolute;left:0;right:0;top:30%;pointer-events:none;
     font-size:56px;font-weight:900;letter-spacing:-.01em;
     text-shadow:0 4px 26px rgba(0,0,0,.65);transition:color .25s ease}
+  /* 다이스·마인즈·크래시 플랫 테마 (첨부 화면: 어두운 남색 배경, 슬레이트 패널,
+     선명한 초록/빨강 단색. 네온 글로우·발광 그라데이션 없음.
+     룰렛은 flat-game 클래스가 없어 기존 UI 그대로) */
+  body.flat-game{background:#0d1b2a}
+  body.flat-game .stage{background:#0d1b2a;border-color:#1c2f42;box-shadow:none}
+  body.flat-game .stage.dice-win{border-color:#22e06c}
+  body.flat-game .stage.dice-lose{border-color:#f43f3a}
+  body.flat-game .info-card{background:#1c2f42;box-shadow:none}
+  body.flat-game .info-card .v.green{color:#22e06c}
+  body.flat-game button.act{background:#22e06c;color:#052e16;box-shadow:none}
+  body.flat-game button.ghost{background:#1c2f42;color:#d7e4f7;border-color:#2a4258}
+  body.flat-game .panel{background:#1c2f42;border-color:#2a4258;
+    box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  body.flat-game .result-card{border-color:#22e06c;background:#16283c}
+  body.flat-game .result-card.lose{border-color:#3a4d63;background:#16283c}
+  body.flat-game .result-mult{color:#22e06c;text-shadow:none}
+  body.flat-game .result-card.lose .result-mult{color:#8a97ad}
+  body.flat-game .result-card.lose .result-net{color:#f43f3a}
+  body.flat-game .crash-mult{text-shadow:none}
   /* 다이스 */
-  .stage{transition:box-shadow .45s ease,border-color .45s ease}
-  .stage.dice-win{border-color:#2fbf71;
-    box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 42px rgba(47,191,113,.45),inset 0 0 32px rgba(47,191,113,.14)}
-  .stage.dice-lose{border-color:#c0454e;
-    box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 42px rgba(192,69,78,.45),inset 0 0 32px rgba(192,69,78,.14)}
-  .dice-wrap{padding:26px 10px 18px}
-  .dice-side{display:inline-block;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:900;
-    letter-spacing:.1em;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;
-    box-shadow:0 6px 18px rgba(212,175,55,.3)}
+  .stage{transition:border-color .45s ease}
   .dice-num{font-size:76px;font-weight:900;line-height:1.08;margin:14px 0 6px;
-    font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-    text-shadow:0 4px 26px rgba(0,0,0,.65);transition:color .3s ease,text-shadow .3s ease}
-  .dice-num.win{color:#3ddc97;text-shadow:0 0 34px rgba(61,220,151,.75),0 4px 18px rgba(0,0,0,.6)}
-  .dice-num.lose{color:#ff6b6b;text-shadow:0 0 34px rgba(255,107,107,.75),0 4px 18px rgba(0,0,0,.6)}
-  .dice-gauge{position:relative;height:22px;margin:38px 4px 0;border-radius:11px;
-    border:1px solid var(--line);background:#0a1428;overflow:visible}
-  .dice-zone{position:absolute;top:0;bottom:0}
-  .dice-zone.win-zone{background:linear-gradient(180deg,rgba(47,191,113,.55),rgba(20,83,45,.65))}
-  .dice-zone.lose-zone{background:linear-gradient(180deg,rgba(192,69,78,.42),rgba(122,31,36,.55))}
-  .dice-zone:first-child{border-radius:11px 0 0 11px}
-  .dice-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:11px 0 0 11px;
-    background:linear-gradient(90deg,rgba(245,215,110,.25),rgba(245,215,110,.85))}
-  .dice-fill.win{background:linear-gradient(90deg,rgba(61,220,151,.3),#3ddc97)}
-  .dice-fill.lose{background:linear-gradient(90deg,rgba(255,107,107,.3),#ff6b6b)}
-  .dice-target{position:absolute;top:-7px;bottom:-7px;width:3px;margin-left:-1.5px;border-radius:2px;
-    background:var(--gold2);box-shadow:0 0 10px rgba(245,215,110,.9);z-index:2}
-  .dice-target-label{position:absolute;top:-32px;transform:translateX(-50%);white-space:nowrap;
-    font-size:12.5px;font-weight:900;color:var(--gold2)}
-  .dice-marker{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff,#eef3fb 45%,#aebdd4 80%,#66788f);
-    border:2px solid var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.6);z-index:3}
-  .dice-marker.win{border-color:#3ddc97;box-shadow:0 0 16px rgba(61,220,151,.95)}
-  .dice-marker.lose{border-color:#ff6b6b;box-shadow:0 0 16px rgba(255,107,107,.95)}
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;transition:color .3s ease}
+  .dice-num.win{color:#22e06c}
+  .dice-num.lose{color:#f43f3a}
   .dice-scale{display:flex;justify-content:space-between;margin:9px 4px 0;
-    font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
-  .dice-legend{display:flex;justify-content:space-between;margin:14px 4px 2px;
-    font-size:13px;font-weight:900;letter-spacing:.08em}
-  .dice-legend .on{color:#3ddc97}.dice-legend .off{color:#8a5a5e}
-
-  /* 다이스 (첨부 화면) */
+    font-size:12px;font-weight:800;color:#7d90ad;font-variant-numeric:tabular-nums}
   .dice-head{display:flex;justify-content:space-between;align-items:center;
     padding:2px 4px 10px;font-size:15px;font-weight:800;color:#c7d2e4}
   .dice-head .mult{color:#e8eef8}
-  .dice-panel{background:#1b2a42;border-radius:18px;padding:34px 10px 30px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .dice-panel{background:#1c2f42;border-radius:18px;padding:34px 10px 30px}
   .dice-panel .dice-num{margin:0;font-size:84px}
   .dice-chip-row{position:relative;height:34px;margin:10px 2px 0}
   .dice-chip{position:absolute;top:0;transform:translateX(-50%);background:#fff;color:#14213a;
     font-size:15px;font-weight:900;padding:4px 12px;border-radius:9px;white-space:nowrap;
-    font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+    font-variant-numeric:tabular-nums}
   .dice-slider{position:relative;height:52px;margin:2px 2px 0;border-radius:26px;
-    background:#0a1428;padding:7px;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+    background:#0a1626;padding:7px}
   .dice-track{position:relative;height:100%;border-radius:19px;overflow:visible}
   .dice-track .zone{position:absolute;top:0;bottom:0}
-  .dice-track .zone.win{background:linear-gradient(180deg,#2ee66b,#12c94e)}
-  .dice-track .zone.lose{background:linear-gradient(180deg,#ff5a52,#f43f3a)}
+  .dice-track .zone.win{background:#22e06c}
+  .dice-track .zone.lose{background:#f43f3a}
   .dice-handle{position:absolute;top:50%;width:38px;height:38px;z-index:3;
-    transform:translate(-50%,-50%) rotate(45deg);border-radius:9px;
-    background:linear-gradient(135deg,#4d8dff,#2563eb);
-    box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+    transform:translate(-50%,-50%) rotate(45deg);border-radius:9px;background:#2563eb}
   .dice-handle::after{content:"";position:absolute;inset:9px;
     background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 7px);
     transform:rotate(-45deg)}
   .dice-rmark{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;z-index:2;
-    background:#fff;border-radius:2px;box-shadow:0 0 8px rgba(255,255,255,.9)}
+    background:#fff;border-radius:2px}
   .dice-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
   .info-card{background:#1b2a42;border-radius:16px;padding:14px 16px;text-align:left;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -110,32 +93,25 @@
   .hist-chip.green{background:#1e9e5a}
   .cards3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
   /* 마인즈 */
-  .mines-mult{font-size:52px;color:#2ee66b;font-weight:900;line-height:1.1;margin:8px 0 2px;
-    font-variant-numeric:tabular-nums;text-shadow:0 4px 26px rgba(0,0,0,.65);
-    transition:color .3s ease}
-  .mines-mult.win{color:var(--gold2)}
+  .mines-mult{font-size:52px;color:#22e06c;font-weight:900;line-height:1.1;margin:8px 0 2px;
+    font-variant-numeric:tabular-nums;transition:color .3s ease}
+  .mines-mult.win{color:#22e06c}
   .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
-    max-width:340px;margin:14px auto 6px;perspective:600px}
-  .mine-cell{aspect-ratio:1;border-radius:18px;display:flex;align-items:center;
-    justify-content:center;font-size:26px;border:1px solid var(--line);
-    background:linear-gradient(180deg,#1d3050,#12203a);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.35)}
-  .mine-cell.open{background:linear-gradient(180deg,#10233c,#0a1830);
-    border-color:#1e3a5f;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
-  .mine-cell .gem{color:#2ee66b;font-size:30px;line-height:1;
-    text-shadow:0 0 14px rgba(46,230,107,.85)}
-  .mine-cell.mine{background:linear-gradient(180deg,#3a2c08,#241a02);
-    border-color:var(--gold)}
-  .mine-cell.hit{background:linear-gradient(180deg,#7a1f24,#4a1114);
-    border-color:#ff6b6b;box-shadow:0 0 22px rgba(255,107,107,.65)}
-  .mine-cell.flip{animation:mineFlip .45s ease}
-  @keyframes mineFlip{0%{transform:rotateY(90deg) scale(.85)}
-    60%{transform:rotateY(-12deg) scale(1.06)}100%{transform:none}}
-  .stage.gold-wave::after{content:"";position:absolute;inset:0;border-radius:22px;
-    pointer-events:none;background:radial-gradient(circle at 50% 45%,
-    rgba(245,215,110,.55),transparent 65%);animation:goldWave .9s ease forwards}
-  @keyframes goldWave{0%{opacity:0;transform:scale(.6)}
-    35%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+    max-width:340px;margin:14px auto 6px;perspective:700px}
+  /* 타일 3D 뒤집기: 앞면(닫힌 타일)/뒷면(보석·지뢰)을 backface-visibility로 숨기고
+     .flipped가 붙으면 inner가 rotateY(180deg)로 뒤집힌다 */
+  .mine-cell{aspect-ratio:1;position:relative;font-size:26px;perspective:700px}
+  .mine-inner{position:absolute;inset:0;transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;will-change:transform;
+    transition:transform .45s cubic-bezier(.35,.15,.25,1)}
+  .mine-cell.flipped .mine-inner{transform:rotateY(180deg)}
+  .mine-face{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;
+    justify-content:center;border:1px solid #2a4258;background:#1c2f42;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .mine-face.back{transform:rotateY(180deg);background:#12263c;border-color:#1c2f42}
+  .mine-face.back.is-mine{background:#2b2110;border-color:#8a6d1c}
+  .mine-face.back.is-hit{background:#4a1114;border-color:#f43f3a}
+  .mine-cell .gem{color:#22e06c;font-size:30px;line-height:1}
   .status{min-height:24px;margin-top:12px;color:var(--muted);font-size:14px;font-weight:700}
   .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   button.act{border:0;border-radius:14px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;
@@ -183,7 +159,8 @@
   .result-net{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
   @media (prefers-reduced-motion:reduce){
-    .panel,.dim{transition:none}.stage.shake{animation:none}}
+    .panel,.dim{transition:none}.stage.shake{animation:none}
+    .mine-inner{transition:none}}
 </style>
 </head>
 <body>
@@ -384,6 +361,7 @@ function spinEase(t, power) {
 function playRoulette(result, demoPayout, demoBet) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playRoulette(result, demoPayout, demoBet);
+  document.body.classList.remove("flat-game");
   $("stage").classList.remove("dice-win", "dice-lose");
   const seg = 360 / 37, C = 170;
   let pockets = "";
@@ -566,10 +544,11 @@ function finishRoulette(result, demoPayout, demoBet) {
    월드 좌표에서 곡선을 계속 그리고, 카메라가 머리(head)를 따라가며
    스크롤 + 줌아웃한다. 벽에 막히지 않고 곡선이 화면 밖으로 나가지 않는다.
    y는 배수의 거듭제곱이라 직선이 아닌 위로 휘는 부드러운 곡선이 된다. */
-function crashColor(m) { return "#2ee66b"; }
+function crashColor(m) { return "#22e06c"; }
 function playCrash(crashAt, cashoutAt, demoAmount) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playCrash(crashAt, cashoutAt, demoAmount);
+  document.body.classList.add("flat-game");
   $("stage").classList.remove("dice-win", "dice-lose");
   $("stage").innerHTML =
     `<canvas id="cv" width="680" height="540"></canvas>
@@ -622,14 +601,12 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     const sy = wy => ay + (wy - cam.cy) * cam.s;
 
     ctx.clearRect(0, 0, W, H);
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0d1830"); bg.addColorStop(1, "#070d1a");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#1c2f42"; ctx.fillRect(0, 0, W, H);
 
     // 스크롤되는 그리드: 세로 = 1초 간격, 가로 = 배수 눈금
     ctx.lineWidth = 1; ctx.font = "600 18px sans-serif";
     const wxMin = cam.cx - ax / cam.s, wxMax = cam.cx + (W - ax) / cam.s;
-    ctx.strokeStyle = "#18294a"; ctx.fillStyle = "#54688c";
+    ctx.strokeStyle = "#22364e"; ctx.fillStyle = "#7d90ad";
     for (let sSec = Math.max(0, Math.floor(wxMin / 150)); sSec * 150 <= wxMax; sSec++) {
       const x = sx(sSec * 150);
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
@@ -638,19 +615,19 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     [1, 1.5, 2, 3, 5, 8, 10, 15, 20, 30, 50, 80, 100, 200, 500, 1000].forEach(v => {
       const y = sy(worldY(v));
       if (y < -24 || y > H + 24) return;
-      ctx.strokeStyle = v === 1 ? "#2a3d63" : "#18294a";
+      ctx.strokeStyle = v === 1 ? "#2a4258" : "#22364e";
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      ctx.fillStyle = "#63769a"; ctx.fillText((v < 10 ? v.toFixed(1) : v) + "x", 10, y - 7);
+      ctx.fillStyle = "#7d90ad"; ctx.fillText((v < 10 ? v.toFixed(1) : v) + "x", 10, y - 7);
     });
     // 목표 배수 점선
     if (cashoutAt) {
       const y = sy(worldY(cashoutAt));
       if (y > -30 && y < H + 30) {
         ctx.save(); ctx.setLineDash([9, 8]);
-        ctx.strokeStyle = cashed ? "#3ddc97" : "#ff8c1a"; ctx.lineWidth = 2;
+        ctx.strokeStyle = cashed ? "#22e06c" : "#ff8c1a"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         ctx.restore();
-        ctx.fillStyle = cashed ? "#3ddc97" : "#ff8c1a";
+        ctx.fillStyle = cashed ? "#22e06c" : "#ff8c1a";
         ctx.font = "800 19px sans-serif";
         ctx.fillText("목표 " + cashoutAt.toFixed(2) + "x", W - 150, y - 10);
       }
@@ -672,32 +649,29 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       }
       ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
     };
-    const col = crashed ? "#ff5252" : crashColor(m);
+    const col = crashed ? "#f43f3a" : crashColor(m);
     const [ex, ey] = pts[pts.length - 1];
     // 곡선 아래 면적
     traceSmooth();
     ctx.lineTo(ex, H + 60); ctx.lineTo(pts[0][0], H + 60); ctx.closePath();
-    const grad = ctx.createLinearGradient(0, Math.max(0, ey - 60), 0, H);
-    grad.addColorStop(0, col + "4d"); grad.addColorStop(1, col + "00");
-    ctx.fillStyle = grad; ctx.fill();
-    // 글로우 트레일 + 코어
+    ctx.fillStyle = crashed ? "rgba(244,63,58,.10)" : "rgba(34,224,108,.10)";
+    ctx.fill();
+    // 단색 곡선 (글로우 트레일 없음)
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     traceSmooth();
-    ctx.strokeStyle = col; ctx.lineWidth = 11; ctx.globalAlpha = .22;
-    ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = 4.5; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = col; ctx.lineWidth = 4.5; ctx.stroke();
     // 캐시아웃 지점 마커 + 파동
     if (cashed && cashoutAt) {
       const cxp = sx(worldX(secAt(cashoutAt))), cyp = sy(worldY(cashoutAt));
       ctx.beginPath(); ctx.arc(cxp, cyp, 8, 0, 7);
-      ctx.fillStyle = "#3ddc97"; ctx.fill();
+      ctx.fillStyle = "#22e06c"; ctx.fill();
       ctx.strokeStyle = "#0b2e1d"; ctx.lineWidth = 2; ctx.stroke();
     }
     if (wave) {
       const wt = (now - wave.t0) / 900;
       if (wt < 1) {
         ctx.beginPath(); ctx.arc(wave.x, wave.y, 14 + wt * 130, 0, 7);
-        ctx.strokeStyle = `rgba(245,215,110,${.85 * (1 - wt)})`;
+        ctx.strokeStyle = `rgba(34,224,108,${.85 * (1 - wt)})`;
         ctx.lineWidth = 5 * (1 - wt) + 1; ctx.stroke();
       } else wave = null;
     }
@@ -713,15 +687,14 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
           ctx.fill();
         });
       }
-      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 8;
+      ctx.strokeStyle = "#f43f3a"; ctx.lineWidth = 8;
       const s = 17;
       ctx.beginPath();
       ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s);
       ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s); ctx.stroke();
     } else {
       ctx.beginPath(); ctx.arc(ex, ey, 9.5, 0, 7);
-      ctx.fillStyle = "#fff"; ctx.shadowColor = col; ctx.shadowBlur = 28; ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fff"; ctx.fill();
     }
     return [ex, ey];
   }
@@ -779,9 +752,9 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       const mult = $("mult");
       mult.textContent = "💥 " + crashAt.toFixed(2) + "x";
       $("cardMult").textContent = crashAt.toFixed(2) + "x";
-      $("cardMult").style.color = "#ff6b6b";
+      $("cardMult").style.color = "#f43f3a";
       $("cardPay").textContent = fmt(cashed ? bet * cashoutAt : 0) + "칩";
-      mult.style.color = "#ff6b6b";
+      mult.style.color = "#f43f3a";
       $("stage").classList.remove("shake"); void $("stage").offsetWidth;
       if (!reduced) $("stage").classList.add("shake");
       sfx("crash"); haptic("heavy");
@@ -828,6 +801,7 @@ function playDice(o) {
   const winWidth = chance;
   const loseLeft = side === "under" ? target : 0;
   const loseWidth = 100 - chance;
+  document.body.classList.add("flat-game");
   $("stage").classList.remove("dice-win", "dice-lose");
   $("stage").innerHTML =
     `<div class="dice-head"><span>${sideKor} ${target.toFixed(2)}</span>
@@ -870,7 +844,7 @@ function playDice(o) {
     chip.style.left = clamp(v, 6, 94) + "%";
     marker.style.left = v + "%";
     const inWin = side === "under" ? v < target : v > target;
-    num.style.color = inWin ? "#2ee66b" : "#ff5a52";
+    num.style.color = inWin ? "#22e06c" : "#f43f3a";
     if (t < 1) {
       // 숫자가 tickStep만큼 오를 때마다 햅틱 틱+틱 소리.
       // 감속할수록 같은 구간을 지나는 데 오래 걸려 간격이 길어지고,
@@ -885,7 +859,7 @@ function playDice(o) {
       rafId = requestAnimationFrame(frame);
     } else {
       playing = false;
-      num.style.color = won ? "#2ee66b" : "#ff5a52";
+      num.style.color = won ? "#22e06c" : "#f43f3a";
       $("stage").classList.add(won ? "dice-win" : "dice-lose");
       // 정지 딸깍 + 햅틱, 승리 시 긴 패턴, 결과음
       sfx("rattle", .09);
@@ -906,9 +880,9 @@ function playDice(o) {
 
 
 /* ---------- Mines (마인즈) ----------
-   봇에서 정산 완료된 결과를 재생만 한다: 연 칸이 순서대로 뒤집히며
-   배수 카운트업+햅틱 틱, 지뢰면 💥+흔들림+전체 공개,
-   캐시아웃이면 골드 파동+결과 패널. */
+   봇에서 정산 완료된 결과를 재생만 한다: 연 칸이 순서대로 3D flip으로
+   뒤집히며 배수 카운트업+햅틱 틱, 지뢰면 💥+흔들림+전체 flip 공개,
+   캐시아웃이면 결과 패널. */
 function minesMult(mines, opened) {
   if (opened <= 0) return 1;
   let num = 1, den = 1;
@@ -930,12 +904,15 @@ function playMines(o) {
   const won = o.win !== undefined ? !!o.win : payout > betAmt;
   const finalMult = Number(o.mult) || minesMult(mines, opened.length);
   const stage = $("stage");
-  stage.classList.remove("dice-win", "dice-lose", "gold-wave", "shake");
+  document.body.classList.add("flat-game");
+  stage.classList.remove("dice-win", "dice-lose", "shake");
   stage.innerHTML =
     `<div class="mines-mult" id="minesMult">1.00x</div>
      <div class="mines-grid" id="minesGrid">${
        Array.from({ length: 25 }, (_, i) =>
-         `<div class="mine-cell" id="mc${i}"></div>`).join("")}</div>
+         `<div class="mine-cell" id="mc${i}"><div class="mine-inner">` +
+         `<div class="mine-face front"></div>` +
+         `<div class="mine-face back"></div></div></div>`).join("")}</div>
      <div class="cards3">
        <div class="info-card"><div class="k">찾은 보석</div>
          <div class="v green" id="gemCount">0</div></div>
@@ -958,13 +935,25 @@ function playMines(o) {
       if (t < 1 && playing) requestAnimationFrame(step);
     })(t0);
   }
+  /* 타일 한 칸을 3D flip으로 공개: 뒷면에 내용·종류를 먼저 넣고
+     다음 프레임에 .flipped를 붙여 rotateY 전환이 재생되게 한다 */
+  function revealCell(c, kind, content, delay) {
+    const el = $("mc" + c);
+    if (!el || el.classList.contains("flipped")) return;
+    const back = el.querySelector(".mine-face.back");
+    back.classList.add(kind);
+    back.innerHTML = content;
+    const flip = () => el.classList.add("flipped");
+    if (delay) setTimeout(flip, delay);
+    else requestAnimationFrame(() => requestAnimationFrame(flip));
+  }
   function revealAll() {
-    pos.forEach(c => {
-      const el = $("mc" + c);
-      if (c === hit) { el.className = "mine-cell hit flip"; el.textContent = "💥"; }
-      else if (!el.classList.contains("open")) {
-        el.className = "mine-cell mine flip"; el.textContent = "💣";
-      }
+    // 밟은 지뢰를 먼저, 나머지 지뢰는 짧은 간격으로 차례로 flip 공개
+    const cells = [...pos].filter(c => !$("mc" + c).classList.contains("flipped"));
+    cells.sort((a, b) => (b === hit) - (a === hit));
+    cells.forEach((c, i) => {
+      if (c === hit) revealCell(c, "is-hit", "💥", 0);
+      else revealCell(c, "is-mine", "💣", reduced ? 0 : Math.min(i * 40, 300));
     });
   }
   function finish() {
@@ -978,7 +967,6 @@ function playMines(o) {
       revealAll();
       multEl.classList.add("win");
       multEl.textContent = finalMult.toFixed(2) + "x";
-      stage.classList.add("gold-wave");
       sfx("cashout"); haptic("success");
       $("status").textContent = `🎉 ${finalMult.toFixed(2)}x 캐시아웃`;
     }
@@ -994,9 +982,7 @@ function playMines(o) {
     if (!playing) return;
     if (idx >= opened.length) { finish(); return; }
     const cell = opened[idx++];
-    const el = $("mc" + cell);
-    el.className = "mine-cell open flip";
-    el.innerHTML = '<span class="gem">◆</span>';
+    revealCell(cell, "is-gem", '<span class="gem">◆</span>', 0);
     sfx("mtick"); haptic("light");
     countMult(minesMult(mines, idx));
     $("gemCount").textContent = idx;
