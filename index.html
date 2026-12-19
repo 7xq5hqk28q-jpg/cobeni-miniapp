@@ -21,7 +21,7 @@
   .wrap{max-width:430px;margin:0 auto;padding:14px 16px 26px;text-align:center;
     min-height:100dvh;display:flex;flex-direction:column}
   .stage{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line);border-radius:22px;padding:14px 12px 12px;
+    border:1px solid var(--line);border-radius:14px;padding:14px 12px 12px;
     box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
   .stage.shake{animation:shake .5s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}
@@ -62,7 +62,7 @@
   .dice-head{display:flex;justify-content:space-between;align-items:center;
     padding:2px 4px 10px;font-size:15px;font-weight:800;color:#c7d2e4}
   .dice-head .mult{color:#e8eef8}
-  .dice-panel{background:#1c2f42;border-radius:18px;padding:34px 10px 30px}
+  .dice-panel{background:#1c2f42;border-radius:12px;padding:34px 10px 30px}
   .dice-panel .dice-num{margin:0;font-size:84px}
   .dice-chip-row{position:relative;height:34px;margin:10px 2px 0}
   .dice-chip{position:absolute;top:0;transform:translateX(-50%);background:#fff;color:#14213a;
@@ -82,7 +82,7 @@
   .dice-rmark{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;z-index:2;
     background:#fff;border-radius:2px}
   .dice-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
-  .info-card{background:#1b2a42;border-radius:16px;padding:14px 16px;text-align:left;
+  .info-card{background:#1b2a42;border-radius:12px;padding:14px 16px;text-align:left;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
   .info-card .k{font-size:14px;color:#93a5c2;font-weight:700}
   .info-card .v{font-size:23px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -108,7 +108,7 @@
     -webkit-transform-style:preserve-3d;will-change:transform;
     transition:transform .45s cubic-bezier(.35,.15,.25,1)}
   .mine-cell.flipped .mine-inner{transform:rotateY(180deg)}
-  .mine-face{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;
+  .mine-face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;
     justify-content:center;border:1px solid #2a4258;background:#1c2f42;
     backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .mine-face.back{transform:rotateY(180deg);background:#12263c;border-color:#1c2f42}
@@ -133,7 +133,7 @@
     opacity:0;pointer-events:none;
     transition:transform .45s cubic-bezier(.2,1.15,.35,1),opacity .3s ease;
     background:linear-gradient(180deg,#1a2b4d,#0e1930);
-    border:1px solid var(--line);border-radius:24px;
+    border:1px solid var(--line);border-radius:14px;
     padding:22px 20px 20px;text-align:center;
     box-shadow:0 24px 60px rgba(0,0,0,.6)}
   .panel.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
@@ -152,7 +152,7 @@
   .panel .net{font-size:21px;font-weight:800;margin-top:12px}
   .net.win{color:#3ddc97}.net.lose{color:#ff7b7b}
   .panel .btns{margin-top:18px}
-  .result-card{border:2px solid #2ee66b;border-radius:20px;padding:26px 18px 22px;
+  .result-card{border:2px solid #2ee66b;border-radius:14px;padding:26px 18px 22px;
     background:rgba(46,230,107,.05)}
   .result-card.lose{border-color:#5b6b84;background:rgba(255,255,255,.02)}
   .result-mult{font-size:58px;font-weight:800;color:#2ee66b;line-height:1.05;
@@ -344,7 +344,7 @@ function hidePanel() { $("dim").classList.remove("on"); $("panel").classList.rem
 const ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const REDS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const colorOf = n => n === 0 ? "GREEN" : REDS.has(n) ? "RED" : "BLACK";
-const fillOf  = n => n === 0 ? "#1e9e5a" : REDS.has(n) ? "#b71f2b" : "#1a2334";
+const fillOf  = n => n === 0 ? "#1faa59" : REDS.has(n) ? "#d92b2b" : "#151d2b";
 function polar(cx, cy, r, deg) {
   const a = (deg - 90) * Math.PI / 180;
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -364,98 +364,31 @@ function spinEase(t, power) {
 function playRoulette(result, demoPayout, demoBet) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playRoulette(result, demoPayout, demoBet);
-  document.body.classList.remove("flat-game");
+  document.body.classList.add("flat-game");
   $("stage").classList.remove("dice-win", "dice-lose");
   const seg = 360 / 37, C = 170;
   let pockets = "";
   ORDER.forEach((n, i) => {
     const a0 = i * seg, mid = a0 + seg / 2;
     const [tx, ty] = polar(C, C, 134, mid);
-    pockets += `<path data-n="${n}" d="${wedge(C,C,100,156,a0+0.45,a0+seg-0.45)}" fill="${fillOf(n)}" stroke="#c9a227" stroke-width=".7"/>`
-      + `<text x="${tx}" y="${ty}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})" style="text-shadow:0 1px 2px rgba(0,0,0,.8)">${n}</text>`;
+    pockets += `<path data-n="${n}" d="${wedge(C,C,100,156,a0+0.45,a0+seg-0.45)}" fill="${fillOf(n)}" stroke="#0d1b2a" stroke-width="1"/>`
+      + `<text x="${tx}" y="${ty}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})">${n}</text>`;
   });
-  // 림의 디플렉터(다이아몬드)와 나사 — 입체 디테일
-  let deflectors = "";
-  for (let i = 0; i < 8; i++) {
-    const [dx, dy] = polar(C, C, 162, i * 45 + 22.5);
-    deflectors += `<rect x="${dx-3.4}" y="${dy-3.4}" width="6.8" height="6.8" rx="1.2"
-      transform="rotate(45 ${dx} ${dy})" fill="url(#metal)" stroke="#5c470e" stroke-width=".6"/>`;
-  }
   $("stage").innerHTML =
     `<svg viewBox="0 0 340 348" role="img" aria-label="룰렛 휠">
-       <defs>
-         <radialGradient id="rim" cx="42%" cy="34%" r="78%">
-           <stop offset="0%" stop-color="#ffe9a3"/><stop offset="38%" stop-color="#e8c85a"/>
-           <stop offset="72%" stop-color="#b8912a"/><stop offset="100%" stop-color="#6e5410"/>
-         </radialGradient>
-         <radialGradient id="bowl" cx="46%" cy="38%" r="75%">
-           <stop offset="0%" stop-color="#24365c"/><stop offset="62%" stop-color="#131f3a"/>
-           <stop offset="100%" stop-color="#070d1c"/>
-         </radialGradient>
-         <radialGradient id="dome" cx="38%" cy="30%" r="80%">
-           <stop offset="0%" stop-color="#fff3c4"/><stop offset="45%" stop-color="#e8c85a"/>
-           <stop offset="100%" stop-color="#7a5f14"/>
-         </radialGradient>
-         <radialGradient id="metal" cx="35%" cy="30%" r="85%">
-           <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#c7d2e4"/>
-           <stop offset="100%" stop-color="#5d6c84"/>
-         </radialGradient>
-         <radialGradient id="ballG" cx="34%" cy="28%" r="82%">
-           <stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#eef3fb"/>
-           <stop offset="78%" stop-color="#aebdd4"/><stop offset="100%" stop-color="#66788f"/>
-         </radialGradient>
-         <radialGradient id="shade" cx="50%" cy="50%" r="50%">
-           <stop offset="58%" stop-color="rgba(0,0,0,0)"/>
-           <stop offset="86%" stop-color="rgba(0,0,0,.16)"/>
-           <stop offset="100%" stop-color="rgba(0,0,0,.52)"/>
-         </radialGradient>
-         <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-           <stop offset="0%" stop-color="rgba(255,255,255,.30)"/>
-           <stop offset="34%" stop-color="rgba(255,255,255,.05)"/>
-           <stop offset="62%" stop-color="rgba(255,255,255,0)"/>
-           <stop offset="100%" stop-color="rgba(0,0,0,.28)"/>
-         </linearGradient>
-         <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-           <feGaussianBlur stdDeviation="5"/></filter>
-         <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%">
-           <feGaussianBlur stdDeviation="2.2"/></filter>
-       </defs>
-       <!-- 바닥 그림자 -->
-       <ellipse cx="${C}" cy="330" rx="148" ry="15" fill="rgba(0,0,0,.55)" filter="url(#soft)"/>
-       <!-- 원근: 살짝 기울인 타원으로 3D 느낌 -->
-       <g transform="translate(0 ${C}) scale(1 .945) translate(0 ${-C})">
-         <circle cx="${C}" cy="${C+7}" r="167" fill="#05080f"/>
-         <circle cx="${C}" cy="${C}" r="167" fill="url(#rim)"/>
-         <circle cx="${C}" cy="${C}" r="167" fill="url(#sheen)"/>
-         <circle cx="${C}" cy="${C}" r="159" fill="#0a1120"/>
-         <circle cx="${C}" cy="${C}" r="159" fill="none" stroke="rgba(0,0,0,.65)" stroke-width="3"/>
-         ${deflectors}
-         <g id="wheel">${pockets}
-           <circle cx="${C}" cy="${C}" r="99" fill="url(#bowl)" stroke="#c9a227" stroke-width="1.4"/>
-           <circle cx="${C}" cy="${C}" r="99" fill="url(#shade)"/>
-           <circle cx="${C}" cy="${C}" r="50" fill="url(#dome)" stroke="#5c470e" stroke-width="1"/>
-           <g stroke="#8a6d1c" stroke-width="4" stroke-linecap="round" opacity=".75">
-             <line x1="${C-40}" y1="${C}" x2="${C+40}" y2="${C}"/>
-             <line x1="${C}" y1="${C-40}" x2="${C}" y2="${C+40}"/>
-           </g>
-           <circle cx="${C}" cy="${C}" r="15" fill="url(#dome)" stroke="#5c470e"/>
-           <ellipse cx="${C-17}" cy="${C-24}" rx="25" ry="12" fill="rgba(255,255,255,.38)" filter="url(#soft2)"/>
-         </g>
-         <!-- 포켓 위 음영/하이라이트 오버레이 (휠과 함께 돌지 않는 빛) -->
-         <circle cx="${C}" cy="${C}" r="156" fill="url(#shade)" pointer-events="none"/>
-         <circle cx="${C}" cy="${C}" r="156" fill="url(#sheen)" pointer-events="none"/>
-         <ellipse id="ballShadow" rx="9" ry="5.5" fill="rgba(0,0,0,.5)" filter="url(#soft2)"/>
-         <circle id="ball" r="8.6" fill="url(#ballG)" stroke="#7d8ea8" stroke-width=".6"/>
+       <circle cx="${C}" cy="${C}" r="166" fill="#1c2f42"/>
+       <circle cx="${C}" cy="${C}" r="158" fill="#0d1b2a"/>
+       <g id="wheel">${pockets}
+         <circle cx="${C}" cy="${C}" r="99" fill="#16283c"/>
+         <circle cx="${C}" cy="${C}" r="52" fill="#1c2f42"/>
        </g>
-       <!-- 포인터 -->
-       <path d="M${C-13} 2 L${C+13} 2 L${C} 30 Z" fill="#ffffff" stroke="#aebdd4"
-             style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))"/>
-       <text id="center" x="${C}" y="${C-8}" fill="#ffffff" font-size="52" font-weight="900"
-             text-anchor="middle" dominant-baseline="middle" opacity="0"
-             style="text-shadow:0 3px 10px rgba(0,0,0,.7)"></text>
-       <text id="centerColor" x="${C}" y="${C+34}" fill="#ffffff" font-size="17" font-weight="900"
-             letter-spacing="3" text-anchor="middle" dominant-baseline="middle" opacity="0"
-             style="text-shadow:0 2px 8px rgba(0,0,0,.8)"></text>
+       <ellipse id="ballShadow" rx="9" ry="5.5" fill="rgba(0,0,0,.35)"/>
+       <circle id="ball" r="8.6" fill="#ffffff"/>
+       <path d="M${C-13} 2 L${C+13} 2 L${C} 30 Z" fill="#ffffff"/>
+       <text id="center" x="${C}" y="${C-8}" fill="#ffffff" font-size="52" font-weight="800"
+             text-anchor="middle" dominant-baseline="middle" opacity="0"></text>
+       <text id="centerColor" x="${C}" y="${C+34}" fill="#ffffff" font-size="16" font-weight="700"
+             letter-spacing="3" text-anchor="middle" dominant-baseline="middle" opacity="0"></text>
      </svg>
      <div class="cards2" id="rouletteCards">
        <div class="info-card"><div class="k">당첨 번호</div>
@@ -512,12 +445,7 @@ function playRoulette(result, demoPayout, demoBet) {
 function finishRoulette(result, demoPayout, demoBet) {
   const path = document.querySelector(`path[data-n="${result}"]`);
   if (path) {
-    path.setAttribute("stroke", "#f5d76e"); path.setAttribute("stroke-width", "3.4");
-    path.animate([
-      { filter: "drop-shadow(0 0 2px #d4af37)" },
-      { filter: "drop-shadow(0 0 14px #f5d76e)" },
-      { filter: "drop-shadow(0 0 6px #d4af37)" }
-    ], { duration: 700, iterations: 2, easing: "ease-in-out" });
+    path.setAttribute("stroke", "#ffffff"); path.setAttribute("stroke-width", "3");
   }
   const center = $("center");
   center.textContent = result; center.setAttribute("opacity", "1");
