@@ -494,6 +494,10 @@ const fmt = n => Math.round(n).toLocaleString("ko-KR");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+/* URL 파라미터 등 외부 문자열을 innerHTML에 넣을 때 쓰는 이스케이프.
+   파라미터는 허용 목록/숫자 변환이 원칙이고, 이건 이중 방어다. */
+const escHtml = s => String(s).replace(/[&<>"']/g,
+  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 /* ---------- 다국어: lang 파라미터 (ko/fil/id/pt/hi, 없으면 한국어) ----------
    글자만 번역한다. 애니메이션·연출·레이아웃은 바꾸지 않는다.
    봇이 featureText로 보내는 글자는 봇 쪽에서 이미 번역돼 온다. */
@@ -971,7 +975,7 @@ function showResultPanel(o) {
     : q.get("panel") === "rainbow" ? " skin-rainbow" : "";
   $("panel").innerHTML =
     `<div class="result-card${o.win ? "" : " lose"}${panelSkin}">
-       ${o.headline ? `<div class="result-head">${o.headline}</div>` : ""}
+       ${o.headline ? `<div class="result-head">${escHtml(o.headline)}</div>` : ""}
        <div class="result-mult" id="panelMult">0.00x</div>
        <div class="result-divider"></div>
        <div class="result-net" id="panelNet">${payText(0)}</div>
@@ -1706,22 +1710,28 @@ const SLOT_THEMES = {
   jackpot: { name: "👑 잭팟 슬롯", reels: 3,
              symbols: ["👑","💰","🏆","💎","🪙","🔱"] }
 };
-const escHtml = s => String(s).replace(/[&<>"']/g,
-  c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 function playSlot(o) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playSlot(o);
-  const kind = SLOT_THEMES[o.kind] ? o.kind : "fruit";
+  const kind = ["fruit", "bolt", "jackpot"].includes(o.kind)
+    ? o.kind : "fruit";
   const theme = SLOT_THEMES[kind], N = theme.reels;
   const pick = () => theme.symbols[Math.floor(Math.random() * theme.symbols.length)];
-  const finals = (o.reels || []).filter(s => s !== "").slice(0, N);
+  /* reels 파라미터는 이 종류의 실제 심볼 허용 목록으로만 받는다.
+     허용 목록 밖 값(조작 링크의 HTML 등)은 ❓로 바꿔 innerHTML에
+     그대로 들어가지 않게 한다. VS16(️) 유무 차이는 같은 심볼로 본다. */
+  const canonSym = s => theme.symbols.find(
+    sym => sym.replace(/\uFE0F/g, "") ===
+           String(s).replace(/\uFE0F/g, "")) || "❓";
+  const finals = (o.reels || []).filter(s => s !== "").slice(0, N)
+    .map(canonSym);
   while (finals.length < N) finals.push(pick());
   const betAmt = o.bet !== undefined ? o.bet : amount;
   const payout = o.payout !== undefined ? o.payout : Number(q.get("payout") || 0);
   const won = o.win !== undefined ? !!o.win : payout > betAmt;
   const effMult = Number(o.mult) > 0 ? Number(o.mult)
     : betAmt > 0 && payout > 0 ? payout / betAmt : 0;
-  const wild = !!o.wild || (o.reels || []).includes("🌈");
+  const wild = kind === "fruit" && (!!o.wild || finals.includes("🌈"));
   const feature = ["freespin","bonus","jackpot","nearmiss","wild"].includes(o.feature)
     ? o.feature : wild ? "wild" : "none";
   const featureText = o.featureText ? String(o.featureText) : "";
@@ -1767,7 +1777,7 @@ function playSlot(o) {
      <div class="slot-reels r${N}" id="slotReels">${strips.map((s, i) =>
        `<div class="slot-reel" id="sr${i}"><div class="slot-strip" id="ss${i}">${
          s.seq.map((sym, j) =>
-           `<div class="slot-sym${j === s.finalIdx ? " final" : ""}">${sym}</div>`
+           `<div class="slot-sym${j === s.finalIdx ? " final" : ""}">${escHtml(sym)}</div>`
          ).join("")}</div></div>`).join("")}
        <div class="slot-wild-expand" id="slotWild">
          <div class="bar">🌈🌈🌈🌈🌈</div></div></div>
@@ -2212,7 +2222,7 @@ const SHOP_DESC = {
     id: "Barismu di peringkat akan disorot.",
     pt: "Sua linha no ranking fica destacada.",
     hi: "रैंकिंग में आपकी पंक्ति उभरकर दिखेगी।" },
-  defense: { ko: "시즌 1위 방어 시간에 30분이 더해져요 (1위만 구매 가능).",
+  defense: { ko: "시즌 1위 방어 시간 30분(실효 점수 +30점)이 더해져요 (1위만 구매 가능, 시즌당 최대 180분).",
     fil: "Dagdag 30 minuto sa season rank 1 defense time (rank 1 lang ang makakabili).",
     id: "Tambah 30 menit waktu pertahanan peringkat 1 musim (hanya peringkat 1 yang bisa membeli).",
     pt: "+30 minutos no tempo de defesa do 1º lugar da temporada (só o 1º lugar pode comprar).",
@@ -2359,16 +2369,23 @@ function renderShop() {
   document.body.classList.add("shop-mode");
   const ui = SHOP_UI[LANG] || SHOP_UI.ko;
   document.title = ui.title.replace("🛒 ", "");
-  const idSet = v => new Set((v || "").split(",").map(s => s.trim()).filter(Boolean));
+  /* 상점 파라미터의 id는 카탈로그에 있는 것만 받는다
+     (조작 값·__proto__ 같은 키가 화면/객체에 닿지 않게). */
+  const isCatalogId = id =>
+    Object.prototype.hasOwnProperty.call(SHOP_BY_ID, id);
+  const idSet = v => new Set((v || "").split(",")
+    .map(s => s.trim()).filter(isCatalogId));
   const owned = idSet(q.get("owned")), equipped = idSet(q.get("equipped")),
         locked = idSet(q.get("locked"));
   const counts = {};
   (q.get("counts") || "").split(",").forEach(p => {
     const i = p.lastIndexOf(":");
-    if (i > 0) counts[p.slice(0, i).trim()] = Number(p.slice(i + 1)) || 0;
+    const id = i > 0 ? p.slice(0, i).trim() : "";
+    if (isCatalogId(id)) counts[id] = Number(p.slice(i + 1)) || 0;
   });
   const bal = Number(q.get("bal")) || 0, gems = Number(q.get("gems")) || 0;
-  const dealItem = SHOP_BY_ID[q.get("deal")] || null;
+  const dealItem = isCatalogId(q.get("deal"))
+    ? SHOP_BY_ID[q.get("deal")] : null;
   const dealPrice = Number(q.get("deal_price"));
   const dealEnds = Number(q.get("deal_ends")) || 0;
   const hasDeal = dealItem && Number.isFinite(dealPrice) && dealPrice >= 0;
