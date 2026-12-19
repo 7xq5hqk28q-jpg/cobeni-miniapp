@@ -551,11 +551,11 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
   const worldX = sec => sec * 150;
   const worldY = m => -300 * Math.asinh((Math.max(1, m) - 1) / 2);
   const secAt = m => durSec * Math.log(Math.max(1, m)) / logCrash;
-  let cashed = false, wave = null, lastTickInt = 1, particles = null;
+  let cashed = false, wave = null, lastTickInt = 1, particles = null, headTrail = [];
   // 배수 증가 햅틱: log 배수가 일정 구간 지날 때마다 틱 (숫자 상승에 동기화).
   // 구간 크기는 전체 길이에 맞춰 약 140ms 간격이 되게 잡고(고배수 과밀 방지),
   // 최소 간격 스로틀을 함께 걸어 체감되되 과하지 않게 한다.
-  const hapticLogStep = clamp(logCrash * 140 / DUR, .02, .09);
+  let hapticLogStep = clamp(logCrash * 140 / DUR, .02, .09);
   let nextHapticLog = hapticLogStep, lastHapticAt = 0;
   // 카메라: 머리 위치와 배율을 부드럽게 따라간다 ( critically damped lerp )
   const cam = { cx: 0, cy: 0, s: 1.05 };
@@ -601,8 +601,12 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       const y = sy(worldY(cashoutAt));
       if (y > -30 && y < H + 30) {
         ctx.save(); ctx.setLineDash([9, 8]);
-        ctx.strokeStyle = cashed ? "#22e06c" : "#ff8c1a"; ctx.lineWidth = 2;
+        const near = cashoutAt ? clamp(m / cashoutAt, 0, 1) : 0;
+        ctx.globalAlpha = cashed ? 1 : .45 + .55 * near;
+        ctx.strokeStyle = cashed ? "#22e06c" : "#ff8c1a";
+        ctx.lineWidth = 2 + near * 1.6;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        ctx.globalAlpha = 1;
         ctx.restore();
         ctx.fillStyle = cashed ? "#22e06c" : "#ff8c1a";
         ctx.font = "700 19px Pretendard, sans-serif";
@@ -664,13 +668,25 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
           ctx.fill();
         });
       }
-      ctx.strokeStyle = "#f43f3a"; ctx.lineWidth = 8;
+      // 크래시 빨간 꺾임: 머리에서 아래로 꺾여 떨어지는 선
+      ctx.strokeStyle = "#f43f3a"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ex, ey);
+      ctx.lineTo(ex + 34, ey + 42); ctx.lineTo(ex + 58, ey + 118); ctx.stroke();
+      ctx.lineWidth = 8;
       const s = 17;
       ctx.beginPath();
       ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s);
       ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s); ctx.stroke();
     } else {
-      ctx.beginPath(); ctx.arc(ex, ey, 9.5, 0, 7);
+      // 머리 점 잔상 (최근 위치가 옅게 남아 속도감) + 배수 따라 크기 증가
+      headTrail.push([ex, ey]); if (headTrail.length > 14) headTrail.shift();
+      headTrail.forEach(([tx2, ty2], i) => {
+        const f = i / headTrail.length;
+        ctx.beginPath(); ctx.arc(tx2, ty2, 3 + f * 6, 0, 7);
+        ctx.fillStyle = `rgba(34,224,108,${f * .30})`; ctx.fill();
+      });
+      ctx.beginPath();
+      ctx.arc(ex, ey, Math.min(14, 9.5 + Math.log2(Math.max(1, m)) * 1.4), 0, 7);
       ctx.fillStyle = "#fff"; ctx.fill();
     }
     return [ex, ey];
@@ -703,14 +719,19 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       }
       // 배수가 오르는 구간마다 햅틱 틱 (숫자 증가에 동기화, 최소 90ms 간격)
       const logM = logCrash * t;
+      // 목표 직전에는 햅틱 간격 단축 (긴장감)
+      const nearTarget = cashoutAt && !cashed && m >= cashoutAt * .75;
       if (logM >= nextHapticLog) {
-        while (nextHapticLog <= logM) nextHapticLog += hapticLogStep;
-        if (!intTicked && now - lastHapticAt >= 90) {
+        while (nextHapticLog <= logM)
+          nextHapticLog += nearTarget ? hapticLogStep * .45 : hapticLogStep;
+        if (!intTicked && now - lastHapticAt >= (nearTarget ? 45 : 90)) {
           lastHapticAt = now; haptic("light");
         }
       }
       if (cashoutAt && !cashed && m >= cashoutAt) {
         cashed = true; wave = { x: ex, y: ey, t0: now };
+        if (!reduced) { const f = $("winFlash");
+          f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
         sfx("cashout"); haptic("success");
         const net = Math.floor(bet * cashoutAt) - bet;
         $("status").innerHTML = `🎉 목표 ${cashoutAt.toFixed(2)}x 도달` +
