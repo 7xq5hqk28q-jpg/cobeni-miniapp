@@ -402,7 +402,7 @@ function playRoulette(result, demoPayout, demoBet) {
        <div class="hist-chips">${hist.slice(0, 10).map(n =>
          `<span class="hist-chip ${colorOf(n).toLowerCase()}">${n}</span>`).join("")}</div></div>`);
   } else $("rouletteCards").classList.add("one");
-  $("status").textContent = "휠이 돌고 있어요…";
+  $("status").textContent = "회전 중...";
   setGameButtons();
 
   const idx = ORDER.indexOf(result);
@@ -487,13 +487,13 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
      <div class="cards3">
        <div class="info-card"><div class="k">현재 배수</div>
          <div class="v green" id="cardMult">1.00x</div></div>
-       <div class="info-card"><div class="k">목표</div>
+       <div class="info-card"><div class="k">목표 배수</div>
          <div class="v">${cashoutAt ? cashoutAt.toFixed(2) + "x" : "-"}</div></div>
-       <div class="info-card"><div class="k">예상 지급</div>
+       <div class="info-card"><div class="k">정산 금액</div>
          <div class="v" id="cardPay">${fmt(demoAmount !== undefined ? demoAmount : amount)}칩</div></div>
      </div>`;
   $("status").textContent = cashoutAt
-    ? `목표 ${cashoutAt.toFixed(2)}x 도달하면 정산돼요` : "배수가 오르고 있어요…";
+    ? `목표 ${cashoutAt.toFixed(2)}x 도달하면 정산돼요` : "상승 중...";
   setGameButtons();
   const cv = $("cv"), ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
@@ -689,7 +689,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       $("stage").classList.remove("shake"); void $("stage").offsetWidth;
       if (!reduced) $("stage").classList.add("shake");
       sfx("crash"); haptic("heavy");
-      if (!cashed) $("status").textContent = "크래시 지점에서 터졌어요";
+      if (!cashed) $("status").textContent = "💥 크래시";
       rafId = requestAnimationFrame(frame);
     } else if (now - crashShownAt < (reduced ? 60 : 800)) {
       draw(crashAt, durSec, true, now);  // 카메라가 마저 따라와 멈추는 동안 파티클 재생
@@ -702,7 +702,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
         badgeClass: cashed ? "gold" : "gray",
         headline: cashed ? `🎉 ${cashoutAt.toFixed(2)}x 정산` : `💥 ${crashAt.toFixed(2)}x 크래시`,
         win: cashed, payout, net: payout - bet, bet,
-        extra: [{ k: "크래시 지점", v: crashAt.toFixed(2) + "x" }]
+        extra: [{ k: "크래시", v: crashAt.toFixed(2) + "x" }]
       });
     }
   }
@@ -736,7 +736,7 @@ function playDice(o) {
   $("stage").classList.remove("dice-win", "dice-lose");
   $("stage").innerHTML =
     `<div class="dice-head"><span>${sideKor} ${target.toFixed(2)}</span>
-       <span class="mult">배당 ${payMult.toFixed(2)}x</span></div>
+       <span class="mult">배수 ${payMult.toFixed(2)}x</span></div>
      <div class="dice-panel"><div class="dice-num" id="diceNum">0.00</div></div>
      <div class="dice-chip-row"><span class="dice-chip" id="diceChip">0.00</span></div>
      <div class="dice-slider"><div class="dice-track">
@@ -750,9 +750,9 @@ function playDice(o) {
      <div class="dice-scale"><span>0</span><span>25</span><span>50</span>
        <span>75</span><span>100</span></div>
      <div class="dice-cards">
-       <div class="info-card"><div class="k">배당</div>
+       <div class="info-card"><div class="k">배수</div>
          <div class="v">${payMult.toFixed(2)}x</div></div>
-       <div class="info-card"><div class="k">기준</div>
+       <div class="info-card"><div class="k">목표</div>
          <div class="v">${target.toFixed(2)}</div></div>
        <div class="info-card"><div class="k">승률</div>
          <div class="v">${chance.toFixed(2)}%</div></div>
@@ -847,12 +847,12 @@ function playMines(o) {
      <div class="cards3">
        <div class="info-card"><div class="k">찾은 보석</div>
          <div class="v green" id="gemCount">0</div></div>
-       <div class="info-card"><div class="k">다음 배당</div>
+       <div class="info-card"><div class="k">다음 배수</div>
          <div class="v" id="nextMult">${minesMult(mines, 1).toFixed(2)}x</div></div>
        <div class="info-card"><div class="k">지뢰</div>
          <div class="v">${mines}개</div></div>
      </div>`;
-  $("status").textContent = `💣 지뢰 ${mines}개 · 칸이 열리고 있어요…`;
+  $("status").textContent = `💣 지뢰 ${mines}개 · 여는 중...`;
   setGameButtons();
   const multEl = $("minesMult");
   const stepMs = reduced ? 60 : 480;
