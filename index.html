@@ -398,6 +398,25 @@
   .shop-locked-msg svg{width:14px;height:14px}
   .shop-detail button.act svg{display:inline-block;width:14px;height:14px;vertical-align:-2px}
   .shop-price-row,.shop-buy{white-space:nowrap}
+  /* 상점 햅틱·효과: 상세 페이드, 잔액 부족 흔들림, 특가 반짝임/긴급 카운트다운 */
+  .shop-detail{animation:shopFadeIn .22s ease both}
+  @keyframes shopFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .shop-detail.shake{animation:shopShake .4s ease}
+  @keyframes shopShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .shop-buy.insufficient{background:#2f4553;color:#b1bad3}
+  .shop-detail button.act.insufficient{background:#2f4553;color:#b1bad3}
+  .shop-insufficient-msg{color:#ff5c7a;font-size:14px;font-weight:700;line-height:1.55}
+  .shop-card.deal-item,.shop-deal.deal-item{border:1px solid rgba(0,231,1,.55);
+    animation:shopDealShine 2.2s ease-in-out infinite}
+  @keyframes shopDealShine{0%,100%{border-color:rgba(0,231,1,.35);
+    box-shadow:0 0 0 rgba(0,231,1,0)}50%{border-color:rgba(0,231,1,.9);
+    box-shadow:0 0 14px rgba(0,231,1,.28)}}
+  .shop-deal .dc.urgent span{color:#ff5c7a;display:inline-block;
+    animation:shopPulse 1s ease-in-out infinite}
+  @keyframes shopPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+  @media (prefers-reduced-motion:reduce){
+    .shop-detail,.shop-detail.shake,.shop-card.deal-item,
+    .shop-deal.deal-item,.shop-deal .dc.urgent span{animation:none}}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
     .mine-inner{transition:none}.win-flash{display:none}
@@ -2298,6 +2317,60 @@ function renderShop() {
   const dealEnds = Number(q.get("deal_ends")) || 0;
   const hasDeal = dealItem && Number.isFinite(dealPrice) && dealPrice >= 0;
   const priceOf = it => hasDeal && it.id === dealItem.id ? dealPrice : it.price;
+  /* 상점 햅틱·효과음 (소리 토글/구매 성공 연출 없음) */
+  let shopAudio = null;
+  const shopHaptic = kind => {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (kind === "error") tg.HapticFeedback.notificationOccurred("error");
+        else if (kind === "selection" && tg.HapticFeedback.selectionChanged)
+          tg.HapticFeedback.selectionChanged();
+        else tg.HapticFeedback.impactOccurred("light");
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (navigator.vibrate)
+        navigator.vibrate(kind === "error" ? [30, 40, 30] : 10);
+    } catch (e) {}
+  };
+  const shopTone = (freq, dur, gain, delay, type) => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!shopAudio) shopAudio = new AC();
+      if (shopAudio.state === "suspended") shopAudio.resume();
+      if (shopAudio.state !== "running") return;
+      const t = shopAudio.currentTime + (delay || 0);
+      const o = shopAudio.createOscillator(), g = shopAudio.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(shopAudio.destination);
+      o.start(t); o.stop(t + dur + .02);
+    } catch (e) {}
+  };
+  const shopSfx = name => {
+    if (name === "tick") shopTone(1400, .035, .025, 0, "square");
+    else if (name === "chime") {
+      shopTone(988, .18, .04, 0, "triangle");
+      shopTone(1319, .22, .035, .07, "triangle");
+    } else if (name === "error") {
+      shopTone(220, .16, .045, 0, "sine");
+      shopTone(185, .2, .04, .09, "sine");
+    }
+  };
+  document.addEventListener("pointerdown", () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!shopAudio) shopAudio = new AC();
+      if (shopAudio.state === "suspended") shopAudio.resume();
+    } catch (e) {}
+  }, { passive: true });
+  const canAfford = it => priceOf(it) <= (it.cur === "g" ? gems : bal);
+  const insufficientText = it =>
+    it.cur === "g" ? "보석이 부족해요" : "칩이 부족해요";
   const gemSvg = n =>
     `<svg width="${n}" height="${n}" style="width:${n}px;height:${n}px;flex:none" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#3fb6ff"></path><path d="M2 9h20M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="#0f212e" stroke-opacity=".45" stroke-width="1"></path></svg>`;
   const coinSvg = n =>
@@ -2327,7 +2400,7 @@ function renderShop() {
     let h = "";
     if (hasDeal && it.id === dealItem.id && dealPrice !== it.price)
       h += `<s>${priceText(it, it.price)}</s>`;
-    return `<div class="shop-buy">${h}${curSvg(it, 16)}<span>${priceText(it, priceOf(it))}</span></div>`;
+    return `<div class="shop-buy${canAfford(it) ? "" : " insufficient"}">${h}${curSvg(it, 16)}<span>${priceText(it, priceOf(it))}</span></div>`;
   };
   const tagsHtml = it => {
     let h = "";
@@ -2355,8 +2428,10 @@ function renderShop() {
     `<div class="shop-head"><div class="shop-title">${stripEmoji(ui.title)}</div>
        <div class="shop-bal"><span class="pill">${coinSvg(18)}<span>${chip(bal)}</span></span><span class="pill">${gemSvg(16)}<span>${fmt(gems)}</span></span></div>
      </div>`;
+  const remainSec = () =>
+    Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
   const fmtRemain = () => {
-    let s = Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
+    let s = remainSec();
     const h = Math.floor(s / 3600); s %= 3600;
     const m = Math.floor(s / 60), sec = s % 60;
     const p = n => String(n).padStart(2, "0");
@@ -2375,13 +2450,13 @@ function renderShop() {
       : SHOP_ITEMS.filter(it => it.cat === tab);
     let h = headHtml;
     if (hasDeal) {
-      h += `<button class="shop-deal" id="shopDeal">
+      h += `<button class="shop-deal deal-item" id="shopDeal">
         <div class="thumb">${iconHtml(dealItem, 52)}</div>
         <div class="info">
           <div class="row"><span class="badge">${stripEmoji(ui.deal)}</span><span class="off">-30%</span></div>
           <div class="dn">${dealItem.names[LANG]}</div>
           ${priceRowHtml(dealItem)}
-          ${dealEnds ? `<div class="dc">${ui.remain} <span id="shopDealClock">${fmtRemain()}</span></div>` : ""}
+          ${dealEnds ? `<div class="dc${remainSec() <= 60 && remainSec() > 0 ? " urgent" : ""}" id="shopDealDc">${ui.remain} <span id="shopDealClock">${fmtRemain()}</span></div>` : ""}
         </div>
       </button>`;
     }
@@ -2390,7 +2465,7 @@ function renderShop() {
     ).join("") + `</div>`;
     if (!items.length) h += `<div class="shop-empty">${ui.empty}</div>`;
     else h += `<div class="shop-grid">` + items.map(it =>
-      `<button class="shop-card" data-item="${it.id}">
+      `<button class="shop-card${hasDeal && it.id === dealItem.id ? " deal-item" : ""}" data-item="${it.id}">
          <div class="icbox">${iconHtml(it, 48)}${tagsHtml(it)}</div>
          <div class="nm">${it.names[LANG]}</div>
          ${buyBtnHtml(it)}
@@ -2400,16 +2475,28 @@ function renderShop() {
     const onTab = root.querySelector(".shop-tab.on");
     if (onTab) onTab.scrollIntoView({ inline: "center", block: "nearest" });
     if (hasDeal) {
-      $("shopDeal").onclick = () => { detailId = dealItem.id; render(); };
+      $("shopDeal").onclick = () => {
+        shopHaptic("light"); shopSfx("tick");
+        detailId = dealItem.id; render();
+      };
       if (dealEnds) dealTimer = setInterval(() => {
-        const el = $("shopDealClock");
+        const el = $("shopDealClock"), dc = $("shopDealDc");
+        const left = remainSec();
         if (el) el.textContent = fmtRemain();
+        if (dc) dc.classList.toggle("urgent", left <= 60 && left > 0);
+        if (left <= 10 && left > 0) shopHaptic("light");
       }, 1000);
     }
     root.querySelectorAll("[data-tab]").forEach(b =>
-      b.onclick = () => { tab = b.dataset.tab; render(); });
+      b.onclick = () => {
+        shopHaptic("selection"); shopSfx("tick");
+        tab = b.dataset.tab; render();
+      });
     root.querySelectorAll("[data-item]").forEach(b =>
-      b.onclick = () => { detailId = b.dataset.item; render(); });
+      b.onclick = () => {
+        shopHaptic("light"); shopSfx("tick");
+        detailId = b.dataset.item; render();
+      });
   }
   function renderDetail(it) {
     const isOwned = owned.has(it.id), isEquipped = equipped.has(it.id),
@@ -2424,6 +2511,9 @@ function renderShop() {
       action = `<div class="btns"><button class="act" disabled>${ui.equipped}</button></div>`;
     else if (isOwned)
       action = `<div class="btns"><button class="act" id="shopEquip">${ui.equip}</button></div>`;
+    else if (!canAfford(it))
+      action = `<div class="btns"><button class="act insufficient" id="shopBuy" aria-disabled="true">${ui.buy}</button></div>`
+        + `<div class="shop-insufficient-msg">${insufficientText(it)}</div>`;
     else
       action = `<div class="btns"><button class="act" id="shopBuy">${ui.buy}</button></div>`;
     root.innerHTML = headHtml +
@@ -2439,10 +2529,29 @@ function renderShop() {
          <div class="btns"><button class="act ghost" id="shopBack">${backSvg}${stripEmoji(ui.back)}</button></div>
        </div>
        <div class="shop-notice">${ui.notice}</div>`;
-    $("shopBack").onclick = () => { detailId = null; render(); };
+    $("shopBack").onclick = () => {
+      shopHaptic("selection"); shopSfx("tick");
+      detailId = null; render();
+    };
     const buy = $("shopBuy"), equip = $("shopEquip");
-    if (buy) buy.onclick = () => openBot("shop_buy_" + it.id);
-    if (equip) equip.onclick = () => openBot("shop_equip_" + it.id);
+    if (buy) buy.onclick = () => {
+      if (!canAfford(it)) {
+        const detail = root.querySelector(".shop-detail");
+        if (detail) {
+          detail.classList.remove("shake");
+          void detail.offsetWidth;
+          detail.classList.add("shake");
+        }
+        shopHaptic("error"); shopSfx("error");
+        return;
+      }
+      shopHaptic("light"); shopSfx("tick");
+      openBot("shop_buy_" + it.id);
+    };
+    if (equip) equip.onclick = () => {
+      shopHaptic("light"); shopSfx("chime");
+      openBot("shop_equip_" + it.id);
+    };
   }
   render();
 }
