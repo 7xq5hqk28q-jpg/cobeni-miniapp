@@ -2261,8 +2261,9 @@ const SHOP_ACH = new Set(["title_ach_firstwin", "title_ach_streak10",
 /* 기간 한정 판매: 지나면 목록에서 숨기고 보유자는 내 아이템에서 장착 가능. */
 const SHOP_SALE_UNTIL = {
   badge_founder: Date.parse("2026-12-31T23:59:59+09:00") };
-/* 판매 제외: 새싹 배지는 튜토리얼 지급 전용. 배지 탭 진열에서
-   숨기고 보유자는 내 아이템에서 장착할 수 있다. */
+/* 판매 제외: 새싹 배지는 실제 상점에 진열하지 않는다. 튜토리얼
+   샘플 상점에서만 무료 구매 카드로 진열하고, 보유자는 내 아이템에서
+   장착할 수 있다. */
 const SHOP_NOT_FOR_SALE = new Set(["badge_sprout"]);
 const shopOnSale = it => !SHOP_NOT_FOR_SALE.has(it.id) &&
   (!SHOP_SALE_UNTIL[it.id] || Date.now() <= SHOP_SALE_UNTIL[it.id]);
@@ -2411,6 +2412,8 @@ function renderShop() {
   const lockSvg = `<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;flex:none"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg>`;
   const backSvg = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;flex:none;vertical-align:-2px;margin-right:4px"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
   const priceRowHtml = it => {
+    if (it.id === "badge_sprout")
+      return `<div class="shop-price-row"><span class="shop-price-new">무료 (0칩)</span></div>`;
     let h = "";
     if (hasDeal && it.id === dealItem.id && dealPrice !== it.price)
       h += `<span class="shop-price-old">${curSvg(it, 14)}${priceText(it, it.price)}</span>`;
@@ -2424,6 +2427,8 @@ function renderShop() {
       return `<div class="shop-buy locked">${lockSvg}${stripEmoji(ui.locked)}</div>`;
     if (owned.has(it.id))
       return `<div class="shop-buy owned">${ui.owned}</div>`;
+    if (it.id === "badge_sprout")
+      return `<div class="shop-buy">무료</div>`;
     let h = "";
     if (hasDeal && it.id === dealItem.id && dealPrice !== it.price)
       h += `<s>${priceText(it, it.price)}</s>`;
@@ -2440,8 +2445,8 @@ function renderShop() {
   };
   const shopSample = q.get("sample") === "1";
   const openBot = start => {
-    if (shopSample) {
-      /* 튜토리얼 샘플 상점: 구경 전용, 실제 구매·장착 없음 */
+    if (shopSample && start !== "shop_buy_badge_sprout") {
+      /* 튜토리얼 샘플 상점: 새싹 배지 무료 구매만 실제로 진행 */
       shopHaptic("selection"); shopSfx("tick");
       const msg = "샘플 상점이에요. 실제 구매는 메인 메뉴 [🛒 상점]에서 해주세요.";
       if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg);
@@ -2482,7 +2487,9 @@ function renderShop() {
     const cats = ["badge", "title", "boost", "skin", "premium", "mine"];
     const items = tab === "mine"
       ? SHOP_ITEMS.filter(it => owned.has(it.id))
-      : SHOP_ITEMS.filter(it => it.cat === tab && shopOnSale(it));
+      : SHOP_ITEMS.filter(it => it.cat === tab &&
+          (shopOnSale(it) ||
+           (shopSample && it.id === "badge_sprout")));
     let h = headHtml;
     if (hasDeal) {
       h += `<button class="shop-deal deal-item" id="shopDeal">
@@ -2550,7 +2557,7 @@ function renderShop() {
       action = `<div class="btns"><button class="act insufficient" id="shopBuy" aria-disabled="true">${ui.buy}</button></div>`
         + `<div class="shop-insufficient-msg">${insufficientText(it)}</div>`;
     else
-      action = `<div class="btns"><button class="act" id="shopBuy">${ui.buy}</button></div>`;
+      action = `<div class="btns"><button class="act" id="shopBuy">${it.id === "badge_sprout" ? "무료로 구매" : ui.buy}</button></div>`;
     root.innerHTML = headHtml +
       `<div class="shop-detail">
          <div class="icbox">${iconHtml(it, 64)}</div>
