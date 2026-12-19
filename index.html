@@ -2188,13 +2188,17 @@ const SHOP_DESC = {
     fil: "10,000 chips araw-araw ngayong season, exclusive title, 10% discount sa shop.",
     id: "10.000 chip setiap hari musim ini, gelar eksklusif, diskon toko 10%.",
     pt: "10.000 fichas por dia nesta temporada, título exclusivo e 10% de desconto na loja.",
-    hi: "इस सीज़न हर दिन 10,000 चिप्स, ख़ास टाइटल और दुकान पर 10% छूट।" }
+    hi: "इस सीज़न हर दिन 10,000 चिप्स, ख़ास टाइटल और दुकान पर 10% छूट।" },
+  ach_firstwin: { ko: "아무 게임에서 처음 승리하면 받을 수 있어요." },
+  ach_streak10: { ko: "카드 게임센터에서 10연승을 달성하면 받을 수 있어요." },
+  ach_jackpot: { ko: "잭팟 슬롯 프로그레시브 잭팟에 당첨되면 받을 수 있어요." },
+  ach_100games: { ko: "전체 게임 누적 100판을 플레이하면 받을 수 있어요." },
+  ach_seasonchamp: { ko: "시즌 랭킹 1위로 시즌을 마치면 받을 수 있어요." }
 };
 /* [id, 아이콘, 가격, 통화(c=칩/g=보석), 카테고리, 설명키, 이름 ko/fil/id/pt/hi] */
 const SHOP_ITEMS = [
   ["badge_sprout","🌱",10000,"c","badge","badge","새싹 배지","Sprout Badge","Lencana Tunas","Emblema Broto","अंकुर बैज"],
   ["badge_bronze","🥉",50000,"c","badge","badge","브론즈 배지","Bronze Badge","Lencana Perunggu","Emblema Bronze","कांस्य बैज"],
-  ["badge_star","⭐",100000,"c","badge","badge","스타 배지","Star Badge","Lencana Bintang","Emblema Estrela","स्टार बैज"],
   ["badge_silver","🥈",200000,"c","badge","badge","실버 배지","Silver Badge","Lencana Perak","Emblema Prata","सिल्वर बैज"],
   ["badge_gold","🥇",500000,"c","badge","badge","골드 배지","Gold Badge","Lencana Emas","Emblema Ouro","गोल्ड बैज"],
   ["badge_moon","🌙",750000,"c","badge","badge","문 배지","Moon Badge","Lencana Bulan","Emblema Lua","मून बैज"],
@@ -2205,6 +2209,7 @@ const SHOP_ITEMS = [
   ["badge_galaxy","🌌",25000000,"c","badge","badge","갤럭시 배지","Galaxy Badge","Lencana Galaksi","Emblema Galáxia","गैलेक्सी बैज"],
   ["badge_xmas","🎄",100000,"c","badge","badge","크리스마스 배지","Christmas Badge","Lencana Natal","Emblema Natal","क्रिसमस बैज"],
   ["badge_newyear","🎆",100000,"c","badge","badge","새해 배지","New Year Badge","Lencana Tahun Baru","Emblema Ano Novo","नया साल बैज"],
+  ["badge_founder","🎖",50000,"c","badge","badge","창립 멤버 배지","창립 멤버 배지","창립 멤버 배지","창립 멤버 배지","창립 멤버 배지"],
   ["title_lucky","🍀",100000,"c","title","title","행운아","Lucky One","Si Beruntung","Sortudo","भाग्यशाली"],
   ["title_diceking","🎲",200000,"c","title","title","다이스 킹","Dice King","Raja Dice","Rei dos Dados","डाइस किंग"],
   ["title_mineshunter","💣",200000,"c","title","title","마인즈 헌터","Mines Hunter","Pemburu Mines","Caçador de Mines","माइन्स हंटर"],
@@ -2214,13 +2219,15 @@ const SHOP_ITEMS = [
   ["title_slotmaster","🎰",300000,"c","title","title","슬롯 마스터","Slot Master","Master Slot","Mestre dos Slots","स्लॉट मास्टर"],
   ["title_cardshark","🃏",300000,"c","title","title","카드 샤크","Card Shark","Card Shark","Tubarão das Cartas","कार्ड शार्क"],
   ["title_highroller","💰",300000,"c","title","title","하이롤러","High Roller","High Roller","High Roller","हाई रोलर"],
-  ["title_ice","🧊",400000,"c","title","title","아이스","Ice","Es","Gelo","आइस"],
   ["title_allin","🔥",500000,"c","title","title","올인러","All-Inner","All-In","All-In","ऑल-इनर"],
   ["title_duelist","⚔️",700000,"c","title","title","승부사","Duelist","Duelis","Duelista","द्वंद्वी"],
-  ["title_whale","🐋",1000000,"c","title","title","고래","Whale","Paus","Baleia","व्हेल"],
   ["title_champion","🏆",2000000,"c","title","title","챔피언","Champion","Juara","Campeão","चैंपियन"],
-  ["title_emperor","👑",5000000,"c","title","title","황제","Emperor","Kaisar","Imperador","सम्राट"],
-  ["title_xwinvip","⚡",5000000,"c","title","title","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP"],
+  ["title_xwinvip","⚡",10000000,"c","title","title","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP"],
+  ["title_ach_firstwin","🎉",0,"c","title","ach_firstwin","첫 승리","첫 승리","첫 승리","첫 승리","첫 승리"],
+  ["title_ach_streak10","🔥",0,"c","title","ach_streak10","10연승","10연승","10연승","10연승","10연승"],
+  ["title_ach_jackpot","🎰",0,"c","title","ach_jackpot","잭팟 당첨자","잭팟 당첨자","잭팟 당첨자","잭팟 당첨자","잭팟 당첨자"],
+  ["title_ach_100games","💯",0,"c","title","ach_100games","100판 플레이","100판 플레이","100판 플레이","100판 플레이","100판 플레이"],
+  ["title_ach_seasonchamp","👑",0,"c","title","ach_seasonchamp","시즌 챔피언","시즌 챔피언","시즌 챔피언","시즌 챔피언","시즌 챔피언"],
   ["boost_att2","🎁",20000,"c","boost","att2","출석 보상 2배 쿠폰","2x Attendance Coupon","Kupon Absensi 2x","Cupom de Presença 2x","उपस्थिति इनाम 2x कूपन"],
   ["boost_att3","🎁",50000,"c","boost","att3","출석 보상 3배 쿠폰","3x Attendance Coupon","Kupon Absensi 3x","Cupom de Presença 3x","उपस्थिति इनाम 3x कूपन"],
   ["boost_limit7","📈",300000,"c","boost","limit","베팅 한도 상향권 7일","Bet Limit Up 7 Days","Naik Limit Taruhan 7 Hari","Limite de Aposta + 7 Dias","7 दिन बेट सीमा वृद्धि"],
@@ -2230,7 +2237,7 @@ const SHOP_ITEMS = [
   ["prem_x13","⚡",10,"g","premium","x13","X1.3 카드","X1.3 Card","Kartu X1.3","Carta X1.3","X1.3 कार्ड"],
   ["prem_lossback","🛡",7,"g","premium","lossback","로스백 실드","Lossback Shield","Perisai Lossback","Escudo Lossback","लॉसबैक शील्ड"],
   ["title_streakking","🏆",20,"g","premium","title","연승왕","Streak King","Raja Beruntun","Rei das Sequências","स्ट्रीक किंग"],
-  ["title_highroller_prem","💰",20,"g","premium","title","하이롤러 프리미엄","High Roller Premium","High Roller Premium","High Roller Premium","हाई रोलर प्रीमियम"],
+  ["title_diamondhand","💎",20,"g","premium","title","다이아몬드 핸드","다이아몬드 핸드","다이아몬드 핸드","다이아몬드 핸드","다이아몬드 핸드"],
   ["title_defender","👑",20,"g","premium","defender","1위 수성자","No.1 Defender","Penjaga Peringkat 1","Defensor do 1º Lugar","नंबर 1 डिफेंडर"],
   ["prem_entrance","🎉",25,"g","premium","entrance","입장 이펙트","Entrance Effect","Efek Masuk","Efeito de Entrada","एंट्रेंस इफ़ेक्ट"],
   ["prem_namecolor","🎨",10,"g","premium","namecolor","이름 색상","Name Color","Warna Nama","Cor do Nome","नाम का रंग"],
@@ -2242,6 +2249,16 @@ const SHOP_ITEMS = [
   desc: a[5], names: { ko: a[6], fil: a[7], id: a[8], pt: a[9], hi: a[10] } }));
 const SHOP_BY_ID = {};
 SHOP_ITEMS.forEach(it => { SHOP_BY_ID[it.id] = it; });
+/* 달성 칭호: 구매 불가, 조건 달성 시 봇이 지급. 미보유면 잠금 표시. */
+const SHOP_ACH = new Set(["title_ach_firstwin", "title_ach_streak10",
+  "title_ach_jackpot", "title_ach_100games", "title_ach_seasonchamp"]);
+/* 기간 한정 판매: 지나면 목록에서 숨기고 보유자는 내 아이템에서 장착 가능. */
+const SHOP_SALE_UNTIL = {
+  badge_xmas: Date.parse("2026-12-26T23:59:59+09:00"),
+  badge_newyear: Date.parse("2027-01-02T23:59:59+09:00"),
+  badge_founder: Date.parse("2026-12-31T23:59:59+09:00") };
+const shopOnSale = it =>
+  !SHOP_SALE_UNTIL[it.id] || Date.now() <= SHOP_SALE_UNTIL[it.id];
 
 /* ---------- Stake식 플랫 SVG 아이콘 (이모지 대체) ---------- */
 const GLYPH = {
@@ -2278,22 +2295,25 @@ const GLYPH = {
   frame: c => `<rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="10" r="2.5" fill="${c}"/><path d="M7 18c.8-3 2.8-4 5-4s4.2 1 5 4z" fill="${c}"/>`
 };
 const ICON_MAP = {
-  badge_sprout:["sprout","#00e701"], badge_bronze:["medal","#d9894a"], badge_star:["star","#ffc533"],
+  badge_sprout:["sprout","#00e701"], badge_bronze:["medal","#d9894a"], 
   badge_silver:["medal","#c7d2e6"], badge_gold:["medal","#ffc533"], badge_moon:["moon","#9fb4ff"],
   badge_sun:["sun","#ffb020"], badge_diamond:["gem","#3fb6ff"], badge_dragon:["flame","#ff5c7a"],
   badge_legend:["crown","#ffc533"], badge_galaxy:["galaxy","#a78bfa"], badge_xmas:["tree","#00e701"],
-  badge_newyear:["spark","#ff7ab6"],
+  badge_newyear:["spark","#ff7ab6"], badge_founder:["medal","#ffc533"],
   title_lucky:["clover","#00e701"], title_diceking:["dice","#d5deef"], title_mineshunter:["bomb","#ff5c7a"],
   title_rouletterunner:["wheel","#ff5c7a"], title_crashpilot:["rocket","#3fb6ff"],
   title_baccaratmaster:["card","#00e701"], title_slotmaster:["slot","#ffc533"], title_cardshark:["card","#a78bfa"],
-  title_highroller:["coin","#ffc533"], title_ice:["ice","#7fd6ff"], title_allin:["flame","#ff8a3d"],
-  title_duelist:["swords","#d5deef"], title_whale:["whale","#3fb6ff"], title_champion:["trophy","#ffc533"],
-  title_emperor:["crown","#a78bfa"], title_xwinvip:["bolt","#00e701"],
+  title_highroller:["coin","#ffc533"], title_allin:["flame","#ff8a3d"],
+  title_duelist:["swords","#d5deef"], title_champion:["trophy","#ffc533"],
+  title_xwinvip:["bolt","#00e701"],
+  title_ach_firstwin:["spark","#00e701"], title_ach_streak10:["flame","#ff8a3d"],
+  title_ach_jackpot:["slot","#ffc533"], title_ach_100games:["chart","#3fb6ff"],
+  title_ach_seasonchamp:["crown","#ffc533"],
   boost_att2:["gift","#00e701"], boost_att3:["gift","#ffc533"],
   boost_limit7:["chart","#3fb6ff"], boost_limit30:["chart","#00e701"],
   skin_panel_gold:["spark","#ffc533"], skin_panel_rainbow:["rainbow","#fff"],
-  prem_x13:["bolt","#ffc533"], prem_lossback:["shield","#00e701"], title_streakking:["trophy","#ffc533"],
-  title_highroller_prem:["coin","#ffc533"], title_defender:["crown","#ffc533"], prem_entrance:["spark","#ff7ab6"],
+  prem_x13:["bolt","#ffc533"], prem_lossback:["shield","#00e701"], title_streakking:["trophy","#ffc533"], title_diamondhand:["gem","#3fb6ff"],
+  title_defender:["crown","#ffc533"], prem_entrance:["spark","#ff7ab6"],
   prem_namecolor:["palette","#3fb6ff"], prem_frame:["frame","#d5deef"], prem_defense:["shield","#3fb6ff"],
   prem_rankboost:["chart","#00e701"], prem_seasonpass:["ticket","#ffc533"]
 };
@@ -2393,7 +2413,7 @@ function renderShop() {
   const buyBtnHtml = it => {
     if (equipped.has(it.id))
       return `<div class="shop-buy equipped">${ui.equipped}</div>`;
-    if (locked.has(it.id) && !owned.has(it.id))
+    if ((locked.has(it.id) || SHOP_ACH.has(it.id)) && !owned.has(it.id))
       return `<div class="shop-buy locked">${lockSvg}${stripEmoji(ui.locked)}</div>`;
     if (owned.has(it.id))
       return `<div class="shop-buy owned">${ui.owned}</div>`;
@@ -2405,7 +2425,7 @@ function renderShop() {
   const tagsHtml = it => {
     let h = "";
     if (equipped.has(it.id)) h += `<span class="shop-tag equipped">${ui.equipped}</span>`;
-    else if (locked.has(it.id) && !owned.has(it.id))
+    else if ((locked.has(it.id) || SHOP_ACH.has(it.id)) && !owned.has(it.id))
       h += `<span class="shop-tag locked">${lockSvg}${stripEmoji(ui.locked)}</span>`;
     if (counts[it.id] !== undefined)
       h += `<span class="shop-tag count">×${fmt(counts[it.id])}</span>`;
@@ -2447,7 +2467,7 @@ function renderShop() {
     const cats = ["badge", "title", "boost", "skin", "premium", "mine"];
     const items = tab === "mine"
       ? SHOP_ITEMS.filter(it => owned.has(it.id))
-      : SHOP_ITEMS.filter(it => it.cat === tab);
+      : SHOP_ITEMS.filter(it => it.cat === tab && shopOnSale(it));
     let h = headHtml;
     if (hasDeal) {
       h += `<button class="shop-deal deal-item" id="shopDeal">
@@ -2500,13 +2520,13 @@ function renderShop() {
   }
   function renderDetail(it) {
     const isOwned = owned.has(it.id), isEquipped = equipped.has(it.id),
-          isLocked = locked.has(it.id) && !isOwned;
+          isLocked = (locked.has(it.id) || SHOP_ACH.has(it.id)) && !isOwned;
     let status = tagsHtml(it);
     if (isOwned && !isEquipped)
       status += `<span class="shop-tag">${ui.owned}</span>`;
     if (!isOwned && !isLocked) status += `<span class="shop-tag">${ui.notOwned}</span>`;
     let action;
-    if (isLocked) action = `<div class="shop-locked-msg">${lockSvg}${stripEmoji(ui.lockedMsg)}</div>`;
+    if (isLocked) action = `<div class="shop-locked-msg">${lockSvg}${SHOP_ACH.has(it.id) ? "달성해야 받을 수 있는 칭호예요" : stripEmoji(ui.lockedMsg)}</div>`;
     else if (isEquipped)
       action = `<div class="btns"><button class="act" disabled>${ui.equipped}</button></div>`;
     else if (isOwned)
@@ -2520,8 +2540,8 @@ function renderShop() {
       `<div class="shop-detail">
          <div class="icbox">${iconHtml(it, 64)}</div>
          <div class="nm">${it.names[LANG]}</div>
-         <div class="ds">${SHOP_DESC[it.desc][LANG]}</div>
-         ${priceRowHtml(it)}
+         <div class="ds">${(SHOP_DESC[it.desc] || {})[LANG] || (SHOP_DESC[it.desc] || {}).ko || ""}</div>
+         ${SHOP_ACH.has(it.id) ? "" : priceRowHtml(it)}
          <div class="tags">${status}</div>
          ${counts[it.id] !== undefined
            ? `<div class="ds">${ui.count.replace("{n}", fmt(counts[it.id]))}</div>` : ""}
