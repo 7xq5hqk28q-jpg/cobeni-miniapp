@@ -7,60 +7,233 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%;background:#080f1d;color:#f2f6ff;
+  :root{--navy:#070d1a;--panel:#101c33;--panel2:#16263f;--line:#2a3d63;
+    --gold:#d4af37;--gold2:#f5d76e;--text:#f2f6ff;--muted:#93a5c2}
+  html,body{margin:0;min-height:100%;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-  body{background:radial-gradient(120% 70% at 50% 0%,#182741 0%,#080f1d 60%)}
-  .wrap{max-width:430px;margin:0 auto;padding:20px 18px 28px;text-align:center}
-  h1{font-size:19px;margin:4px 0 2px;letter-spacing:.02em}
-  .sub{color:#8fa1ba;font-size:12.5px;margin-bottom:14px}
-  .stage{background:#111d31;border:1px solid #22365a;border-radius:18px;
-    padding:16px 10px 12px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
-  svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
-  canvas{width:100%;height:auto;display:block}
-  .result{min-height:64px;margin-top:10px}
-  .big{font-size:34px;font-weight:800;line-height:1.15}
-  .big.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-  .detail{color:#8fa1ba;font-size:13.5px;margin-top:3px}
-  .win{color:#37c9a7}.lose{color:#ff6b6b}.gold{color:#f5c542}
-  .history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:26px}
-  .chip{min-width:26px;height:26px;line-height:26px;padding:0 6px;border-radius:13px;
-    font-size:12.5px;font-weight:700;background:#182741;border:1px solid #2a4370}
-  .chip.r{background:#7a1f24;border-color:#b23a41}.chip.g{background:#14532d;border-color:#22a06b}
+  body{background:
+    radial-gradient(130% 60% at 50% -10%,#1d335c 0%,transparent 55%),
+    radial-gradient(90% 50% at 50% 115%,#3a2c08 0%,transparent 55%),
+    linear-gradient(180deg,#0a1428,var(--navy) 70%)}
+  .wrap{max-width:430px;margin:0 auto;padding:16px 16px 26px;text-align:center;
+    min-height:100dvh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .logo{text-align:left;line-height:1.15}
+  .logo .brand{font-size:17px;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#9a7b1e);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo .game{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+  .head-right{display:flex;align-items:center;gap:8px}
+  .balance{display:none;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;color:var(--gold2)}
+  .icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-size:17px;cursor:pointer;padding:0}
+  .icon-btn.off{opacity:.45}
+  .stage{position:relative;margin-top:16px;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:22px;padding:18px 12px 14px;
+    box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+  .stage.shake{animation:shake .5s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}
+    30%{transform:translateX(8px)}45%{transform:translateX(-6px)}
+    60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  svg{width:100%;max-width:348px;height:auto;display:block;margin:0 auto}
+  canvas{width:100%;height:auto;display:block;border-radius:14px}
+  .crash-mult{position:absolute;left:0;right:0;top:34%;pointer-events:none;
+    font-size:56px;font-weight:900;letter-spacing:-.01em;
+    text-shadow:0 4px 26px rgba(0,0,0,.65);transition:color .25s ease}
+  .status{min-height:24px;margin-top:12px;color:var(--muted);font-size:14px;font-weight:700}
+  .history{display:flex;gap:6px;justify-content:center;flex-wrap:nowrap;overflow-x:auto;
+    margin-top:10px;min-height:28px;padding-bottom:2px;scrollbar-width:none}
+  .history::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;min-width:28px;height:28px;line-height:28px;padding:0 7px;border-radius:14px;
+    font-size:12.5px;font-weight:800;background:#1b2c4c;border:1px solid var(--line)}
+  .chip.r{background:#7a1f24;border-color:#c0454e}.chip.g{background:#14532d;border-color:#2fbf71}
+  .chip.latest{outline:2px solid var(--gold);outline-offset:1px}
   .btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
-  button{border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:700;
-    background:#4388f5;color:#fff;cursor:pointer}
-  button.ghost{background:#182741;color:#cfe0f5;border:1px solid #2a4370}
-  button:active{transform:scale(.97)}
-  .note{color:#5f7191;font-size:11.5px;margin-top:14px;line-height:1.5}
-  @media (prefers-reduced-motion:reduce){.big.pop{animation:none}}
+  button.act{border:0;border-radius:14px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;
+    box-shadow:0 8px 22px rgba(212,175,55,.28)}
+  button.ghost{background:var(--panel);color:#d7e4f7;border:1px solid var(--line);box-shadow:none}
+  button.act:active,.icon-btn:active{transform:scale(.97)}
+  button.act:disabled{opacity:.5}
+  .note{color:#5f7191;font-size:11.5px;margin-top:auto;padding-top:16px;line-height:1.55}
+  /* 결과 패널 */
+  .dim{position:fixed;inset:0;background:rgba(3,6,14,.62);opacity:0;pointer-events:none;
+    transition:opacity .35s ease;z-index:5}
+  .dim.on{opacity:1}
+  .panel{position:fixed;left:50%;bottom:0;width:min(430px,100%);z-index:6;
+    transform:translate(-50%,110%);transition:transform .45s cubic-bezier(.2,1.15,.35,1);
+    background:linear-gradient(180deg,#1a2b4d,#0e1930);
+    border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;
+    padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;
+    box-shadow:0 -18px 50px rgba(0,0,0,.55)}
+  .panel.on{transform:translate(-50%,0)}
+  .panel .badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:12.5px;
+    font-weight:900;letter-spacing:.08em}
+  .badge.red{background:#7a1f24;color:#ffb3b8}.badge.black{background:#232c3d;color:#dbe6f7}
+  .badge.green{background:#14532d;color:#9ff0c3}.badge.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02}
+  .badge.gray{background:#2a3448;color:#aebdd4}
+  .panel .headline{font-size:30px;font-weight:900;margin-top:10px}
+  .panel .headline.win{color:var(--gold2)} .panel .headline.lose{color:#aebdd4}
+  .panel .rows{margin:16px 0 4px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .panel .cell{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+    border-radius:14px;padding:10px 4px}
+  .panel .cell .k{font-size:11px;color:var(--muted);font-weight:700}
+  .panel .cell .v{font-size:16px;font-weight:900;margin-top:3px}
+  .panel .net{font-size:21px;font-weight:900;margin-top:12px}
+  .net.win{color:#3ddc97}.net.lose{color:#ff7b7b}
+  .panel .btns{margin-top:18px}
+  @media (prefers-reduced-motion:reduce){
+    .panel,.dim{transition:none}.stage.shake{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">🎡 룰렛</h1>
-  <div class="sub">결과는 봇에서 이미 확정됐고, 이 화면은 연출만 보여줘요</div>
+  <header>
+    <div class="logo">
+      <div class="brand">👑 코베니카지노</div>
+      <div class="game" id="gameName">BACCARAT 828</div>
+    </div>
+    <div class="head-right">
+      <div class="balance" id="balance"></div>
+      <button class="icon-btn" id="soundBtn" aria-label="사운드 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="hapticBtn" aria-label="햅틱 켜기/끄기">📳</button>
+    </div>
+  </header>
   <div class="stage" id="stage"></div>
-  <div class="result"><div class="big" id="big"></div><div class="detail" id="detail"></div></div>
+  <div class="status" id="status"></div>
   <div class="history" id="history"></div>
   <div class="btns" id="btns"></div>
-  <div class="note">가상 칩 전용 · 베팅과 정산은 봇에서 처리됩니다</div>
+  <div class="note">가상 칩 전용 · 베팅과 정산은 봇에서 이미 확정됐고,<br>이 화면은 결과 연출만 보여줍니다</div>
 </div>
+<div class="dim" id="dim"></div>
+<div class="panel" id="panel" role="dialog" aria-label="결과"></div>
 <script>
 "use strict";
 const q = new URLSearchParams(location.search);
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const $ = id => document.getElementById(id);
 const demo = !q.get("game");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = n => Math.round(n).toLocaleString("ko-KR");
+
+/* ---------- 설정 (사운드/햅틱 유지) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cobeni-" + k); return v === null ? d : v === "1"; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("cobeni-" + k, v ? "1" : "0"); } catch (e) {} }
+};
+let soundOn = store.get("sound", true);
+let hapticOn = store.get("haptic", true);
+function paintToggles() {
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  $("soundBtn").classList.toggle("off", !soundOn);
+  $("hapticBtn").classList.toggle("off", !hapticOn);
+}
+$("soundBtn").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); paintToggles(); if (soundOn) sfx("tick"); };
+$("hapticBtn").onclick = () => { hapticOn = !hapticOn; store.set("haptic", hapticOn); paintToggles(); haptic("light"); };
+paintToggles();
+
+/* ---------- 사운드 (WebAudio 합성) ---------- */
+let AC = null;
+function audio() {
+  if (!soundOn) return null;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function tone(freq, dur, type, gain, slideTo, delay) {
+  const ac = audio(); if (!ac) return;
+  const t = ac.currentTime + (delay || 0);
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+  g.gain.setValueAtTime(gain || .12, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, gain, freq, delay) {
+  const ac = audio(); if (!ac) return;
+  const t = ac.currentTime + (delay || 0);
+  const len = Math.max(1, ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
+  const g = ac.createGain(); g.gain.value = gain || .2;
+  src.connect(f).connect(g).connect(ac.destination); src.start(t);
+}
+function sfx(name) {
+  if (!soundOn) return;
+  if (name === "tick") tone(1500, .035, "square", .045);
+  else if (name === "mtick") tone(880, .05, "sine", .05);
+  else if (name === "start") { tone(440, .18, "sine", .1, 880); }
+  else if (name === "cashout") { [660, 880, 1320].forEach((f, i) => tone(f, .22, "triangle", .14, null, i * .09)); }
+  else if (name === "crash") { noise(.55, .3, 700); tone(220, .6, "sawtooth", .12, 45); }
+  else if (name === "win") { [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, "triangle", .13, null, i * .11)); }
+  else if (name === "lose") { tone(330, .35, "sine", .1, 196); }
+}
+/* ---------- 햅틱 ---------- */
+function haptic(kind) {
+  if (!hapticOn || !tg || !tg.HapticFeedback) return;
+  try {
+    if (kind === "success" || kind === "error" || kind === "warning")
+      tg.HapticFeedback.notificationOccurred(kind);
+    else tg.HapticFeedback.impactOccurred(kind || "light");
+  } catch (e) {}
+}
+
+/* ---------- 공통 상태 ---------- */
+let rafId = null, playing = false, lastPlay = null;
+const amount = Number(q.get("amount") || q.get("bet") || 0);
+if (q.get("balance") !== null && q.get("balance") !== "") {
+  const b = Number(q.get("balance"));
+  if (Number.isFinite(b)) { $("balance").style.display = "block"; $("balance").textContent = "💰 " + fmt(b) + "칩"; }
+}
+function stopAnim() { if (rafId) cancelAnimationFrame(rafId); rafId = null; playing = false; }
+function setButtons(html) { $("btns").innerHTML = html; }
+function closeApp() { if (tg && tg.close) tg.close(); else history.back(); }
+
+function showResultPanel(o) {
+  // o: {badge, badgeClass, headline, win, payout, net, extra:[{k,v}]}
+  const cells = (o.extra || []).concat([
+    { k: "베팅액", v: amount ? fmt(amount) + "칩" : "-" },
+    { k: "지급액", v: '<span id="payoutNum">0</span>칩' }
+  ]).slice(0, 3);
+  $("panel").innerHTML =
+    `<span class="badge ${o.badgeClass}">${o.badge}</span>
+     <div class="headline ${o.win ? "win" : "lose"}">${o.headline}</div>
+     <div class="rows">${cells.map(c =>
+       `<div class="cell"><div class="k">${c.k}</div><div class="v">${c.v}</div></div>`).join("")}</div>
+     <div class="net ${o.win ? "win" : "lose"}">${o.net >= 0 ? "+" : "-"}${fmt(Math.abs(o.net))}칩</div>
+     <div class="btns">
+       <button class="act" id="replayBtn">🔁 다시 재생</button>
+       <button class="act ghost" id="closeBtn">닫기</button>
+     </div>`;
+  $("dim").classList.add("on"); $("panel").classList.add("on");
+  // 지급액 카운트업
+  const el = $("payoutNum"), target = Math.max(0, o.payout || 0), t0 = performance.now();
+  const DUR = reduced ? 1 : 750;
+  (function count(now) {
+    const t = Math.min(1, (now - t0) / DUR);
+    el.textContent = fmt(target * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(count);
+  })(t0);
+  $("replayBtn").onclick = () => { hidePanel(); if (lastPlay) lastPlay(); };
+  $("closeBtn").onclick = closeApp;
+  sfx(o.win ? "win" : "lose");
+  haptic(o.win ? "success" : "error");
+}
+function hidePanel() { $("dim").classList.remove("on"); $("panel").classList.remove("on"); }
 
 /* ---------- Roulette ---------- */
 const ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const REDS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const colorOf = n => n === 0 ? "GREEN" : REDS.has(n) ? "RED" : "BLACK";
-const fillOf  = n => n === 0 ? "#22a06b" : REDS.has(n) ? "#c62828" : "#1c2433";
-
+const fillOf  = n => n === 0 ? "#1e9e5a" : REDS.has(n) ? "#b71f2b" : "#171f2e";
 function polar(cx, cy, r, deg) {
   const a = (deg - 90) * Math.PI / 180;
   return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -70,101 +243,141 @@ function wedge(cx, cy, r0, r1, a0, a1) {
         [x2,y2]=polar(cx,cy,r0,a1),[x3,y3]=polar(cx,cy,r0,a0);
   return `M${x0} ${y0} A${r1} ${r1} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 0 0 ${x3} ${y3} Z`;
 }
+function renderHistory(history) {
+  $("history").innerHTML = (history || []).slice(0, 10).map((n, i) =>
+    `<span class="chip ${n===0?"g":REDS.has(n)?"r":""}${i===0?" latest":""}">${n}</span>`).join("");
+}
 
-function playRoulette(result, history) {
-  $("title").textContent = "🎡 룰렛";
+function playRoulette(result, history, demoPayout) {
+  if (playing) return; playing = true; hidePanel();
+  lastPlay = () => playRoulette(result, history, demoPayout);
+  $("gameName").textContent = "🎡 ROULETTE";
   const seg = 360 / 37, C = 170;
   let pockets = "";
   ORDER.forEach((n, i) => {
     const a0 = i * seg, mid = a0 + seg / 2;
-    const [tx, ty] = polar(C, C, 138, mid);
-    pockets += `<path data-n="${n}" d="${wedge(C,C,104,158,a0+0.4,a0+seg-0.4)}" fill="${fillOf(n)}" stroke="#0b1526" stroke-width="1"/>`
-      + `<text x="${tx}" y="${ty}" fill="#fff" font-size="11.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})">${n}</text>`;
+    const [tx, ty] = polar(C, C, 137, mid);
+    pockets += `<path data-n="${n}" d="${wedge(C,C,103,158,a0+0.4,a0+seg-0.4)}" fill="${fillOf(n)}" stroke="#0a1428" stroke-width="1"/>`
+      + `<text x="${tx}" y="${ty}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})">${n}</text>`;
   });
   $("stage").innerHTML =
     `<svg viewBox="0 0 340 340" role="img" aria-label="룰렛 휠">
-       <circle cx="${C}" cy="${C}" r="166" fill="#0b1526" stroke="#f5c542" stroke-width="2.5"/>
+       <defs><radialGradient id="rim" cx="50%" cy="38%">
+         <stop offset="0%" stop-color="#f5d76e"/><stop offset="55%" stop-color="#d4af37"/>
+         <stop offset="100%" stop-color="#8a6d1c"/></radialGradient></defs>
+       <circle cx="${C}" cy="${C}" r="167" fill="#0a1428" stroke="url(#rim)" stroke-width="4"/>
        <g id="wheel">${pockets}
-         <circle cx="${C}" cy="${C}" r="102" fill="#111d31" stroke="#2a4370"/>
-         <circle cx="${C}" cy="${C}" r="46" fill="#182741" stroke="#4388f5" stroke-width="1.5"/>
+         <circle cx="${C}" cy="${C}" r="101" fill="#101c33" stroke="#2a3d63"/>
+         <circle cx="${C}" cy="${C}" r="47" fill="#16263f" stroke="url(#rim)" stroke-width="2"/>
        </g>
-       <circle id="ball" r="8" fill="#fff" stroke="#b9c6da"/>
-       <path d="M${C-11} 2 L${C+11} 2 L${C} 24 Z" fill="#f5c542"/>
-       <text id="center" x="${C}" y="${C+2}" fill="#f2f6ff" font-size="40" font-weight="800"
+       <circle id="ball" r="8.5" fill="#fff" stroke="#b9c6da"/>
+       <path d="M${C-12} 1 L${C+12} 1 L${C} 25 Z" fill="url(#rim)"/>
+       <text id="center" x="${C}" y="${C+2}" fill="#f5d76e" font-size="42" font-weight="900"
              text-anchor="middle" dominant-baseline="middle" opacity="0"></text>
      </svg>`;
   renderHistory(history);
-  $("big").textContent = ""; $("detail").textContent = "휠이 돌고 있어요…";
+  $("status").textContent = "휠이 돌고 있어요…";
+  setButtons(`<button class="act ghost" id="closeBtn2">닫기</button>`);
+  $("closeBtn2").onclick = closeApp;
 
   const idx = ORDER.indexOf(result);
-  const finalRot = 5 * 360 - (idx * seg + seg / 2);   // 결과 포켓이 위쪽 포인터에 오도록
+  const finalRot = 5 * 360 - (idx * seg + seg / 2);  // 결과 포켓이 포인터에 정지
   const wheel = $("wheel"), ball = $("ball");
-  const DUR = reduced ? 400 : 4000;                    // 명세 타임라인 총 4초
-  // 가속(0~0.5s) → 고속(0.5~1.5s) → 감속(1.5~2.5s) → 공 바운스(2.5~3.3s) → 정지(3.3~4s)
-  const ease = t => 1 - Math.pow(1 - t, 3.2);
+  const DUR = reduced ? 500 : 4000;
+  // 가속(0~0.5s)→고속(0.5~1.5s)→감속(1.5~2.5s)→공 바운스(2.5~3.3s)→정지(3.3~4s)
+  const ease = t => t < .125 ? 2.2 * t * t / .125 * .5 + .0
+    : 1 - Math.pow(1 - t, 3.4);
+  const easeN = t => { const e = ease(t), e1 = ease(1); return e / e1; };
+  let lastTickSeg = -1;
   const t0 = performance.now();
-  (function frame(now) {
+  function frame(now) {
     const t = Math.min(1, (now - t0) / DUR);
-    const rot = finalRot * ease(t);
+    const rot = finalRot * easeN(t);
     wheel.setAttribute("transform", `rotate(${rot} ${C} ${C})`);
-    // 공: 반대 방향으로 돌다 마지막 구간에 안쪽 포켓으로 떨어지며 바운스
+    // 틱 사운드: 포인터를 지나는 포켓마다
+    const segNow = Math.floor(rot / seg);
+    if (segNow !== lastTickSeg && t < .92) { lastTickSeg = segNow; sfx("tick"); }
+    // 공: 반대 방향 회전 → 안쪽 낙하 + 바운스 → 포켓 안착
     const drop = t < 0.62 ? 0 : Math.min(1, (t - 0.62) / 0.2);
-    const bounce = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 3)) * 7 * (1 - drop) : 0;
-    const ballR = 160 - 29 * drop - bounce;
-    const ballA = -720 * ease(t) + (t >= 0.82 ? (finalRot % 360) * 0 + 0 : 0);
-    const settle = t < 0.82 ? ballA : ballA + (0 - (ballA % 360)) * Math.min(1, (t - 0.82) / 0.18);
-    const [bx, by] = polar(C, C, ballR, t >= 0.82 ? settle : ballA);
+    const bounce = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 3)) * 8 * (1 - drop) : 0;
+    const ballR = 161 - 30 * drop - bounce;
+    let ballA = -900 * easeN(t);
+    if (t >= 0.82) {  // 최종 각도(포인터=0도)로 수렴
+      const cur = ((ballA % 360) + 360) % 360;
+      const delta = ((360 - cur) % 360);
+      ballA += delta * Math.min(1, (t - 0.82) / 0.18);
+    }
+    const [bx, by] = polar(C, C, ballR, ballA);
     ball.setAttribute("cx", bx); ball.setAttribute("cy", by);
-    if (t < 1) requestAnimationFrame(frame);
-    else finishRoulette(result);
-  })(t0);
+    if (t < 1) rafId = requestAnimationFrame(frame);
+    else { playing = false; finishRoulette(result, demoPayout); }
+  }
+  rafId = requestAnimationFrame(frame);
 }
-function finishRoulette(result) {
+function finishRoulette(result, demoPayout) {
   const path = document.querySelector(`path[data-n="${result}"]`);
-  if (path) { path.setAttribute("stroke", "#f5c542"); path.setAttribute("stroke-width", "3.5");
-    path.style.filter = "drop-shadow(0 0 7px #f5c542)"; }
+  if (path) {
+    path.setAttribute("stroke", "#f5d76e"); path.setAttribute("stroke-width", "4");
+    // 마지막 0.7초 골드 맥동 발광
+    path.animate([
+      { filter: "drop-shadow(0 0 2px #d4af37)" },
+      { filter: "drop-shadow(0 0 14px #f5d76e)" },
+      { filter: "drop-shadow(0 0 6px #d4af37)" }
+    ], { duration: 700, iterations: 2, easing: "ease-in-out" });
+  }
   const center = $("center");
   center.textContent = result; center.setAttribute("opacity", "1");
   center.style.transformOrigin = "170px 170px";
-  center.animate([{transform:"scale(.3)"},{transform:"scale(1.15)"},{transform:"scale(1)"}],
-                 {duration:450, easing:"cubic-bezier(.2,1.6,.4,1)"});
-  const payout = Number(q.get("payout") || 0), amount = Number(q.get("amount") || q.get("bet") || 0);
+  center.animate([{transform:"scale(.25)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],
+                 {duration:480, easing:"cubic-bezier(.2,1.6,.4,1)"});
+  haptic("medium");
+  const payout = demoPayout !== undefined ? demoPayout : Number(q.get("payout") || 0);
   const won = q.get("win") === "1" || payout > amount;
-  $("big").innerHTML = `${result} <span class="${result===0?"win":REDS.has(result)?"lose":""}">${colorOf(result)}</span>`;
-  $("big").classList.add("pop");
-  $("detail").textContent = amount > 0
-    ? (won ? `🏆 +${Math.max(0, payout - amount).toLocaleString()}칩 정산 완료`
-           : `💔 -${amount.toLocaleString()}칩 정산 완료`)
-    : "정산은 봇에서 이미 끝났어요";
-  showClose();
-}
-function renderHistory(history) {
-  $("history").innerHTML = (history || []).slice(0, 12).map(n =>
-    `<span class="chip ${n===0?"g":REDS.has(n)?"r":""}">${n}</span>`).join("");
+  $("status").textContent = `${result} ${colorOf(result)}`;
+  setTimeout(() => showResultPanel({
+    badge: colorOf(result),
+    badgeClass: result === 0 ? "green" : REDS.has(result) ? "red" : "black",
+    headline: won ? "🏆 승리" : "아쉬워요",
+    win: won, payout, net: payout - amount,
+    extra: [{ k: "결과", v: result + " " + colorOf(result) }]
+  }), reduced ? 60 : 650);
 }
 
-/* ---------- Crash ---------- */
-function playCrash(crashAt, cashoutAt) {
-  $("title").textContent = "📈 크래시";
-  $("stage").innerHTML = `<canvas id="cv" width="640" height="520"></canvas>`;
+/* ---------- Crash (Canvas) ---------- */
+function crashColor(m) {  // 1x 청록 / 2x 골드 / 5x+ 퍼플
+  return m >= 5 ? "#b388ff" : m >= 2 ? "#f5d76e" : "#2dd4bf";
+}
+function playCrash(crashAt, cashoutAt, demoAmount) {
+  if (playing) return; playing = true; hidePanel();
+  lastPlay = () => playCrash(crashAt, cashoutAt, demoAmount);
+  $("gameName").textContent = "📈 CRASH";
+  $("stage").innerHTML =
+    `<canvas id="cv" width="680" height="540"></canvas>
+     <div class="crash-mult" id="mult">1.00x</div>`;
   $("history").innerHTML = "";
-  $("big").textContent = "1.00x"; $("detail").textContent = "배수가 오르고 있어요…";
+  $("status").textContent = cashoutAt
+    ? `목표 ${cashoutAt.toFixed(2)}x 도달하면 정산돼요` : "배수가 오르고 있어요…";
+  setButtons(`<button class="act ghost" id="closeBtn2">닫기</button>`);
+  $("closeBtn2").onclick = closeApp;
   const cv = $("cv"), ctx = cv.getContext("2d");
-  const W = cv.width, H = cv.height, padL = 56, padB = 40, padT = 26, padR = 18;
-  const maxM = Math.max(2, crashAt * 1.12);
-  const DUR = reduced ? 500 : Math.min(9000, 1400 + Math.log(crashAt) * 2600);
-  const t0 = performance.now();
-  let cashed = false;
-  const colorFor = m => m >= 10 ? "#ff5252" : m >= 5 ? "#f5c542" : m >= 2 ? "#37c9a7" : "#f2f6ff";
+  const W = cv.width, H = cv.height, padL = 58, padB = 42, padT = 30, padR = 20;
+  const maxM = Math.max(2.2, crashAt * 1.15, (cashoutAt || 0) * 1.15);
+  const yOf = m => H - padB - (Math.log(Math.max(1, m)) / Math.log(maxM)) * (H - padB - padT);
+  const DUR = reduced ? 500 : Math.min(9500, 1500 + Math.log(Math.max(1.01, crashAt)) * 2700);
+  const bet = demoAmount !== undefined ? demoAmount : amount;
+  let cashed = false, wave = null, lastTickInt = 1;
+  sfx("start");
 
-  function draw(m, crashed) {
+  function draw(m, crashed, now) {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#0b1526"; ctx.fillRect(0, 0, W, H);
-    // 고정 그리드 + 배수 눈금
-    ctx.strokeStyle = "#1d2f52"; ctx.fillStyle = "#5f7191";
-    ctx.font = "19px sans-serif"; ctx.lineWidth = 1;
-    [1, 2, 5, 10, 20, 50].filter(v => v <= maxM).forEach(v => {
-      const y = H - padB - (Math.log(v) / Math.log(maxM)) * (H - padB - padT);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0d1830"); bg.addColorStop(1, "#070d1a");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // 고정 그리드 + 눈금
+    ctx.strokeStyle = "#1d2f52"; ctx.fillStyle = "#63769a";
+    ctx.font = "600 19px sans-serif"; ctx.lineWidth = 1;
+    [1, 2, 5, 10, 20, 50, 100].filter(v => v <= maxM).forEach(v => {
+      const y = yOf(v);
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
       ctx.fillText(v + "x", 8, y + 6);
     });
@@ -172,89 +385,133 @@ function playCrash(crashAt, cashoutAt) {
       const x = padL + (W - padL - padR) * i / 5;
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
     }
-    // 곡선: 시간축은 로그 배수에 비례해 확장
+    // 목표 배수 점선
+    if (cashoutAt && cashoutAt <= maxM) {
+      const y = yOf(cashoutAt);
+      ctx.save(); ctx.setLineDash([9, 8]);
+      ctx.strokeStyle = cashed ? "#3ddc97" : "#d4af37"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = cashed ? "#3ddc97" : "#f5d76e";
+      ctx.font = "800 19px sans-serif";
+      ctx.fillText("목표 " + cashoutAt.toFixed(2) + "x", W - padR - 128, y - 10);
+    }
+    // 곡선
     const frac = Math.log(Math.max(1, m)) / Math.log(maxM);
     const pts = [];
-    for (let i = 0; i <= 60; i++) {
-      const f = frac * i / 60;
-      pts.push([padL + (W - padL - padR) * Math.min(1, f * 1.55),
+    for (let i = 0; i <= 72; i++) {
+      const f = frac * i / 72;
+      pts.push([padL + (W - padL - padR) * Math.min(1, f * 1.5),
                 H - padB - f * (H - padB - padT)]);
     }
-    const col = crashed ? "#ff5252" : colorFor(m);
+    const col = crashed ? "#ff5252" : crashColor(m);
     const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
-    grad.addColorStop(0, col + "55"); grad.addColorStop(1, col + "00");
+    grad.addColorStop(0, col + "4d"); grad.addColorStop(1, col + "00");
     ctx.beginPath();
     pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
     ctx.lineTo(pts[pts.length-1][0], H - padB); ctx.lineTo(padL, H - padB); ctx.closePath();
     ctx.fillStyle = grad; ctx.fill();
-    // 빛 트레일 + 코어
+    // Glow 트레일 + 코어
     ctx.beginPath();
     pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.globalAlpha = .28;
-    ctx.shadowColor = col; ctx.shadowBlur = 22; ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.globalAlpha = .25;
+    ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 4.5; ctx.stroke(); ctx.shadowBlur = 0;
     const [ex, ey] = pts[pts.length - 1];
-    if (crashed) {  // 하락 곡선 + X
+    // 캐시아웃 골드 파동
+    if (wave) {
+      const wt = (now - wave.t0) / 900;
+      if (wt < 1) {
+        ctx.beginPath(); ctx.arc(wave.x, wave.y, 14 + wt * 130, 0, 7);
+        ctx.strokeStyle = `rgba(245,215,110,${.85 * (1 - wt)})`;
+        ctx.lineWidth = 5 * (1 - wt) + 1; ctx.stroke();
+      } else wave = null;
+    }
+    if (crashed) {
       ctx.beginPath(); ctx.moveTo(ex, ey);
-      ctx.quadraticCurveTo(ex + 34, ey + 16, ex + 58, Math.min(H - padB, ey + 74));
-      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 4; ctx.stroke();
-      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 7; ctx.lineCap = "round";
-      const s = 17;
+      ctx.quadraticCurveTo(ex + 36, ey + 18, ex + 62, Math.min(H - padB, ey + 80));
+      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 4.5; ctx.stroke();
+      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 8; ctx.lineCap = "round";
+      const s = 18;
       ctx.beginPath();
       ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s);
       ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s); ctx.stroke();
-    } else {        // 발광 포인트
-      ctx.beginPath(); ctx.arc(ex, ey, 9, 0, 7);
-      ctx.fillStyle = "#fff"; ctx.shadowColor = col; ctx.shadowBlur = 26; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(ex, ey, 9.5, 0, 7);
+      ctx.fillStyle = "#fff"; ctx.shadowColor = col; ctx.shadowBlur = 28; ctx.fill();
       ctx.shadowBlur = 0;
     }
+    return [ex, ey];
   }
-  (function frame(now) {
+  const t0 = performance.now();
+  function frame(now) {
     const t = Math.min(1, (now - t0) / DUR);
-    const m = Math.exp(Math.log(crashAt) * t);
-    draw(m, false);
-    $("big").textContent = m.toFixed(2) + "x";
-    $("big").style.color = colorFor(m);
+    const m = Math.exp(Math.log(Math.max(1.0001, crashAt)) * t);
+    const [ex, ey] = draw(m, false, now);
+    const mult = $("mult");
+    mult.textContent = m.toFixed(2) + "x";
+    mult.style.color = crashColor(m);
+    if (Math.floor(m) > lastTickInt) { lastTickInt = Math.floor(m); sfx("mtick"); haptic("light"); }
     if (cashoutAt && !cashed && m >= cashoutAt) {
-      cashed = true;
-      const amount = Number(q.get("amount") || q.get("bet") || 0);
-      const net = Math.floor(amount * cashoutAt) - amount;
-      $("detail").innerHTML = `<span class="win">🎉 ${cashoutAt.toFixed(2)}x 캐시아웃` +
-        (amount ? ` · +${net.toLocaleString()}칩` : "") + `</span>`;
+      cashed = true; wave = { x: ex, y: ey, t0: now };
+      sfx("cashout"); haptic("success");
+      const net = Math.floor(bet * cashoutAt) - bet;
+      $("status").innerHTML = `🎉 목표 ${cashoutAt.toFixed(2)}x 도달` +
+        (bet ? ` · +${fmt(net)}칩` : "");
     }
-    if (t < 1) requestAnimationFrame(frame);
+    if (t < 1) rafId = requestAnimationFrame(frame);
     else {
-      draw(crashAt, true);
-      $("big").innerHTML = `<span class="lose">💥 CRASH ${crashAt.toFixed(2)}x</span>`;
-      $("big").classList.add("pop");
-      if (!cashed) $("detail").textContent =
-        (q.get("amount") || q.get("bet")) ? `💔 -${Number(q.get("amount") || q.get("bet")).toLocaleString()}칩 정산 완료` : "정산은 봇에서 이미 끝났어요";
-      showClose();
+      playing = false;
+      draw(crashAt, true, now);
+      const mult = $("mult");
+      mult.textContent = "💥 " + crashAt.toFixed(2) + "x";
+      mult.style.color = "#ff6b6b";
+      $("stage").classList.remove("shake"); void $("stage").offsetWidth;
+      if (!reduced) $("stage").classList.add("shake");
+      sfx("crash"); haptic("heavy");
+      const payout = cashed ? Math.floor(bet * cashoutAt) : 0;
+      if (!cashed) $("status").textContent = "크래시 지점에서 터졌어요";
+      setTimeout(() => showResultPanel({
+        badge: cashed ? "목표 도달" : "CRASH",
+        badgeClass: cashed ? "gold" : "gray",
+        headline: cashed ? `🎉 ${cashoutAt.toFixed(2)}x 정산` : `💥 ${crashAt.toFixed(2)}x 크래시`,
+        win: cashed, payout, net: payout - bet,
+        extra: [{ k: "크래시 지점", v: crashAt.toFixed(2) + "x" }]
+      }), reduced ? 60 : 800);
     }
-  })(t0);
+  }
+  rafId = requestAnimationFrame(frame);
 }
 
-/* ---------- 공통 ---------- */
-function showClose() {
-  if (demo) return;
-  $("btns").innerHTML = `<button id="close">닫기</button>`;
-  $("close").onclick = () => tg ? tg.close() : history.back();
-}
+/* ---------- 진입 ---------- */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && rafId) { /* 이탈 시 rAF는 브라우저가 자동 정지 */ }
+});
 if (demo) {
-  $("btns").innerHTML =
-    `<button id="dR">🎡 룰렛 데모</button><button class="ghost" id="dC">📈 크래시 데모</button>`;
-  const hist = () => Array.from({length: 8}, () => Math.floor(Math.random() * 37));
-  $("dR").onclick = () => playRoulette(Math.floor(Math.random() * 37), hist());
-  $("dC").onclick = () => playCrash(+(1.1 + Math.random() * 8).toFixed(2),
-                                    Math.random() < .6 ? +(1.3 + Math.random() * 2).toFixed(2) : null);
-  playRoulette(Math.floor(Math.random() * 37), hist());
+  setButtons(`<button class="act" id="dR">🎡 룰렛 데모</button>
+              <button class="act ghost" id="dC">📈 크래시 데모</button>`);
+  const hist = () => Array.from({length: 10}, () => Math.floor(Math.random() * 37));
+  const demoRoulette = () => {
+    const r = Math.floor(Math.random() * 37);
+    playRoulette(r, [r].concat(hist().slice(0, 9)), REDS.has(r) ? 4000 : 0);
+  };
+  const demoCrash = () => {
+    const crash = +(1.05 + Math.random() * 9).toFixed(2);
+    const target = [2, 3, 5][Math.floor(Math.random() * 3)];
+    playCrash(crash, target, 2000);
+  };
+  $("dR").onclick = demoRoulette;
+  $("dC").onclick = demoCrash;
+  demoRoulette();
 } else if (q.get("game") === "crash") {
   playCrash(Math.max(1, parseFloat(q.get("crash")) || 1),
             q.get("cashout") ? parseFloat(q.get("cashout")) : null);
 } else {
   const r = parseInt(q.get("result"), 10);
-  playRoulette(Number.isInteger(r) && r >= 0 && r <= 36 ? r : 0,
-               (q.get("history") || "").split(",").map(Number).filter(n => n >= 0 && n <= 36));
+  const result = Number.isInteger(r) && r >= 0 && r <= 36 ? r : 0;
+  const hist = (q.get("history") || "").split(",").map(Number)
+    .filter(n => Number.isInteger(n) && n >= 0 && n <= 36);
+  playRoulette(result, hist.length ? hist : [result]);
 }
 </script>
 </body>
