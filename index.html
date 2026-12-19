@@ -281,6 +281,76 @@
   .bonus-step{flex:1;padding:7px 0;border-radius:9px;background:#0a1626;
     color:#7d90ad;font-size:15px;font-weight:800;transition:background .25s ease,color .25s ease}
   .bonus-step.reached{background:#22e06c;color:#052e16}
+  /* 결과 패널 스킨 (?panel=gold|rainbow): 테두리만 그라데이션, 나머지는 기존 그대로 */
+  .result-card.skin-gold,body.flat-game .result-card.skin-gold,
+  body.flat-game .result-card.lose.skin-gold{border:3px solid transparent;
+    background:linear-gradient(#16283c,#16283c) padding-box,
+    linear-gradient(135deg,#8a6d1c,#f5d76e 35%,#d4af37 60%,#f5d76e) border-box}
+  .result-card.skin-rainbow,body.flat-game .result-card.skin-rainbow,
+  body.flat-game .result-card.lose.skin-rainbow{border:3px solid transparent;
+    background:linear-gradient(#16283c,#16283c) padding-box,
+    linear-gradient(135deg,#f43f3a,#ff8c1a,#f5d76e,#22e06c,#2563eb,#8b5cf6) border-box}
+  /* 상점 (?shop=1): 어두운 남색 플랫, 모서리 10~14px, 네온 없음 */
+  body.shop-mode{background:#0d1b2a}
+  .shop{text-align:left;width:100%}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:4px 2px 12px}
+  .shop-title{font-size:22px;font-weight:800;color:#f2f6ff}
+  .shop-bal{display:flex;gap:8px;font-size:14px;font-weight:800;color:#f2f6ff;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .shop-bal span{background:#1c2f42;border:1px solid #2a4258;border-radius:10px;
+    padding:6px 10px}
+  .shop-deal{display:block;width:100%;text-align:left;cursor:pointer;
+    background:#2b2110;border:1px solid #d4af37;border-radius:14px;
+    padding:13px 14px;margin:0 0 12px;color:#f2f6ff;font-family:inherit}
+  .shop-deal .dt{font-size:12px;font-weight:800;color:#f5d76e;letter-spacing:.04em}
+  .shop-deal .dn{font-size:17px;font-weight:800;margin-top:3px}
+  .shop-deal .dp{font-size:15px;font-weight:800;color:#f5d76e;margin-top:3px;
+    font-variant-numeric:tabular-nums}
+  .shop-deal .dp s{color:#93a5c2;font-weight:700;margin-right:6px}
+  .shop-deal .dc{font-size:13px;font-weight:700;color:#c7d2e4;margin-top:3px;
+    font-variant-numeric:tabular-nums}
+  .shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 12px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .shop-tabs::-webkit-scrollbar{display:none}
+  .shop-tab{flex:0 0 auto;border:1px solid #2a4258;background:#1c2f42;color:#d7e4f7;
+    border-radius:12px;padding:9px 13px;font-size:14px;font-weight:800;cursor:pointer}
+  .shop-tab.on{background:#22e06c;border-color:#22e06c;color:#052e16}
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .shop-card{position:relative;text-align:center;cursor:pointer;font-family:inherit;
+    background:#1c2f42;border:1px solid #2a4258;border-radius:14px;
+    padding:16px 10px 13px;color:#f2f6ff}
+  .shop-card:active{transform:scale(.98)}
+  .shop-card .ic{font-size:42px;line-height:1.15}
+  .shop-card .nm{font-size:14px;font-weight:800;margin-top:8px;min-height:36px;
+    display:flex;align-items:center;justify-content:center}
+  .shop-card .pr{font-size:14px;font-weight:800;color:#f5d76e;margin-top:5px;
+    font-variant-numeric:tabular-nums}
+  .shop-card .pr s{color:#93a5c2;font-weight:700;margin-right:5px}
+  .shop-tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;
+    min-height:20px}
+  .shop-tag{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;
+    background:#0a1626;color:#c7d2e4}
+  .shop-tag.owned{background:#14532d;color:#9ff0c3}
+  .shop-tag.equipped{background:#22e06c;color:#052e16}
+  .shop-tag.locked{background:#4a1114;color:#ffb3b8}
+  .shop-empty{text-align:center;color:#93a5c2;font-size:15px;font-weight:700;
+    padding:44px 10px;background:#1c2f42;border:1px solid #2a4258;border-radius:14px}
+  .shop-notice{color:#93a5c2;font-size:12.5px;font-weight:600;line-height:1.55;
+    text-align:center;margin:16px 4px 4px}
+  .shop-detail{background:#1c2f42;border:1px solid #2a4258;border-radius:14px;
+    padding:26px 18px 20px;text-align:center}
+  .shop-detail .ic{font-size:76px;line-height:1.15}
+  .shop-detail .nm{font-size:21px;font-weight:800;margin-top:10px}
+  .shop-detail .ds{color:#c7d2e4;font-size:14.5px;font-weight:600;line-height:1.6;
+    margin-top:10px}
+  .shop-detail .pr{font-size:19px;font-weight:800;color:#f5d76e;margin-top:14px;
+    font-variant-numeric:tabular-nums}
+  .shop-detail .pr s{color:#93a5c2;font-weight:700;margin-right:7px}
+  .shop-detail .shop-tags{margin-top:12px}
+  .shop-detail .btns{margin-top:20px}
+  .shop-locked-msg{color:#ffb3b8;font-size:14px;font-weight:800;margin-top:18px;
+    line-height:1.55}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
     .mine-inner{transition:none}.win-flash{display:none}
@@ -793,8 +863,10 @@ function showResultPanel(o) {
   const payout = Math.max(0, o.payout || 0);
   const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
   const payText = v => payout > 0 ? "+" + chip(v) : chip(0);
+  const panelSkin = q.get("panel") === "gold" ? " skin-gold"
+    : q.get("panel") === "rainbow" ? " skin-rainbow" : "";
   $("panel").innerHTML =
-    `<div class="result-card ${o.win ? "" : "lose"}">
+    `<div class="result-card${o.win ? "" : " lose"}${panelSkin}">
        ${o.headline ? `<div class="result-head">${o.headline}</div>` : ""}
        <div class="result-mult" id="panelMult">0.00x</div>
        <div class="result-divider"></div>
@@ -1925,8 +1997,346 @@ function playSlot(o) {
   rafId = requestAnimationFrame(frame);
 }
 
+/* ---------- 상점 (?shop=1) ----------
+   게임 애니메이션 대신 진열 화면을 보여준다. 구매·장착 확정은 봇 딥링크에서 한다.
+   파라미터: bal, gems, owned, equipped, locked, counts(id:개수), deal, deal_price, deal_ends */
+const SHOP_UI = {
+  ko: { title: "🛒 상점", deal: "🔥 오늘의 특가", remain: "남은 시간",
+    tabs: { badge: "🏅 배지", title: "🏷 칭호", boost: "⚡ 부스트",
+            skin: "🎨 스킨", premium: "💎 프리미엄", mine: "🎒 내 아이템" },
+    owned: "보유 중", equipped: "장착 중", locked: "🔒 잠금", notOwned: "미보유",
+    buy: "구매하기", equip: "장착하기", back: "◀ 목록으로",
+    empty: "보유한 아이템이 없어요",
+    lockedMsg: "🔒 지금은 구매할 수 없어요",
+    count: "보유 {n}개",
+    notice: "상품을 누르면 봇 화면에서 구매를 확정해요.<br>구매한 상품은 환불할 수 없어요." },
+  fil: { title: "🛒 Shop", deal: "🔥 Deal Ngayon", remain: "Natitirang oras",
+    tabs: { badge: "🏅 Badge", title: "🏷 Titulo", boost: "⚡ Boost",
+            skin: "🎨 Skin", premium: "💎 Premium", mine: "🎒 Items Ko" },
+    owned: "Pag-aari", equipped: "Suot", locked: "🔒 Naka-lock", notOwned: "Hindi pag-aari",
+    buy: "Bilhin", equip: "Isuot", back: "◀ Bumalik sa listahan",
+    empty: "Wala ka pang item",
+    lockedMsg: "🔒 Hindi mo ito mabibili ngayon",
+    count: "Mayroon: {n}",
+    notice: "Pindutin ang item para kumpirmahin ang bili sa bot.<br>Hindi maibabalik ang nabiling item." },
+  id: { title: "🛒 Toko", deal: "🔥 Promo Hari Ini", remain: "Sisa waktu",
+    tabs: { badge: "🏅 Lencana", title: "🏷 Gelar", boost: "⚡ Boost",
+            skin: "🎨 Skin", premium: "💎 Premium", mine: "🎒 Item Saya" },
+    owned: "Dimiliki", equipped: "Dipakai", locked: "🔒 Terkunci", notOwned: "Belum dimiliki",
+    buy: "Beli", equip: "Pakai", back: "◀ Kembali ke daftar",
+    empty: "Kamu belum punya item",
+    lockedMsg: "🔒 Belum bisa dibeli sekarang",
+    count: "Dimiliki: {n}",
+    notice: "Ketuk item untuk mengonfirmasi pembelian di bot.<br>Item yang sudah dibeli tidak bisa dikembalikan." },
+  pt: { title: "🛒 Loja", deal: "🔥 Oferta de Hoje", remain: "Tempo restante",
+    tabs: { badge: "🏅 Emblemas", title: "🏷 Títulos", boost: "⚡ Boosts",
+            skin: "🎨 Skins", premium: "💎 Premium", mine: "🎒 Meus Itens" },
+    owned: "Adquirido", equipped: "Equipado", locked: "🔒 Bloqueado", notOwned: "Não adquirido",
+    buy: "Comprar", equip: "Equipar", back: "◀ Voltar à lista",
+    empty: "Você ainda não tem itens",
+    lockedMsg: "🔒 Não dá para comprar agora",
+    count: "Você tem: {n}",
+    notice: "Toque num item para confirmar a compra no bot.<br>Itens comprados não são reembolsáveis." },
+  hi: { title: "🛒 दुकान", deal: "🔥 आज का ऑफ़र", remain: "बचा समय",
+    tabs: { badge: "🏅 बैज", title: "🏷 टाइटल", boost: "⚡ बूस्ट",
+            skin: "🎨 स्किन", premium: "💎 प्रीमियम", mine: "🎒 मेरे आइटम" },
+    owned: "आपके पास है", equipped: "लगा हुआ है", locked: "🔒 लॉक", notOwned: "नहीं है",
+    buy: "खरीदें", equip: "लगाएँ", back: "◀ सूची पर वापस",
+    empty: "अभी आपके पास कोई आइटम नहीं है",
+    lockedMsg: "🔒 अभी इसे नहीं खरीद सकते",
+    count: "आपके पास: {n}",
+    notice: "आइटम दबाएँ, खरीद बॉट में पक्की होगी।<br>खरीदा आइटम वापस नहीं होगा।" }
+};
+const SHOP_DESC = {
+  badge: { ko: "랭킹과 마이페이지 이름 옆에 표시돼요.",
+    fil: "Lalabas ito sa tabi ng pangalan mo sa ranking at profile.",
+    id: "Muncul di samping namamu di peringkat dan profil.",
+    pt: "Aparece ao lado do seu nome no ranking e no perfil.",
+    hi: "रैंकिंग और प्रोफ़ाइल में आपके नाम के पास दिखेगा।" },
+  title: { ko: "이름 앞에 표시돼요.",
+    fil: "Lalabas ito sa harap ng pangalan mo.",
+    id: "Muncul di depan namamu.",
+    pt: "Aparece antes do seu nome.",
+    hi: "आपके नाम के आगे दिखेगा।" },
+  att2: { ko: "다음 출석 보상이 2배가 돼요.",
+    fil: "Magiging doble ang susunod mong attendance reward.",
+    id: "Hadiah absensi berikutnya jadi 2x lipat.",
+    pt: "Sua próxima recompensa de presença vale o dobro.",
+    hi: "अगला उपस्थिति इनाम दोगुना हो जाएगा।" },
+  att3: { ko: "다음 출석 보상이 3배가 돼요.",
+    fil: "Magiging triple ang susunod mong attendance reward.",
+    id: "Hadiah absensi berikutnya jadi 3x lipat.",
+    pt: "Sua próxima recompensa de presença vale o triplo.",
+    hi: "अगला उपस्थिति इनाम तिगुना हो जाएगा।" },
+  limit: { ko: "기간 동안 최대 베팅 한도가 2배가 돼요.",
+    fil: "Doble ang max bet limit mo sa buong panahon.",
+    id: "Limit taruhan maksimum jadi 2x selama periode ini.",
+    pt: "Seu limite máximo de aposta dobra durante o período.",
+    hi: "इस अवधि में अधिकतम बेट सीमा दोगुनी हो जाएगी।" },
+  skin_back: { ko: "카드게임 카드 뒷면 디자인이 바뀌어요.",
+    fil: "Magbabago ang disenyo ng likod ng baraha sa card games.",
+    id: "Desain belakang kartu di game kartu akan berubah.",
+    pt: "O desenho do verso das cartas nos jogos de carta muda.",
+    hi: "कार्ड गेम में कार्ड के पिछले हिस्से का डिज़ाइन बदल जाएगा।" },
+  skin_panel: { ko: "미니앱 결과 패널 테두리가 바뀌어요.",
+    fil: "Magbabago ang border ng result panel ng mini app.",
+    id: "Bingkai panel hasil mini app akan berubah.",
+    pt: "A borda do painel de resultado do mini app muda.",
+    hi: "मिनी ऐप रिज़ल्ट पैनल का बॉर्डर बदल जाएगा।" },
+  x13: { ko: "14판 동안 당첨 지급 ×1.3 (베팅 30,000칩 이상, 50,000칩분까지 적용, 7일 유효).",
+    fil: "Payout ×1.3 sa 14 na laro (taya 30,000 chips pataas, hanggang 50,000 chips, valid 7 araw).",
+    id: "Payout ×1.3 selama 14 permainan (taruhan minimal 30.000 chip, berlaku hingga 50.000 chip, valid 7 hari).",
+    pt: "Prêmio ×1.3 por 14 partidas (aposta de 30.000 fichas ou mais, aplicado até 50.000 fichas, válido por 7 dias).",
+    hi: "14 गेम तक पेआउट ×1.3 (बेट 30,000 चिप्स या ज़्यादा, 50,000 चिप्स तक लागू, 7 दिन मान्य)।" },
+  lossback: { ko: "3판 동안 패배 시 베팅금 20% 환급 (판당 최대 20,000칩, 7일 유효).",
+    fil: "20% refund ng taya pag natalo sa 3 laro (max 20,000 chips bawat laro, valid 7 araw).",
+    id: "Refund 20% taruhan saat kalah selama 3 permainan (maks 20.000 chip per permainan, valid 7 hari).",
+    pt: "Reembolso de 20% da aposta ao perder por 3 partidas (máx. 20.000 fichas por partida, válido por 7 dias).",
+    hi: "3 गेम तक हारने पर बेट का 20% वापस (प्रति गेम अधिकतम 20,000 चिप्स, 7 दिन मान्य)।" },
+  face: { ko: "카드게임 카드 앞면 디자인이 바뀌어요.",
+    fil: "Magbabago ang disenyo ng harap ng baraha sa card games.",
+    id: "Desain depan kartu di game kartu akan berubah.",
+    pt: "O desenho da frente das cartas nos jogos de carta muda.",
+    hi: "कार्ड गेम में कार्ड के सामने का डिज़ाइन बदल जाएगा।" },
+  defender: { ko: "시즌 1위를 달성한 유저만 구매할 수 있어요.",
+    fil: "Mga nakaabot lang ng season rank 1 ang makakabili nito.",
+    id: "Hanya pemain yang pernah jadi peringkat 1 musim yang bisa membeli.",
+    pt: "Só quem alcançou o 1º lugar da temporada pode comprar.",
+    hi: "सिर्फ़ सीज़न में नंबर 1 रहे खिलाड़ी ही इसे खरीद सकते हैं।" },
+  entrance: { ko: "바카라 방 입장 시 다른 유저들에게 입장 공지가 나가요 (하루 3회).",
+    fil: "May entrance announcement sa ibang players pag pumasok ka sa baccarat room (3 beses bawat araw).",
+    id: "Pemain lain dapat pengumuman saat kamu masuk ruang baccarat (3x sehari).",
+    pt: "Outros jogadores veem um aviso quando você entra na sala de bacará (3x ao dia).",
+    hi: "बैकारेट रूम में आने पर बाकी खिलाड़ियों को सूचना जाएगी (दिन में 3 बार)।" },
+  namecolor: { ko: "랭킹 이름 앞 색상 원을 고를 수 있어요.",
+    fil: "Makakapili ka ng kulay ng bilog sa harap ng pangalan mo sa ranking.",
+    id: "Kamu bisa memilih warna lingkaran di depan namamu di peringkat.",
+    pt: "Você pode escolher a cor do círculo antes do seu nome no ranking.",
+    hi: "रैंकिंग में नाम के आगे वाले रंगीन गोले का रंग चुन सकते हैं।" },
+  frame: { ko: "랭킹에서 내 줄이 강조돼요.",
+    fil: "Maha-highlight ang linya mo sa ranking.",
+    id: "Barismu di peringkat akan disorot.",
+    pt: "Sua linha no ranking fica destacada.",
+    hi: "रैंकिंग में आपकी पंक्ति उभरकर दिखेगी।" },
+  defense: { ko: "시즌 1위 방어 시간에 30분이 더해져요 (1위만 구매 가능).",
+    fil: "Dagdag 30 minuto sa season rank 1 defense time (rank 1 lang ang makakabili).",
+    id: "Tambah 30 menit waktu pertahanan peringkat 1 musim (hanya peringkat 1 yang bisa membeli).",
+    pt: "+30 minutos no tempo de defesa do 1º lugar da temporada (só o 1º lugar pode comprar).",
+    hi: "सीज़न नंबर 1 के डिफेंस समय में 30 मिनट जुड़ेंगे (सिर्फ़ नंबर 1 खरीद सकता है)।" },
+  rankboost: { ko: "1시간 동안 시즌 점수 획득 +10%.",
+    fil: "+10% season points sa loob ng 1 oras.",
+    id: "+10% poin musim selama 1 jam.",
+    pt: "+10% de pontos da temporada por 1 hora.",
+    hi: "1 घंटे तक सीज़न पॉइंट +10%।" },
+  seasonpass: { ko: "이번 시즌 매일 10,000칩 보상, 전용 칭호, 상점 10% 할인.",
+    fil: "10,000 chips araw-araw ngayong season, exclusive title, 10% discount sa shop.",
+    id: "10.000 chip setiap hari musim ini, gelar eksklusif, diskon toko 10%.",
+    pt: "10.000 fichas por dia nesta temporada, título exclusivo e 10% de desconto na loja.",
+    hi: "इस सीज़न हर दिन 10,000 चिप्स, ख़ास टाइटल और दुकान पर 10% छूट।" }
+};
+/* [id, 아이콘, 가격, 통화(c=칩/g=보석), 카테고리, 설명키, 이름 ko/fil/id/pt/hi] */
+const SHOP_ITEMS = [
+  ["badge_sprout","🌱",10000,"c","badge","badge","새싹 배지","Sprout Badge","Lencana Tunas","Emblema Broto","अंकुर बैज"],
+  ["badge_bronze","🥉",50000,"c","badge","badge","브론즈 배지","Bronze Badge","Lencana Perunggu","Emblema Bronze","कांस्य बैज"],
+  ["badge_star","⭐",100000,"c","badge","badge","스타 배지","Star Badge","Lencana Bintang","Emblema Estrela","स्टार बैज"],
+  ["badge_silver","🥈",200000,"c","badge","badge","실버 배지","Silver Badge","Lencana Perak","Emblema Prata","सिल्वर बैज"],
+  ["badge_gold","🥇",500000,"c","badge","badge","골드 배지","Gold Badge","Lencana Emas","Emblema Ouro","गोल्ड बैज"],
+  ["badge_moon","🌙",750000,"c","badge","badge","문 배지","Moon Badge","Lencana Bulan","Emblema Lua","मून बैज"],
+  ["badge_sun","☀️",1500000,"c","badge","badge","썬 배지","Sun Badge","Lencana Matahari","Emblema Sol","सन बैज"],
+  ["badge_diamond","💎",2000000,"c","badge","badge","다이아 배지","Diamond Badge","Lencana Berlian","Emblema Diamante","डायमंड बैज"],
+  ["badge_dragon","🐉",5000000,"c","badge","badge","드래곤 배지","Dragon Badge","Lencana Naga","Emblema Dragão","ड्रैगन बैज"],
+  ["badge_legend","👑",10000000,"c","badge","badge","레전드 배지","Legend Badge","Lencana Legenda","Emblema Lenda","लीजेंड बैज"],
+  ["badge_galaxy","🌌",25000000,"c","badge","badge","갤럭시 배지","Galaxy Badge","Lencana Galaksi","Emblema Galáxia","गैलेक्सी बैज"],
+  ["badge_xmas","🎄",100000,"c","badge","badge","크리스마스 배지","Christmas Badge","Lencana Natal","Emblema Natal","क्रिसमस बैज"],
+  ["badge_newyear","🎆",100000,"c","badge","badge","새해 배지","New Year Badge","Lencana Tahun Baru","Emblema Ano Novo","नया साल बैज"],
+  ["title_lucky","🍀",100000,"c","title","title","행운아","Lucky One","Si Beruntung","Sortudo","भाग्यशाली"],
+  ["title_diceking","🎲",200000,"c","title","title","다이스 킹","Dice King","Raja Dice","Rei dos Dados","डाइस किंग"],
+  ["title_mineshunter","💣",200000,"c","title","title","마인즈 헌터","Mines Hunter","Pemburu Mines","Caçador de Mines","माइन्स हंटर"],
+  ["title_rouletterunner","🎡",200000,"c","title","title","룰렛 러너","Roulette Runner","Pelari Roulette","Corredor da Roleta","रूलेट रनर"],
+  ["title_crashpilot","🚀",200000,"c","title","title","크래시 파일럿","Crash Pilot","Pilot Crash","Piloto Crash","क्रैश पायलट"],
+  ["title_baccaratmaster","🎴",300000,"c","title","title","바카라 장인","Baccarat Master","Master Baccarat","Mestre do Bacará","बैकारेट मास्टर"],
+  ["title_slotmaster","🎰",300000,"c","title","title","슬롯 마스터","Slot Master","Master Slot","Mestre dos Slots","स्लॉट मास्टर"],
+  ["title_cardshark","🃏",300000,"c","title","title","카드 샤크","Card Shark","Card Shark","Tubarão das Cartas","कार्ड शार्क"],
+  ["title_highroller","💰",300000,"c","title","title","하이롤러","High Roller","High Roller","High Roller","हाई रोलर"],
+  ["title_ice","🧊",400000,"c","title","title","아이스","Ice","Es","Gelo","आइस"],
+  ["title_allin","🔥",500000,"c","title","title","올인러","All-Inner","All-In","All-In","ऑल-इनर"],
+  ["title_duelist","⚔️",700000,"c","title","title","승부사","Duelist","Duelis","Duelista","द्वंद्वी"],
+  ["title_whale","🐋",1000000,"c","title","title","고래","Whale","Paus","Baleia","व्हेल"],
+  ["title_champion","🏆",2000000,"c","title","title","챔피언","Champion","Juara","Campeão","चैंपियन"],
+  ["title_emperor","👑",5000000,"c","title","title","황제","Emperor","Kaisar","Imperador","सम्राट"],
+  ["title_xwinvip","⚡",5000000,"c","title","title","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP","XWIN VIP"],
+  ["boost_att2","🎁",20000,"c","boost","att2","출석 보상 2배 쿠폰","2x Attendance Coupon","Kupon Absensi 2x","Cupom de Presença 2x","उपस्थिति इनाम 2x कूपन"],
+  ["boost_att3","🎁",50000,"c","boost","att3","출석 보상 3배 쿠폰","3x Attendance Coupon","Kupon Absensi 3x","Cupom de Presença 3x","उपस्थिति इनाम 3x कूपन"],
+  ["boost_limit7","📈",300000,"c","boost","limit","베팅 한도 상향권 7일","Bet Limit Up 7 Days","Naik Limit Taruhan 7 Hari","Limite de Aposta + 7 Dias","7 दिन बेट सीमा वृद्धि"],
+  ["boost_limit30","📈",1000000,"c","boost","limit","베팅 한도 상향권 30일","Bet Limit Up 30 Days","Naik Limit Taruhan 30 Hari","Limite de Aposta + 30 Dias","30 दिन बेट सीमा वृद्धि"],
+  ["skin_back_gold","🂠",400000,"c","skin","skin_back","골드 카드 뒷면","Gold Card Back","Belakang Kartu Emas","Verso de Carta Dourado","गोल्ड कार्ड बैक"],
+  ["skin_back_neon","🂠",400000,"c","skin","skin_back","네온 카드 뒷면","Neon Card Back","Belakang Kartu Neon","Verso de Carta Neon","नियॉन कार्ड बैक"],
+  ["skin_back_diamond","🂠",1000000,"c","skin","skin_back","다이아 카드 뒷면","Diamond Card Back","Belakang Kartu Berlian","Verso de Carta Diamante","डायमंड कार्ड बैक"],
+  ["skin_panel_gold","✨",500000,"c","skin","skin_panel","골드 결과 패널","Gold Result Panel","Panel Hasil Emas","Painel de Resultado Dourado","गोल्ड रिज़ल्ट पैनल"],
+  ["skin_panel_rainbow","🌈",1500000,"c","skin","skin_panel","레인보우 결과 패널","Rainbow Result Panel","Panel Hasil Pelangi","Painel de Resultado Arco-Íris","रेनबो रिज़ल्ट पैनल"],
+  ["prem_x13","⚡",10,"g","premium","x13","X1.3 카드","X1.3 Card","Kartu X1.3","Carta X1.3","X1.3 कार्ड"],
+  ["prem_lossback","🛡",7,"g","premium","lossback","로스백 실드","Lossback Shield","Perisai Lossback","Escudo Lossback","लॉसबैक शील्ड"],
+  ["prem_face1","🂡",15,"g","premium","face","카드 앞면 스킨 1","Card Face Skin 1","Skin Depan Kartu 1","Skin de Frente de Carta 1","कार्ड फ्रंट स्किन 1"],
+  ["prem_face2","🂡",18,"g","premium","face","카드 앞면 스킨 2","Card Face Skin 2","Skin Depan Kartu 2","Skin de Frente de Carta 2","कार्ड फ्रंट स्किन 2"],
+  ["prem_face3","🂡",20,"g","premium","face","카드 앞면 스킨 3","Card Face Skin 3","Skin Depan Kartu 3","Skin de Frente de Carta 3","कार्ड फ्रंट स्किन 3"],
+  ["prem_face4","🂡",25,"g","premium","face","카드 앞면 스킨 4","Card Face Skin 4","Skin Depan Kartu 4","Skin de Frente de Carta 4","कार्ड फ्रंट स्किन 4"],
+  ["prem_face5","🂡",30,"g","premium","face","카드 앞면 스킨 5","Card Face Skin 5","Skin Depan Kartu 5","Skin de Frente de Carta 5","कार्ड फ्रंट स्किन 5"],
+  ["title_streakking","🏆",20,"g","premium","title","연승왕","Streak King","Raja Beruntun","Rei das Sequências","स्ट्रीक किंग"],
+  ["title_highroller_prem","💰",20,"g","premium","title","하이롤러 프리미엄","High Roller Premium","High Roller Premium","High Roller Premium","हाई रोलर प्रीमियम"],
+  ["title_defender","👑",20,"g","premium","defender","1위 수성자","No.1 Defender","Penjaga Peringkat 1","Defensor do 1º Lugar","नंबर 1 डिफेंडर"],
+  ["prem_entrance","🎉",25,"g","premium","entrance","입장 이펙트","Entrance Effect","Efek Masuk","Efeito de Entrada","एंट्रेंस इफ़ेक्ट"],
+  ["prem_namecolor","🎨",10,"g","premium","namecolor","이름 색상","Name Color","Warna Nama","Cor do Nome","नाम का रंग"],
+  ["prem_frame","🖼",12,"g","premium","frame","프로필 테두리","Profile Frame","Bingkai Profil","Moldura de Perfil","प्रोफ़ाइल फ्रेम"],
+  ["prem_defense","🛡",9,"g","premium","defense","방어 연장","Defense Extension","Perpanjangan Pertahanan","Extensão de Defesa","डिफेंस एक्सटेंशन"],
+  ["prem_rankboost","📈",11,"g","premium","rankboost","순위 부스트","Rank Boost","Boost Peringkat","Boost de Ranking","रैंक बूस्ट"],
+  ["prem_seasonpass","🎫",50,"g","premium","seasonpass","시즌 패스","Season Pass","Season Pass","Passe de Temporada","सीज़न पास"]
+].map(a => ({ id: a[0], icon: a[1], price: a[2], cur: a[3], cat: a[4],
+  desc: a[5], names: { ko: a[6], fil: a[7], id: a[8], pt: a[9], hi: a[10] } }));
+const SHOP_BY_ID = {};
+SHOP_ITEMS.forEach(it => { SHOP_BY_ID[it.id] = it; });
+
+function renderShop() {
+  document.body.classList.add("shop-mode");
+  const ui = SHOP_UI[LANG] || SHOP_UI.ko;
+  document.title = ui.title.replace("🛒 ", "");
+  const idSet = v => new Set((v || "").split(",").map(s => s.trim()).filter(Boolean));
+  const owned = idSet(q.get("owned")), equipped = idSet(q.get("equipped")),
+        locked = idSet(q.get("locked"));
+  const counts = {};
+  (q.get("counts") || "").split(",").forEach(p => {
+    const i = p.lastIndexOf(":");
+    if (i > 0) counts[p.slice(0, i).trim()] = Number(p.slice(i + 1)) || 0;
+  });
+  const bal = Number(q.get("bal")) || 0, gems = Number(q.get("gems")) || 0;
+  const dealItem = SHOP_BY_ID[q.get("deal")] || null;
+  const dealPrice = Number(q.get("deal_price"));
+  const dealEnds = Number(q.get("deal_ends")) || 0;
+  const hasDeal = dealItem && Number.isFinite(dealPrice) && dealPrice >= 0;
+  const priceOf = it => hasDeal && it.id === dealItem.id ? dealPrice : it.price;
+  const priceHtml = it => {
+    const now = it.cur === "g" ? "💎" + fmt(priceOf(it)) : chip(priceOf(it));
+    if (hasDeal && it.id === dealItem.id && dealPrice !== it.price) {
+      const orig = it.cur === "g" ? "💎" + fmt(it.price) : chip(it.price);
+      return `<s>${orig}</s>${now}`;
+    }
+    return now;
+  };
+  const tagsHtml = it => {
+    let h = "";
+    if (equipped.has(it.id)) h += `<span class="shop-tag equipped">${ui.equipped}</span>`;
+    else if (owned.has(it.id)) h += `<span class="shop-tag owned">${ui.owned}</span>`;
+    if (locked.has(it.id) && !owned.has(it.id))
+      h += `<span class="shop-tag locked">${ui.locked}</span>`;
+    if (counts[it.id] !== undefined)
+      h += `<span class="shop-tag">×${fmt(counts[it.id])}</span>`;
+    return h;
+  };
+  const openBot = start => {
+    const url = "https://t.me/Xwin1bot?start=" + start;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else location.href = url;
+  };
+  $("stage").style.display = "none";
+  $("status").style.display = "none";
+  $("btns").style.display = "none";
+  const root = document.createElement("div");
+  root.className = "shop";
+  document.querySelector(".wrap").appendChild(root);
+  let tab = "badge", detailId = null, dealTimer = null;
+  const headHtml =
+    `<div class="shop-head"><div class="shop-title">${ui.title}</div>
+       <div class="shop-bal"><span>💰 ${chip(bal)}</span><span>💎 ${fmt(gems)}</span></div>
+     </div>`;
+  const fmtRemain = () => {
+    let s = Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
+    const h = Math.floor(s / 3600); s %= 3600;
+    const m = Math.floor(s / 60), sec = s % 60;
+    const p = n => String(n).padStart(2, "0");
+    return `${p(h)}:${p(m)}:${p(sec)}`;
+  };
+  function render() {
+    if (dealTimer) { clearInterval(dealTimer); dealTimer = null; }
+    if (detailId && SHOP_BY_ID[detailId]) renderDetail(SHOP_BY_ID[detailId]);
+    else renderList();
+    window.scrollTo(0, 0);
+  }
+  function renderList() {
+    const cats = ["badge", "title", "boost", "skin", "premium", "mine"];
+    const items = tab === "mine"
+      ? SHOP_ITEMS.filter(it => owned.has(it.id))
+      : SHOP_ITEMS.filter(it => it.cat === tab);
+    let h = headHtml;
+    if (hasDeal) {
+      h += `<button class="shop-deal" id="shopDeal">
+        <div class="dt">${ui.deal}</div>
+        <div class="dn">${dealItem.icon} ${dealItem.names[LANG]}</div>
+        <div class="dp">${priceHtml(dealItem)}</div>
+        ${dealEnds ? `<div class="dc">⏰ ${ui.remain} <span id="shopDealClock">${fmtRemain()}</span></div>` : ""}
+      </button>`;
+    }
+    h += `<div class="shop-tabs">` + cats.map(c =>
+      `<button class="shop-tab${c === tab ? " on" : ""}" data-tab="${c}">${ui.tabs[c]}</button>`
+    ).join("") + `</div>`;
+    if (!items.length) h += `<div class="shop-empty">${ui.empty}</div>`;
+    else h += `<div class="shop-grid">` + items.map(it =>
+      `<button class="shop-card" data-item="${it.id}">
+         <div class="ic">${it.icon}</div>
+         <div class="nm">${it.names[LANG]}</div>
+         <div class="pr">${priceHtml(it)}</div>
+         <div class="shop-tags">${tagsHtml(it)}</div>
+       </button>`).join("") + `</div>`;
+    h += `<div class="shop-notice">${ui.notice}</div>`;
+    root.innerHTML = h;
+    if (hasDeal) {
+      $("shopDeal").onclick = () => { detailId = dealItem.id; render(); };
+      if (dealEnds) dealTimer = setInterval(() => {
+        const el = $("shopDealClock");
+        if (el) el.textContent = fmtRemain();
+      }, 1000);
+    }
+    root.querySelectorAll("[data-tab]").forEach(b =>
+      b.onclick = () => { tab = b.dataset.tab; render(); });
+    root.querySelectorAll("[data-item]").forEach(b =>
+      b.onclick = () => { detailId = b.dataset.item; render(); });
+  }
+  function renderDetail(it) {
+    const isOwned = owned.has(it.id), isEquipped = equipped.has(it.id),
+          isLocked = locked.has(it.id) && !isOwned;
+    let status = tagsHtml(it);
+    if (!isOwned && !isLocked) status += `<span class="shop-tag">${ui.notOwned}</span>`;
+    let action;
+    if (isLocked) action = `<div class="shop-locked-msg">${ui.lockedMsg}</div>`;
+    else if (isEquipped)
+      action = `<div class="btns"><button class="act" disabled>${ui.equipped}</button></div>`;
+    else if (isOwned)
+      action = `<div class="btns"><button class="act" id="shopEquip">${ui.equip}</button></div>`;
+    else
+      action = `<div class="btns"><button class="act" id="shopBuy">${ui.buy}</button></div>`;
+    root.innerHTML = headHtml +
+      `<div class="shop-detail">
+         <div class="ic">${it.icon}</div>
+         <div class="nm">${it.names[LANG]}</div>
+         <div class="ds">${SHOP_DESC[it.desc][LANG]}</div>
+         <div class="pr">${priceHtml(it)}</div>
+         <div class="shop-tags">${status}</div>
+         ${counts[it.id] !== undefined
+           ? `<div class="ds">${ui.count.replace("{n}", fmt(counts[it.id]))}</div>` : ""}
+         ${action}
+         <div class="btns"><button class="act ghost" id="shopBack">${ui.back}</button></div>
+       </div>
+       <div class="shop-notice">${ui.notice}</div>`;
+    $("shopBack").onclick = () => { detailId = null; render(); };
+    const buy = $("shopBuy"), equip = $("shopEquip");
+    if (buy) buy.onclick = () => openBot("shop_buy_" + it.id);
+    if (equip) equip.onclick = () => openBot("shop_equip_" + it.id);
+  }
+  render();
+}
+
 /* ---------- 진입 ---------- */
-if (demo) {
+if (q.get("shop") === "1") {
+  renderShop();
+} else if (demo) {
   const demoRoulette = () => {
     const r = Math.floor(Math.random() * 37);
     playRoulette(r, REDS.has(r) ? 4000 : 0, 2000);
