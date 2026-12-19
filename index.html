@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>코베니카지노 미니앱</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -290,67 +291,85 @@
   body.flat-game .result-card.lose.skin-rainbow{border:3px solid transparent;
     background:linear-gradient(#16283c,#16283c) padding-box,
     linear-gradient(135deg,#f43f3a,#ff8c1a,#f5d76e,#22e06c,#2563eb,#8b5cf6) border-box}
-  /* 상점 (?shop=1): 어두운 남색 플랫, 모서리 10~14px, 네온 없음 */
-  body.shop-mode{background:#0d1b2a}
-  .shop{text-align:left;width:100%}
-  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:4px 2px 12px}
-  .shop-title{font-size:22px;font-weight:800;color:#f2f6ff}
-  .shop-bal{display:flex;gap:8px;font-size:14px;font-weight:800;color:#f2f6ff;
-    font-variant-numeric:tabular-nums;white-space:nowrap}
-  .shop-bal span{background:#1c2f42;border:1px solid #2a4258;border-radius:10px;
-    padding:6px 10px}
-  .shop-deal{display:block;width:100%;text-align:left;cursor:pointer;
-    background:#2b2110;border:1px solid #d4af37;border-radius:14px;
-    padding:13px 14px;margin:0 0 12px;color:#f2f6ff;font-family:inherit}
-  .shop-deal .dt{font-size:12px;font-weight:800;color:#f5d76e;letter-spacing:.04em}
-  .shop-deal .dn{font-size:17px;font-weight:800;margin-top:3px}
-  .shop-deal .dp{font-size:15px;font-weight:800;color:#f5d76e;margin-top:3px;
-    font-variant-numeric:tabular-nums}
-  .shop-deal .dp s{color:#93a5c2;font-weight:700;margin-right:6px}
-  .shop-deal .dc{font-size:13px;font-weight:700;color:#c7d2e4;margin-top:3px;
-    font-variant-numeric:tabular-nums}
-  .shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 12px;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .shop-tabs::-webkit-scrollbar{display:none}
-  .shop-tab{flex:0 0 auto;border:1px solid #2a4258;background:#1c2f42;color:#d7e4f7;
-    border-radius:12px;padding:9px 13px;font-size:14px;font-weight:800;cursor:pointer}
-  .shop-tab.on{background:#22e06c;border-color:#22e06c;color:#052e16}
-  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .shop-card{position:relative;text-align:center;cursor:pointer;font-family:inherit;
-    background:#1c2f42;border:1px solid #2a4258;border-radius:14px;
-    padding:16px 10px 13px;color:#f2f6ff}
-  .shop-card:active{transform:scale(.98)}
-  .shop-card .ic{font-size:42px;line-height:1.15}
-  .shop-card .nm{font-size:14px;font-weight:800;margin-top:8px;min-height:36px;
+  /* 상점 (?shop=1): 첨부 목업 디자인 그대로
+     배경 #0f212e, 패널 #1a2c38, 테두리/활성탭 #2f4553,
+     보조글 #b1bad3, 초록 #00e701, 어두운 글 #05210f, Inter */
+  body.shop-mode{background:#0f212e;
+    font-family:Inter,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+  body.shop-mode .wrap{padding:24px 16px}
+  .shop{text-align:left;width:100%;display:flex;flex-direction:column;gap:16px}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .shop-title{font-size:22px;font-weight:700;color:#fff}
+  .shop-bal{display:flex;gap:8px}
+  .shop-bal .pill{height:36px;box-sizing:border-box;padding:0 10px;
+    border-radius:8px;background:#1a2c38;display:flex;align-items:center;
+    gap:6px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+  .shop-deal{display:flex;width:100%;text-align:left;cursor:pointer;
+    background:#1a2c38;border:1px solid #2f4553;border-radius:10px;
+    padding:14px;gap:14px;align-items:center;color:#fff;font-family:inherit}
+  .shop-deal .thumb{width:76px;height:100px;flex:none;border-radius:8px;
+    background:#0f212e;display:flex;align-items:center;justify-content:center;
+    font-size:44px;line-height:1}
+  .shop-deal .info{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .shop-deal .row{display:flex;align-items:center;gap:8px}
+  .shop-deal .badge{font-size:11px;font-weight:700;color:#05210f;
+    background:#00e701;border-radius:4px;padding:2px 6px}
+  .shop-deal .off{font-size:12px;font-weight:600;color:#b1bad3}
+  .shop-deal .dn{font-size:17px;font-weight:700;color:#fff}
+  .shop-price-row{display:flex;align-items:center;gap:6px}
+  .shop-price-old{display:flex;align-items:center;gap:4px;color:#b1bad3;
+    font-size:14px;text-decoration:line-through}
+  .shop-price-new{display:flex;align-items:center;gap:4px;color:#fff;
+    font-size:18px;font-weight:700}
+  .shop-deal .dc{font-size:12px;color:#b1bad3}
+  .shop-deal .dc span{color:#fff;font-weight:600}
+  .shop-tabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:#1a2c38}
+  .shop-tab{flex:1;min-width:0;height:40px;border:0;border-radius:6px;
+    background:transparent;color:#b1bad3;font:600 12.5px Inter,sans-serif;
+    cursor:pointer;white-space:nowrap;padding:0 2px;letter-spacing:-.02em}
+  .shop-tab.on{background:#2f4553;color:#fff}
+  .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .shop-card{position:relative;text-align:left;cursor:pointer;font-family:inherit;
+    background:#1a2c38;border:0;border-radius:10px;padding:10px;
+    display:flex;flex-direction:column;gap:10px;color:#fff}
+  .shop-card .icbox{position:relative;height:92px;border-radius:8px;
+    background:#0f212e;display:flex;align-items:center;justify-content:center}
+  .shop-card .ic{font-size:48px;line-height:1}
+  .shop-card .nm{font-size:14px;font-weight:600;color:#fff;line-height:18px;
+    min-height:36px}
+  .shop-buy{height:40px;border-radius:8px;background:#00e701;color:#05210f;
+    font-size:15px;font-weight:700;display:flex;align-items:center;
+    justify-content:center;gap:6px}
+  .shop-buy s{color:rgba(5,33,15,.55);font-size:13px;font-weight:600}
+  .shop-buy.owned{background:#2f4553;color:#fff}
+  .shop-buy.equipped{background:transparent;border:1px solid #00e701;color:#00e701}
+  .shop-buy.locked{background:#2f4553;color:#b1bad3}
+  .shop-tag{position:absolute;top:6px;left:6px;font-size:11px;font-weight:700;
+    border-radius:4px;padding:2px 6px;background:#2f4553;color:#fff}
+  .shop-tag.equipped{background:#00e701;color:#05210f}
+  .shop-tag.locked{background:#2f4553;color:#b1bad3}
+  .shop-tag.count{left:auto;right:6px}
+  .shop-empty{text-align:center;color:#b1bad3;font-size:14px;font-weight:600;
+    padding:44px 10px;background:#1a2c38;border-radius:10px}
+  .shop-notice{color:#b1bad3;font-size:12px;font-weight:500;line-height:1.55;
+    text-align:center}
+  .shop-detail{background:#1a2c38;border:1px solid #2f4553;border-radius:10px;
+    padding:14px;display:flex;flex-direction:column;gap:10px}
+  .shop-detail .icbox{height:140px;border-radius:8px;background:#0f212e;
     display:flex;align-items:center;justify-content:center}
-  .shop-card .pr{font-size:14px;font-weight:800;color:#f5d76e;margin-top:5px;
-    font-variant-numeric:tabular-nums}
-  .shop-card .pr s{color:#93a5c2;font-weight:700;margin-right:5px}
-  .shop-tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;
-    min-height:20px}
-  .shop-tag{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;
-    background:#0a1626;color:#c7d2e4}
-  .shop-tag.owned{background:#14532d;color:#9ff0c3}
-  .shop-tag.equipped{background:#22e06c;color:#052e16}
-  .shop-tag.locked{background:#4a1114;color:#ffb3b8}
-  .shop-empty{text-align:center;color:#93a5c2;font-size:15px;font-weight:700;
-    padding:44px 10px;background:#1c2f42;border:1px solid #2a4258;border-radius:14px}
-  .shop-notice{color:#93a5c2;font-size:12.5px;font-weight:600;line-height:1.55;
-    text-align:center;margin:16px 4px 4px}
-  .shop-detail{background:#1c2f42;border:1px solid #2a4258;border-radius:14px;
-    padding:26px 18px 20px;text-align:center}
-  .shop-detail .ic{font-size:76px;line-height:1.15}
-  .shop-detail .nm{font-size:21px;font-weight:800;margin-top:10px}
-  .shop-detail .ds{color:#c7d2e4;font-size:14.5px;font-weight:600;line-height:1.6;
-    margin-top:10px}
-  .shop-detail .pr{font-size:19px;font-weight:800;color:#f5d76e;margin-top:14px;
-    font-variant-numeric:tabular-nums}
-  .shop-detail .pr s{color:#93a5c2;font-weight:700;margin-right:7px}
-  .shop-detail .shop-tags{margin-top:12px}
-  .shop-detail .btns{margin-top:20px}
-  .shop-locked-msg{color:#ffb3b8;font-size:14px;font-weight:800;margin-top:18px;
-    line-height:1.55}
+  .shop-detail .ic{font-size:64px;line-height:1}
+  .shop-detail .nm{font-size:17px;font-weight:700;color:#fff}
+  .shop-detail .ds{color:#b1bad3;font-size:14px;font-weight:500;line-height:1.6}
+  .shop-detail .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .shop-detail .tags .shop-tag{position:static}
+  .shop-detail .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .shop-detail button.act{height:40px;border:0;border-radius:8px;
+    background:#00e701;color:#05210f;font:700 15px Inter,sans-serif;
+    padding:0;cursor:pointer;width:100%}
+  .shop-detail button.act.ghost{background:#2f4553;color:#fff}
+  .shop-detail button.act:disabled{background:transparent;
+    border:1px solid #00e701;color:#00e701;opacity:1}
+  .shop-locked-msg{color:#ff7a72;font-size:14px;font-weight:700;line-height:1.55}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
     .mine-inner{transition:none}.win-flash{display:none}
@@ -2073,11 +2092,6 @@ const SHOP_DESC = {
     id: "Limit taruhan maksimum jadi 2x selama periode ini.",
     pt: "Seu limite máximo de aposta dobra durante o período.",
     hi: "इस अवधि में अधिकतम बेट सीमा दोगुनी हो जाएगी।" },
-  skin_back: { ko: "카드게임 카드 뒷면 디자인이 바뀌어요.",
-    fil: "Magbabago ang disenyo ng likod ng baraha sa card games.",
-    id: "Desain belakang kartu di game kartu akan berubah.",
-    pt: "O desenho do verso das cartas nos jogos de carta muda.",
-    hi: "कार्ड गेम में कार्ड के पिछले हिस्से का डिज़ाइन बदल जाएगा।" },
   skin_panel: { ko: "미니앱 결과 패널 테두리가 바뀌어요.",
     fil: "Magbabago ang border ng result panel ng mini app.",
     id: "Bingkai panel hasil mini app akan berubah.",
@@ -2093,11 +2107,6 @@ const SHOP_DESC = {
     id: "Refund 20% taruhan saat kalah selama 3 permainan (maks 20.000 chip per permainan, valid 7 hari).",
     pt: "Reembolso de 20% da aposta ao perder por 3 partidas (máx. 20.000 fichas por partida, válido por 7 dias).",
     hi: "3 गेम तक हारने पर बेट का 20% वापस (प्रति गेम अधिकतम 20,000 चिप्स, 7 दिन मान्य)।" },
-  face: { ko: "카드게임 카드 앞면 디자인이 바뀌어요.",
-    fil: "Magbabago ang disenyo ng harap ng baraha sa card games.",
-    id: "Desain depan kartu di game kartu akan berubah.",
-    pt: "O desenho da frente das cartas nos jogos de carta muda.",
-    hi: "कार्ड गेम में कार्ड के सामने का डिज़ाइन बदल जाएगा।" },
   defender: { ko: "시즌 1위를 달성한 유저만 구매할 수 있어요.",
     fil: "Mga nakaabot lang ng season rank 1 ang makakabili nito.",
     id: "Hanya pemain yang pernah jadi peringkat 1 musim yang bisa membeli.",
@@ -2169,18 +2178,10 @@ const SHOP_ITEMS = [
   ["boost_att3","🎁",50000,"c","boost","att3","출석 보상 3배 쿠폰","3x Attendance Coupon","Kupon Absensi 3x","Cupom de Presença 3x","उपस्थिति इनाम 3x कूपन"],
   ["boost_limit7","📈",300000,"c","boost","limit","베팅 한도 상향권 7일","Bet Limit Up 7 Days","Naik Limit Taruhan 7 Hari","Limite de Aposta + 7 Dias","7 दिन बेट सीमा वृद्धि"],
   ["boost_limit30","📈",1000000,"c","boost","limit","베팅 한도 상향권 30일","Bet Limit Up 30 Days","Naik Limit Taruhan 30 Hari","Limite de Aposta + 30 Dias","30 दिन बेट सीमा वृद्धि"],
-  ["skin_back_gold","🂠",400000,"c","skin","skin_back","골드 카드 뒷면","Gold Card Back","Belakang Kartu Emas","Verso de Carta Dourado","गोल्ड कार्ड बैक"],
-  ["skin_back_neon","🂠",400000,"c","skin","skin_back","네온 카드 뒷면","Neon Card Back","Belakang Kartu Neon","Verso de Carta Neon","नियॉन कार्ड बैक"],
-  ["skin_back_diamond","🂠",1000000,"c","skin","skin_back","다이아 카드 뒷면","Diamond Card Back","Belakang Kartu Berlian","Verso de Carta Diamante","डायमंड कार्ड बैक"],
   ["skin_panel_gold","✨",500000,"c","skin","skin_panel","골드 결과 패널","Gold Result Panel","Panel Hasil Emas","Painel de Resultado Dourado","गोल्ड रिज़ल्ट पैनल"],
   ["skin_panel_rainbow","🌈",1500000,"c","skin","skin_panel","레인보우 결과 패널","Rainbow Result Panel","Panel Hasil Pelangi","Painel de Resultado Arco-Íris","रेनबो रिज़ल्ट पैनल"],
   ["prem_x13","⚡",10,"g","premium","x13","X1.3 카드","X1.3 Card","Kartu X1.3","Carta X1.3","X1.3 कार्ड"],
   ["prem_lossback","🛡",7,"g","premium","lossback","로스백 실드","Lossback Shield","Perisai Lossback","Escudo Lossback","लॉसबैक शील्ड"],
-  ["prem_face1","🂡",15,"g","premium","face","카드 앞면 스킨 1","Card Face Skin 1","Skin Depan Kartu 1","Skin de Frente de Carta 1","कार्ड फ्रंट स्किन 1"],
-  ["prem_face2","🂡",18,"g","premium","face","카드 앞면 스킨 2","Card Face Skin 2","Skin Depan Kartu 2","Skin de Frente de Carta 2","कार्ड फ्रंट स्किन 2"],
-  ["prem_face3","🂡",20,"g","premium","face","카드 앞면 스킨 3","Card Face Skin 3","Skin Depan Kartu 3","Skin de Frente de Carta 3","कार्ड फ्रंट स्किन 3"],
-  ["prem_face4","🂡",25,"g","premium","face","카드 앞면 스킨 4","Card Face Skin 4","Skin Depan Kartu 4","Skin de Frente de Carta 4","कार्ड फ्रंट स्किन 4"],
-  ["prem_face5","🂡",30,"g","premium","face","카드 앞면 스킨 5","Card Face Skin 5","Skin Depan Kartu 5","Skin de Frente de Carta 5","कार्ड फ्रंट स्किन 5"],
   ["title_streakking","🏆",20,"g","premium","title","연승왕","Streak King","Raja Beruntun","Rei das Sequências","स्ट्रीक किंग"],
   ["title_highroller_prem","💰",20,"g","premium","title","하이롤러 프리미엄","High Roller Premium","High Roller Premium","High Roller Premium","हाई रोलर प्रीमियम"],
   ["title_defender","👑",20,"g","premium","defender","1위 수성자","No.1 Defender","Penjaga Peringkat 1","Defensor do 1º Lugar","नंबर 1 डिफेंडर"],
@@ -2213,22 +2214,45 @@ function renderShop() {
   const dealEnds = Number(q.get("deal_ends")) || 0;
   const hasDeal = dealItem && Number.isFinite(dealPrice) && dealPrice >= 0;
   const priceOf = it => hasDeal && it.id === dealItem.id ? dealPrice : it.price;
-  const priceHtml = it => {
-    const now = it.cur === "g" ? "💎" + fmt(priceOf(it)) : chip(priceOf(it));
-    if (hasDeal && it.id === dealItem.id && dealPrice !== it.price) {
-      const orig = it.cur === "g" ? "💎" + fmt(it.price) : chip(it.price);
-      return `<s>${orig}</s>${now}`;
-    }
-    return now;
+  const gemSvg = n =>
+    `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#3fb6ff"></path><path d="M2 9h20M9 3 7 9l5 12M15 3l2 6-5 12" fill="none" stroke="#0f212e" stroke-opacity=".45" stroke-width="1"></path></svg>`;
+  const coinSvg = n =>
+    `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc533"></circle><circle cx="12" cy="12" r="6.5" fill="none" stroke="#9a6b00" stroke-width="1.4"></circle></svg>`;
+  const curSvg = (it, n) => it.cur === "g" ? gemSvg(n) : coinSvg(n);
+  const priceText = (it, v) => it.cur === "g" ? fmt(v) : chip(v);
+  const iconHtml = (it, n) => {
+    if (it.id === "prem_x13")
+      return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#ffc533"></path></svg>`;
+    if (it.id === "prem_lossback")
+      return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#2f4553" stroke="#00e701" stroke-width="1.6" stroke-linejoin="round"></path><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#00e701" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+    return `<span class="ic" style="font-size:${n}px">${it.icon}</span>`;
+  };
+  const priceRowHtml = it => {
+    let h = "";
+    if (hasDeal && it.id === dealItem.id && dealPrice !== it.price)
+      h += `<span class="shop-price-old">${curSvg(it, 14)}${priceText(it, it.price)}</span>`;
+    h += `<span class="shop-price-new">${curSvg(it, 18)}${priceText(it, priceOf(it))}</span>`;
+    return `<div class="shop-price-row">${h}</div>`;
+  };
+  const buyBtnHtml = it => {
+    if (equipped.has(it.id))
+      return `<div class="shop-buy equipped">${ui.equipped}</div>`;
+    if (locked.has(it.id) && !owned.has(it.id))
+      return `<div class="shop-buy locked">${ui.locked}</div>`;
+    if (owned.has(it.id))
+      return `<div class="shop-buy owned">${ui.owned}</div>`;
+    let h = "";
+    if (hasDeal && it.id === dealItem.id && dealPrice !== it.price)
+      h += `<s>${priceText(it, it.price)}</s>`;
+    return `<div class="shop-buy">${h}${curSvg(it, 16)}<span>${priceText(it, priceOf(it))}</span></div>`;
   };
   const tagsHtml = it => {
     let h = "";
     if (equipped.has(it.id)) h += `<span class="shop-tag equipped">${ui.equipped}</span>`;
-    else if (owned.has(it.id)) h += `<span class="shop-tag owned">${ui.owned}</span>`;
-    if (locked.has(it.id) && !owned.has(it.id))
+    else if (locked.has(it.id) && !owned.has(it.id))
       h += `<span class="shop-tag locked">${ui.locked}</span>`;
     if (counts[it.id] !== undefined)
-      h += `<span class="shop-tag">×${fmt(counts[it.id])}</span>`;
+      h += `<span class="shop-tag count">×${fmt(counts[it.id])}</span>`;
     return h;
   };
   const openBot = start => {
@@ -2243,9 +2267,10 @@ function renderShop() {
   root.className = "shop";
   document.querySelector(".wrap").appendChild(root);
   let tab = "badge", detailId = null, dealTimer = null;
+  const stripEmoji = t => t.replace(/^[^\p{L}\p{N}]+/u, "").trim();
   const headHtml =
-    `<div class="shop-head"><div class="shop-title">${ui.title}</div>
-       <div class="shop-bal"><span>💰 ${chip(bal)}</span><span>💎 ${fmt(gems)}</span></div>
+    `<div class="shop-head"><div class="shop-title">${stripEmoji(ui.title)}</div>
+       <div class="shop-bal"><span class="pill">${coinSvg(18)}<span>${chip(bal)}</span></span><span class="pill">${gemSvg(16)}<span>${fmt(gems)}</span></span></div>
      </div>`;
   const fmtRemain = () => {
     let s = Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
@@ -2268,22 +2293,24 @@ function renderShop() {
     let h = headHtml;
     if (hasDeal) {
       h += `<button class="shop-deal" id="shopDeal">
-        <div class="dt">${ui.deal}</div>
-        <div class="dn">${dealItem.icon} ${dealItem.names[LANG]}</div>
-        <div class="dp">${priceHtml(dealItem)}</div>
-        ${dealEnds ? `<div class="dc">⏰ ${ui.remain} <span id="shopDealClock">${fmtRemain()}</span></div>` : ""}
+        <div class="thumb">${iconHtml(dealItem, 52)}</div>
+        <div class="info">
+          <div class="row"><span class="badge">${stripEmoji(ui.deal)}</span><span class="off">-30%</span></div>
+          <div class="dn">${dealItem.names[LANG]}</div>
+          ${priceRowHtml(dealItem)}
+          ${dealEnds ? `<div class="dc">${ui.remain} <span id="shopDealClock">${fmtRemain()}</span></div>` : ""}
+        </div>
       </button>`;
     }
     h += `<div class="shop-tabs">` + cats.map(c =>
-      `<button class="shop-tab${c === tab ? " on" : ""}" data-tab="${c}">${ui.tabs[c]}</button>`
+      `<button class="shop-tab${c === tab ? " on" : ""}" data-tab="${c}">${stripEmoji(ui.tabs[c])}</button>`
     ).join("") + `</div>`;
     if (!items.length) h += `<div class="shop-empty">${ui.empty}</div>`;
     else h += `<div class="shop-grid">` + items.map(it =>
       `<button class="shop-card" data-item="${it.id}">
-         <div class="ic">${it.icon}</div>
+         <div class="icbox">${iconHtml(it, 48)}${tagsHtml(it)}</div>
          <div class="nm">${it.names[LANG]}</div>
-         <div class="pr">${priceHtml(it)}</div>
-         <div class="shop-tags">${tagsHtml(it)}</div>
+         ${buyBtnHtml(it)}
        </button>`).join("") + `</div>`;
     h += `<div class="shop-notice">${ui.notice}</div>`;
     root.innerHTML = h;
@@ -2303,6 +2330,8 @@ function renderShop() {
     const isOwned = owned.has(it.id), isEquipped = equipped.has(it.id),
           isLocked = locked.has(it.id) && !isOwned;
     let status = tagsHtml(it);
+    if (isOwned && !isEquipped)
+      status += `<span class="shop-tag">${ui.owned}</span>`;
     if (!isOwned && !isLocked) status += `<span class="shop-tag">${ui.notOwned}</span>`;
     let action;
     if (isLocked) action = `<div class="shop-locked-msg">${ui.lockedMsg}</div>`;
@@ -2314,11 +2343,11 @@ function renderShop() {
       action = `<div class="btns"><button class="act" id="shopBuy">${ui.buy}</button></div>`;
     root.innerHTML = headHtml +
       `<div class="shop-detail">
-         <div class="ic">${it.icon}</div>
+         <div class="icbox">${iconHtml(it, 64)}</div>
          <div class="nm">${it.names[LANG]}</div>
          <div class="ds">${SHOP_DESC[it.desc][LANG]}</div>
-         <div class="pr">${priceHtml(it)}</div>
-         <div class="shop-tags">${status}</div>
+         ${priceRowHtml(it)}
+         <div class="tags">${status}</div>
          ${counts[it.id] !== undefined
            ? `<div class="ds">${ui.count.replace("{n}", fmt(counts[it.id]))}</div>` : ""}
          ${action}
