@@ -197,6 +197,8 @@ function sfx(name, vol) {
   if (name === "tick") tone(1500, .035, "square", vol || .045);
   else if (name === "rattle") noise(.05, vol || .08, 2600);
   else if (name === "mtick") tone(880, .05, "sine", .05);
+  else if (name === "chime") [988, 1319].forEach((f, i) =>
+    tone(f, .28, "triangle", .13, null, i * .08));
   else if (name === "start") tone(440, .18, "sine", .1, 880);
   else if (name === "cashout") [660, 880, 1320].forEach((f, i) => tone(f, .22, "triangle", .14, null, i * .09));
   else if (name === "crash") { noise(.55, .3, 700); tone(220, .6, "sawtooth", .12, 45); }
@@ -204,30 +206,44 @@ function sfx(name, vol) {
   else if (name === "lose") tone(330, .35, "sine", .1, 196);
 }
 /* 크래시 상승음: 배수를 따라 음정이 오르는 지속음 */
-let crashOsc = null, crashGain = null;
+let crashOsc = null, crashOsc2 = null, crashGain = null;
 function startCrashTone() {
   crashToneWanted = true;
   const ac = audio();
   if (!ac || ac.state !== "running" || crashOsc) return;
   crashOsc = ac.createOscillator(); crashGain = ac.createGain();
-  crashOsc.type = "sine"; crashOsc.frequency.value = 170;
+  crashOsc.type = "sine"; crashOsc.frequency.value = 150;
+  // 살짝 어긋난 두 번째 음이 긴장감을 만든다 (디튠 비팅)
+  crashOsc2 = ac.createOscillator();
+  crashOsc2.type = "triangle"; crashOsc2.frequency.value = 154;
+  const g2 = ac.createGain(); g2.gain.value = .35;
   crashGain.gain.setValueAtTime(.0001, ac.currentTime);
-  crashGain.gain.exponentialRampToValueAtTime(.035, ac.currentTime + .25);
-  crashOsc.connect(crashGain).connect(ac.destination);
-  crashOsc.start();
+  crashGain.gain.exponentialRampToValueAtTime(.03, ac.currentTime + .25);
+  crashOsc.connect(crashGain);
+  crashOsc2.connect(g2).connect(crashGain);
+  crashGain.connect(ac.destination);
+  crashOsc.start(); crashOsc2.start();
 }
 function updateCrashTone(m) {
-  if (crashOsc && AC) crashOsc.frequency.setTargetAtTime(
-    Math.min(920, 170 * Math.pow(m, .38)), AC.currentTime, .05);
+  if (!crashOsc || !AC) return;
+  // 배수가 오를수록 음 높이와 볼륨이 함께 올라 긴장감 상승
+  const f = Math.min(1250, 150 * Math.pow(m, .55));
+  crashOsc.frequency.setTargetAtTime(f, AC.currentTime, .05);
+  if (crashOsc2) crashOsc2.frequency.setTargetAtTime(
+    f * 1.027, AC.currentTime, .05);
+  crashGain.gain.setTargetAtTime(
+    Math.min(.085, .03 + Math.log10(Math.max(1, m)) * .045),
+    AC.currentTime, .08);
 }
 function stopCrashTone() {
   crashToneWanted = false;
-  if (!crashOsc || !AC) { crashOsc = null; return; }
-  const o = crashOsc, g = crashGain;
-  crashOsc = null; crashGain = null;
+  if (!crashOsc || !AC) { crashOsc = null; crashOsc2 = null; return; }
+  const o = crashOsc, o2 = crashOsc2, g = crashGain;
+  crashOsc = null; crashOsc2 = null; crashGain = null;
   try {
     g.gain.setTargetAtTime(.0001, AC.currentTime, .04);
     o.stop(AC.currentTime + .25);
+    if (o2) o2.stop(AC.currentTime + .25);
   } catch (e) {}
 }
 /* ---------- 햅틱 (토글 없이 자동) ---------- */
@@ -648,7 +664,13 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       mult.textContent = m.toFixed(2) + "x";
       mult.style.color = crashColor(m);
       updateCrashTone(m);
-      if (Math.floor(m) > lastTickInt) { lastTickInt = Math.floor(m); sfx("mtick"); haptic("light"); }
+      if (Math.floor(m) > lastTickInt) {
+        lastTickInt = Math.floor(m);
+        // 구간 돌파(2x/5x/10x…) 차임, 그 외 정수 배수는 틱
+        if ([2, 5, 10, 20, 50, 100].includes(lastTickInt)) {
+          sfx("chime"); haptic("medium");
+        } else { sfx("mtick"); haptic("light"); }
+      }
       if (cashoutAt && !cashed && m >= cashoutAt) {
         cashed = true; wave = { x: ex, y: ey, t0: now };
         sfx("cashout"); haptic("success");
