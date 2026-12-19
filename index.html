@@ -424,9 +424,37 @@
   .shop-deal .dc.urgent span{color:#ff5c7a;display:inline-block;
     animation:shopPulse 1s ease-in-out infinite}
   @keyframes shopPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+
+  /* 튜토리얼 샘플 상점 새싹 배지 유도 UI (sample=1에서만) */
+  .shop-sprout-guide{display:flex;align-items:center;gap:12px;
+    background:#1a2c38;border:1px solid #00e701;border-radius:10px;
+    padding:14px;animation:shopGuideIn .3s ease both}
+  .shop-sprout-guide svg{width:28px;height:28px}
+  .shop-sprout-guide .txt{flex:1;min-width:0}
+  .shop-sprout-guide .t1{color:#fff;font-size:15px;font-weight:700;
+    line-height:1.4}
+  .shop-sprout-guide .t2{color:#b1bad3;font-size:13px;font-weight:500;
+    line-height:1.45;margin-top:2px}
+  .shop-sprout-guide button.close{flex:none;width:32px;height:32px;
+    border:0;border-radius:8px;background:#2f4553;color:#fff;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  @keyframes shopGuideIn{from{opacity:0;transform:translateY(-10px)}
+    to{opacity:1;transform:none}}
+  .shop-card.sprout-guide-card{border:1px solid rgba(0,231,1,.9);
+    animation:shopSproutPulse 1.4s ease-in-out infinite}
+  @keyframes shopSproutPulse{0%,100%{box-shadow:0 0 0 rgba(0,231,1,0)}
+    50%{box-shadow:0 0 16px rgba(0,231,1,.45)}}
+  .shop-detail button.act.sprout-pulse{
+    animation:shopSproutBtnPulse 1.4s ease-in-out infinite}
+  @keyframes shopSproutBtnPulse{0%,100%{box-shadow:0 0 0 rgba(0,231,1,0)}
+    50%{box-shadow:0 0 16px rgba(0,231,1,.55)}}
+  .shop-sprout-msg{color:#00e701;font-size:14px;font-weight:700;
+    line-height:1.55}
   @media (prefers-reduced-motion:reduce){
     .shop-detail,.shop-detail.shake,.shop-card.deal-item,
-    .shop-deal.deal-item,.shop-deal .dc.urgent span{animation:none}}
+    .shop-deal.deal-item,.shop-deal .dc.urgent span,
+    .shop-sprout-guide,.shop-card.sprout-guide-card,
+    .shop-detail button.act.sprout-pulse{animation:none}}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
     .mine-inner{transition:none}.win-flash{display:none}
@@ -2444,9 +2472,15 @@ function renderShop() {
     return h;
   };
   const shopSample = q.get("sample") === "1";
+  /* 튜토리얼 샘플 상점 새싹 배지 유도: 미보유일 때만 배너·펄스.
+     실제 지급은 튜토리얼 종료 시 봇이 조용히 한다. */
+  const sproutGuide = () =>
+    shopSample && !owned.has("badge_sprout");
+  let sproutGuideClosed = false, sproutGuideShown = false,
+      sproutBoughtInSample = false;
   const openBot = start => {
-    if (shopSample && start !== "shop_buy_badge_sprout") {
-      /* 튜토리얼 샘플 상점: 새싹 배지 무료 구매만 실제로 진행 */
+    if (shopSample) {
+      /* 튜토리얼 샘플 상점: 봇 딥링크로 실제 구매·장착 금지 */
       shopHaptic("selection"); shopSfx("tick");
       const msg = "샘플 상점이에요. 실제 구매는 메인 메뉴 [🛒 상점]에서 해주세요.";
       if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg);
@@ -2491,6 +2525,18 @@ function renderShop() {
           (shopOnSale(it) ||
            (shopSample && it.id === "badge_sprout")));
     let h = headHtml;
+    if (sproutGuide() && !sproutGuideClosed && tab === "badge") {
+      const sprout = SHOP_BY_ID["badge_sprout"];
+      h += `<div class="shop-sprout-guide" id="shopSproutGuide">
+        ${iconHtml(sprout, 28)}
+        <div class="txt">
+          <div class="t1">🌱 새싹 배지를 무료로 구매하세요</div>
+          <div class="t2">아래 새싹 배지를 눌러보세요</div>
+        </div>
+        <button class="close" id="shopSproutGuideClose"
+          aria-label="닫기">✕</button>
+      </div>`;
+    }
     if (hasDeal) {
       h += `<button class="shop-deal deal-item" id="shopDeal">
         <div class="thumb">${iconHtml(dealItem, 52)}</div>
@@ -2507,7 +2553,7 @@ function renderShop() {
     ).join("") + `</div>`;
     if (!items.length) h += `<div class="shop-empty">${ui.empty}</div>`;
     else h += `<div class="shop-grid">` + items.map(it =>
-      `<button class="shop-card${hasDeal && it.id === dealItem.id ? " deal-item" : ""}" data-item="${it.id}">
+      `<button class="shop-card${hasDeal && it.id === dealItem.id ? " deal-item" : ""}${sproutGuide() && it.id === "badge_sprout" ? " sprout-guide-card" : ""}" data-item="${it.id}">
          <div class="icbox">${iconHtml(it, 48)}${tagsHtml(it)}</div>
          <div class="nm">${it.names[LANG]}</div>
          ${buyBtnHtml(it)}
@@ -2539,6 +2585,25 @@ function renderShop() {
         shopHaptic("light"); shopSfx("tick");
         detailId = b.dataset.item; render();
       });
+    const guide = $("shopSproutGuide");
+    if (guide) {
+      if (!sproutGuideShown) {
+        sproutGuideShown = true;
+        shopHaptic("light");
+      }
+      $("shopSproutGuideClose").onclick = () => {
+        shopHaptic("selection"); shopSfx("tick");
+        sproutGuideClosed = true; render();
+      };
+    }
+    if (sproutGuide() && tab === "badge") {
+      const card = root.querySelector(
+        '[data-item="badge_sprout"]');
+      if (card) setTimeout(() => card.scrollIntoView({
+        block: "center",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)")
+          .matches ? "auto" : "smooth" }), 60);
+    }
   }
   function renderDetail(it) {
     const isOwned = owned.has(it.id), isEquipped = equipped.has(it.id),
@@ -2548,7 +2613,10 @@ function renderShop() {
       status += `<span class="shop-tag">${ui.owned}</span>`;
     if (!isOwned && !isLocked) status += `<span class="shop-tag">${ui.notOwned}</span>`;
     let action;
-    if (isLocked) action = `<div class="shop-locked-msg">${lockSvg}${SHOP_ACH.has(it.id) ? "달성해야 받을 수 있는 칭호예요" : stripEmoji(ui.lockedMsg)}</div>`;
+    if (shopSample && it.id === "badge_sprout" &&
+        sproutBoughtInSample)
+      action = `<div class="btns"><button class="act" disabled>구매 완료</button></div>`;
+    else if (isLocked) action = `<div class="shop-locked-msg">${lockSvg}${SHOP_ACH.has(it.id) ? "달성해야 받을 수 있는 칭호예요" : stripEmoji(ui.lockedMsg)}</div>`;
     else if (isEquipped)
       action = `<div class="btns"><button class="act ghost" id="shopUnequip">장착 해제</button></div>`;
     else if (isOwned)
@@ -2557,7 +2625,7 @@ function renderShop() {
       action = `<div class="btns"><button class="act insufficient" id="shopBuy" aria-disabled="true">${ui.buy}</button></div>`
         + `<div class="shop-insufficient-msg">${insufficientText(it)}</div>`;
     else
-      action = `<div class="btns"><button class="act" id="shopBuy">${it.id === "badge_sprout" ? "무료로 구매" : ui.buy}</button></div>`;
+      action = `<div class="btns"><button class="act${sproutGuide() && it.id === "badge_sprout" ? " sprout-pulse" : ""}" id="shopBuy">${it.id === "badge_sprout" ? "무료로 구매" : ui.buy}</button></div>`;
     root.innerHTML = headHtml +
       `<div class="shop-detail">
          <div class="icbox">${iconHtml(it, 64)}</div>
@@ -2567,6 +2635,8 @@ function renderShop() {
          <div class="tags">${status}</div>
          ${counts[it.id] !== undefined
            ? `<div class="ds">${ui.count.replace("{n}", fmt(counts[it.id]))}</div>` : ""}
+         ${sproutGuide() && it.id === "badge_sprout"
+           ? `<div class="shop-sprout-msg">🌱 무료예요. 아래 버튼을 눌러 구매하세요</div>` : ""}
          ${action}
          <div class="btns"><button class="act ghost" id="shopBack">${backSvg}${stripEmoji(ui.back)}</button></div>
        </div>
@@ -2586,6 +2656,15 @@ function renderShop() {
           detail.classList.add("shake");
         }
         shopHaptic("error"); shopSfx("error");
+        return;
+      }
+      if (shopSample && it.id === "badge_sprout") {
+        /* 연습 구매: 봇으로 가지 않고 미니앱 안에서 완료 표시.
+           실제 지급은 튜토리얼 종료 시 조용히 이뤄진다. */
+        owned.add("badge_sprout");
+        sproutBoughtInSample = true;
+        shopHaptic("light"); shopSfx("chime");
+        render();
         return;
       }
       shopHaptic("light"); shopSfx("tick");
