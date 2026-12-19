@@ -164,6 +164,9 @@
   .result-net{font-size:24px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
   .result-head{font-size:15px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
+  .result-mult,.result-net{display:inline-block;transform-origin:center}
+  .result-mult.pop,.result-net.pop{animation:panelPop .32s ease-out}
+  @keyframes panelPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
   /* 승리 섬광: 애니메이션 종료 후 은은한 초록빛이 약 0.4초 번쩍이고 사라진다 (네온 아님) */
   .win-flash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;
     background:radial-gradient(90% 70% at 50% 45%,rgba(34,224,108,.28),rgba(34,224,108,.08) 55%,transparent 80%)}
@@ -459,9 +462,10 @@ function showResultPanel(o) {
   const multEl = $("panelMult"), netEl = $("panelNet");
   const bigWin = o.win && (mult >= 10 || payout >= 100000);
   const magnitude = Math.max(Math.abs(o.net || 0), payout);
+  // 작은 금액 0.6초, 큰 금액 최대 1.8초 (금액 로그 비례)
   const CDUR = reduced ? 1
-    : clamp(600 + Math.log10(Math.max(1, magnitude)) * 380,
-            650, 2600);
+    : clamp(600 + (Math.log10(Math.max(1, magnitude)) - 3) * 300,
+            600, 1800);
   const t0 = performance.now();
   let lastTickStep = -1, finished = false;
   const vibrate = pattern => {
@@ -470,7 +474,10 @@ function showResultPanel(o) {
   };
   const finishCountup = () => {
     if (finished) return; finished = true;
+    multEl.textContent = mult.toFixed(2) + "x";
+    netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net)) + "칩";
     if (reduced) return;
+    multEl.classList.add("pop"); netEl.classList.add("pop");
     if (o.win) {
       sfx("chime");
       if (bigWin) {
@@ -495,7 +502,7 @@ function showResultPanel(o) {
     multEl.textContent = (mult * e).toFixed(2) + "x";
     netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net) * e) + "칩";
     if (!reduced && t < 1) {
-      const tickStep = Math.floor(t * 8);
+      const tickStep = Math.floor(e * 10);
       if (tickStep !== lastTickStep) {
         lastTickStep = tickStep;
         if (tickStep > 0) { haptic("light"); sfx("tick", .03); }
