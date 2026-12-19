@@ -668,8 +668,8 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
 
 
 /* ---------- Dice (다이스) ----------
-   연출 없이 결과만 바로 표시한다. 카운트업·틱 사운드·낙하 효과 없음.
-   햅틱은 결과 표시 순간 짧게 1회, 승리 시 길게(success 패턴). */
+   숫자 카운트업만 유지하고 다른 연출(낙하 효과·틱 사운드 등)은 없다.
+   숫자가 올라가는 구간마다 짧은 햅틱 틱, 정지 순간 햅틱, 승리 시 긴 패턴(success). */
 function playDice(o) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playDice(o);
@@ -686,20 +686,18 @@ function playDice(o) {
   const loseLeft = side === "under" ? target : 0;
   const loseWidth = side === "under" ? 100 - target : target;
   const labelLeft = clamp(target, 9, 91);
-  const cls = won ? "win" : "lose";
   $("stage").classList.remove("dice-win", "dice-lose");
-  $("stage").classList.add(won ? "dice-win" : "dice-lose");
   $("stage").innerHTML =
     `<div class="dice-wrap">
        <span class="dice-side">${sideLabel} ${target.toFixed(2)}</span>
-       <div class="dice-num ${cls}">${result.toFixed(2)}</div>
+       <div class="dice-num" id="diceNum">0.00</div>
        <div class="dice-gauge">
          <div class="dice-zone lose-zone" style="left:${loseLeft}%;width:${loseWidth}%"></div>
          <div class="dice-zone win-zone" style="left:${winLeft}%;width:${winWidth}%"></div>
-         <div class="dice-fill ${cls}" style="width:${result}%"></div>
+         <div class="dice-fill" id="diceFill"></div>
          <div class="dice-target" style="left:${target}%"></div>
          <div class="dice-target-label" style="left:${labelLeft}%">목표 ${target.toFixed(2)}</div>
-         <div class="dice-marker ${cls}" style="left:${result}%"></div>
+         <div class="dice-marker" id="diceMarker" style="left:0%"></div>
        </div>
        <div class="dice-scale"><span>0</span><span>100</span></div>
        <div class="dice-legend">
@@ -707,17 +705,42 @@ function playDice(o) {
          <span class="${side === "over" ? "on" : "off"}">OVER</span>
        </div>
      </div>`;
-  $("status").textContent = `${result.toFixed(2)} · ${sideLabel} ${target.toFixed(2)} ${won ? "적중" : "실패"}`;
+  $("status").textContent = "다이스 숫자가 올라가고 있어요…";
   setGameButtons();
-  playing = false;
-  haptic(won ? "success" : "light");
-  showResultPanel({
-    badge: sideLabel + " " + target.toFixed(2),
-    badgeClass: won ? "green" : "gray",
-    headline: won ? "🏆 적중" : "아쉬워요",
-    win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
-    extra: [{ k: "결과", v: result.toFixed(2) }]
-  });
+  const num = $("diceNum"), fill = $("diceFill"), marker = $("diceMarker");
+  const DUR = reduced ? 500 : 2500;
+  const t0 = performance.now();
+  let lastTick = 0;
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / DUR);
+    // 빠르게 출발해 결과 근처에서 감속, 끝에서 정확히 result에 정지
+    const v = t >= 1 ? result : result * (1 - Math.pow(1 - t, 2.6));
+    num.textContent = v.toFixed(2);
+    fill.style.width = v + "%";
+    marker.style.left = v + "%";
+    if (t < 1) {
+      // 숫자가 올라가는 구간마다 짧은 햅틱 틱 (감속에 맞춰 간격도 길어진다)
+      if (now - lastTick > 90 + t * 260) { lastTick = now; haptic("light"); }
+      rafId = requestAnimationFrame(frame);
+    } else {
+      playing = false;
+      num.classList.add(won ? "win" : "lose");
+      fill.classList.add(won ? "win" : "lose");
+      marker.classList.add(won ? "win" : "lose");
+      $("stage").classList.add(won ? "dice-win" : "dice-lose");
+      // 정지 순간 햅틱, 승리 시 긴 패턴
+      haptic(won ? "success" : "medium");
+      $("status").textContent = `${result.toFixed(2)} · ${sideLabel} ${target.toFixed(2)} ${won ? "적중" : "실패"}`;
+      panelTimer = setTimeout(() => showResultPanel({
+        badge: sideLabel + " " + target.toFixed(2),
+        badgeClass: won ? "green" : "gray",
+        headline: won ? "🏆 적중" : "아쉬워요",
+        win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
+        extra: [{ k: "결과", v: result.toFixed(2) }]
+      }), reduced ? 60 : 700);
+    }
+  }
+  rafId = requestAnimationFrame(frame);
 }
 
 /* ---------- 진입 ---------- */
