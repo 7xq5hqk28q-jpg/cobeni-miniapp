@@ -132,7 +132,7 @@
   .dim{position:fixed;inset:0;background:rgba(3,6,14,.62);opacity:0;pointer-events:none;
     transition:opacity .35s ease;z-index:5}
   .dim.on{opacity:1}
-  .panel{position:fixed;left:50%;top:50%;width:min(430px,calc(100% - 32px));z-index:6;
+  .panel{position:fixed;left:50%;top:50%;width:min(340px,calc(100% - 48px));z-index:6;
     max-height:calc(100dvh - 32px);overflow-y:auto;
     transform:translate(-50%,calc(-50% + 26px)) scale(.96);
     opacity:0;pointer-events:none;
@@ -154,16 +154,16 @@
   .panel .net{font-size:21px;font-weight:800;margin-top:12px}
   .net.win{color:#3ddc97}.net.lose{color:#ff7b7b}
   .panel .btns{margin-top:18px}
-  .result-card{border:3px solid #2ee66b;border-radius:14px;padding:26px 18px 22px;
+  .result-card{border:3px solid #2ee66b;border-radius:14px;padding:20px 14px 17px;
     background:#16283c}
   .result-card.lose{border-color:#5b6b84;background:#16283c}
-  .result-mult{font-size:58px;font-weight:800;color:#2ee66b;line-height:1.05;
+  .result-mult{font-size:44px;font-weight:800;color:#2ee66b;line-height:1.05;
     font-variant-numeric:tabular-nums}
   .result-card.lose .result-mult{color:#8a97ad;text-shadow:none}
-  .result-divider{height:1px;background:rgba(255,255,255,.16);margin:18px 6px}
-  .result-net{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+  .result-divider{height:1px;background:rgba(255,255,255,.16);margin:14px 6px}
+  .result-net{font-size:24px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
-  .result-head{font-size:17px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
+  .result-head{font-size:15px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
   /* 승리 섬광: 애니메이션 종료 후 은은한 초록빛이 약 0.4초 번쩍이고 사라진다 (네온 아님) */
   .win-flash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;
     background:radial-gradient(90% 70% at 50% 45%,rgba(34,224,108,.28),rgba(34,224,108,.08) 55%,transparent 80%)}
@@ -191,6 +191,38 @@
   .slot-reels.r3 .slot-sym{font-size:60px}
   .slot-reel.hit .slot-sym.final,.slot-reel.near .slot-sym.final{
     animation:gemPop .42s cubic-bezier(.2,1.8,.4,1) both}
+  .slot-reel.wild{border-color:#22e06c;background:#12351f}
+  .slot-reel.wild .slot-sym.final{animation:wildPop .5s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes wildPop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1.12)}}
+  .slot-wild-expand{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;pointer-events:none;opacity:0;z-index:2}
+  .slot-wild-expand .bar{height:72%;width:0;border-radius:12px;background:rgba(18,53,31,.88);
+    border:2px solid #22e06c;display:flex;align-items:center;justify-content:center;
+    font-size:54px;overflow:hidden;transition:width .9s cubic-bezier(.2,.8,.3,1)}
+  .slot-wild-expand.on{opacity:1}
+  .slot-wild-expand.on .bar{width:100%}
+  /* 잭팟 전용 금색 섬광 / 번개 전용 섬광 (초록 섬광과 별도) */
+  .gold-flash,.bolt-flash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0}
+  .gold-flash{background:radial-gradient(90% 70% at 50% 45%,rgba(245,215,110,.45),rgba(212,175,55,.16) 55%,transparent 80%)}
+  .bolt-flash{background:radial-gradient(90% 70% at 50% 45%,rgba(255,244,180,.5),rgba(245,215,110,.14) 55%,transparent 80%)}
+  .gold-flash.go,.bolt-flash.go{animation:winFlash .55s ease-out}
+  .coin-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+  .coin-rain span{position:absolute;top:-40px;font-size:26px;animation:coinFall 1.6s ease-in forwards}
+  @keyframes coinFall{to{transform:translateY(340px) rotate(300deg);opacity:.15}}
+  .slot-explosion{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font-size:110px;pointer-events:none;z-index:3;opacity:0}
+  .slot-explosion.go{animation:explode .9s ease-out forwards}
+  @keyframes explode{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.25)}
+    100%{opacity:0;transform:scale(1.7)}}
+  .slot-feature.tier-mini{border-color:#7d90ad}.slot-feature.tier-mini .pool{color:#c7d2e4}
+  .slot-feature.tier-minor{border-color:#2ee66b}.slot-feature.tier-minor .pool{color:#2ee66b}
+  .slot-feature.tier-major{border-color:#ff8c1a}.slot-feature.tier-major .pool{color:#ff8c1a}
+  .slot-feature.tier-grand{border-color:#f5d76e;background:#2b2110}
+  .slot-feature.tier-grand .pool{color:#f5d76e}
+  body.flat-game .stage.bonus-stage-1{background:#12283c}
+  body.flat-game .stage.bonus-stage-2{background:#1c2f42}
+  body.flat-game .stage.bonus-stage-3{background:#2b2110}
+  body.flat-game .stage.bonus-stage-4{background:#351a1a}
   .slot-feature{margin-top:12px;border-radius:12px;background:#1c2f42;
     border:1px solid #2a4258;padding:14px 14px 12px;opacity:0;
     transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
@@ -210,7 +242,11 @@
     .mine-inner{transition:none}.win-flash{display:none}
     .mine-cell.flipped .gem,.mines-mult.pop{animation:none}
     .slot-reel.stopped,.slot-reel.hit .slot-sym.final,
-    .slot-reel.near .slot-sym.final{animation:none}
+    .slot-reel.near .slot-sym.final,
+    .slot-reel.wild .slot-sym.final{animation:none}
+    .slot-wild-expand .bar{transition:none}
+    .gold-flash,.bolt-flash,.coin-rain{display:none}
+    .slot-explosion.go{animation:none}
     .slot-feature,.bonus-fill{transition:none}}
 </style>
 </head>
@@ -222,6 +258,8 @@
 </div>
 <div class="dim" id="dim"></div>
 <div class="win-flash" id="winFlash"></div>
+<div class="gold-flash" id="goldFlash"></div>
+<div class="bolt-flash" id="boltFlash"></div>
 <div class="panel" id="panel" role="dialog" aria-label="결과"></div>
 <script>
 "use strict";
@@ -303,6 +341,14 @@ function sfx(name, vol) {
   else if (name === "crash") { noise(.55, .3, 700); tone(220, .6, "sawtooth", .12, 45); }
   else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, "triangle", .13, null, i * .11));
   else if (name === "lose") tone(330, .35, "sine", .1, 196);
+  else if (name === "heartbeat") { tone(58, .16, "sine", .3);
+    tone(52, .2, "sine", .26, null, .18); }
+  else if (name === "thunder") { noise(.7, .32, 420);
+    tone(90, .7, "sawtooth", .1, 38); }
+  else if (name === "explosion") { noise(.9, .4, 600);
+    tone(160, .9, "sawtooth", .16, 30); }
+  else if (name === "coin") [1568, 2093, 2637].forEach((f, i) =>
+    tone(f, .14, "square", .06, null, i * .07));
 }
 /* 크래시 상승음: 배수를 따라 음정이 오르는 지속음 */
 let crashOsc = null, crashOsc2 = null, crashGain = null;
@@ -407,16 +453,56 @@ function showResultPanel(o) {
   $("dim").onclick = closeApp; // 배경 탭으로 닫기
   haptic("light"); // 패널 등장 햅틱 (결과음은 게임 쪽에서 이미 낸 경우 중복 방지)
   if (!o.instant) { sfx(o.win ? "win" : "lose"); haptic(o.win ? "success" : "error"); }
-  // 배수·지급액 카운트업
+  // 배수·금액 카운트업: 금액이 클수록 오래 걸리고, 구간마다
+  // 햅틱 틱+틱 사운드, 완료 시 긴 진동+차임. 큰 당첨은 강한
+  // 패턴, 패배는 약한 진동만.
   const multEl = $("panelMult"), netEl = $("panelNet");
-  const t0 = performance.now(), CDUR = reduced ? 1 : 750;
+  const bigWin = o.win && (mult >= 10 || payout >= 100000);
+  const magnitude = Math.max(Math.abs(o.net || 0), payout);
+  const CDUR = reduced ? 1
+    : clamp(600 + Math.log10(Math.max(1, magnitude)) * 380,
+            650, 2600);
+  const t0 = performance.now();
+  let lastTickStep = -1, finished = false;
+  const vibrate = pattern => {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); }
+    catch (e) {}
+  };
+  const finishCountup = () => {
+    if (finished) return; finished = true;
+    if (reduced) return;
+    if (o.win) {
+      sfx("chime");
+      if (bigWin) {
+        vibrate([220, 80, 220, 80, 340]);
+        haptic("heavy");
+        setTimeout(() => haptic("heavy"), 300);
+        setTimeout(() => haptic("success"), 620);
+      } else {
+        vibrate([130, 60, 180]);
+        haptic("medium");
+        setTimeout(() => haptic("success"), 220);
+      }
+    } else {
+      vibrate(45);
+      haptic("light");
+    }
+  };
   cancelAnimationFrame(panelRaf);
   (function step(now) {
     const t = Math.min(1, (now - t0) / CDUR);
     const e = 1 - Math.pow(1 - t, 3);
     multEl.textContent = (mult * e).toFixed(2) + "x";
     netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net) * e) + "칩";
+    if (!reduced && t < 1) {
+      const tickStep = Math.floor(t * 8);
+      if (tickStep !== lastTickStep) {
+        lastTickStep = tickStep;
+        if (tickStep > 0) { haptic("light"); sfx("tick", .03); }
+      }
+    }
     if (t < 1) panelRaf = requestAnimationFrame(step);
+    else finishCountup();
   })(t0);
 }
 function hidePanel() { cancelAnimationFrame(panelRaf);
@@ -1090,10 +1176,15 @@ function playSlot(o) {
   const won = o.win !== undefined ? !!o.win : payout > betAmt;
   const effMult = Number(o.mult) > 0 ? Number(o.mult)
     : betAmt > 0 && payout > 0 ? payout / betAmt : 0;
-  const feature = ["freespin","bonus","jackpot","nearmiss"].includes(o.feature)
-    ? o.feature : "none";
+  const wild = !!o.wild || (o.reels || []).includes("🌈");
+  const feature = ["freespin","bonus","jackpot","nearmiss","wild"].includes(o.feature)
+    ? o.feature : wild ? "wild" : "none";
   const featureText = o.featureText ? String(o.featureText) : "";
   const pool = Number(o.pool) > 0 ? Number(o.pool) : payout;
+  const tier = ["mini","minor","major","grand"].includes(o.tier)
+    ? o.tier : "grand";
+  const crownPair = kind === "jackpot" && finals[0] === "👑"
+    && finals[1] === "👑";
   const stage = $("stage");
   document.body.classList.add("flat-game");
   stage.classList.remove("dice-win", "dice-lose", "shake");
@@ -1126,8 +1217,22 @@ function playSlot(o) {
   setGameButtons();
   const cellH = N === 3 ? 112 : 86;
   // 왼쪽부터 순서대로 정지, 마지막 릴은 길게 감속(긴장감)
+  const spacing = kind === "jackpot" ? 720 : 460;
   const durs = finals.map((_, i) => reduced ? 300 + i * 70
-    : 1350 + i * 460 + (i === N - 1 ? 1050 : 0));
+    : 1350 + i * spacing + (i === N - 1
+        ? (kind === "jackpot" ? 1600 : 1050)
+          + (crownPair ? 1800 : 0) : 0));
+  let heartbeatTimer = null;
+  const startHeartbeat = () => {
+    if (heartbeatTimer || reduced) return;
+    const beat = () => { sfx("heartbeat"); haptic("medium"); };
+    beat();
+    heartbeatTimer = setInterval(beat, 850);
+  };
+  const stopHeartbeat = () => {
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  };
   const stopped = new Array(N).fill(false);
   const lastIdx = new Array(N).fill(0);
   let lastTickAt = 0;
@@ -1159,10 +1264,15 @@ function playSlot(o) {
         sfx("rattle", .09);           // 정지 틱 소리
         haptic(i === N - 1 ? "medium" : "light"); // 정지마다 햅틱
         if (i === N - 2 && !reduced) $("sr" + (N - 1)).classList.add("anticipation");
+        if (crownPair && i === 1) {
+          $("status").textContent = "👑👑 잭팟까지 한 칸...";
+          startHeartbeat();
+        }
       } else allStopped = false;
     }
     if (!allStopped) { rafId = requestAnimationFrame(frame); return; }
     playing = false;
+    stopHeartbeat();
     finishSlot();
   }
   function finishSlot() {
@@ -1181,6 +1291,23 @@ function playSlot(o) {
         highlight("hit", norm(featSym));
     } else if (feature === "nearmiss" && counts[topSym] >= 2)
       highlight("near", topSym);
+    if (wild) {
+      // 와일드 🌈 릴 전체 확장: 왼쪽부터 릴이 차례로 초록으로
+      // 바뀌고, 확장 바가 릴 전체 너비로 펼쳐진다.
+      finals.forEach((_, i) => setTimeout(() => {
+        const reel = $("sr" + i);
+        if (reel) reel.classList.add("wild");
+        sfx("mtick"); haptic("light");
+      }, reduced ? 0 : i * 160));
+      const overlay = $("slotWild");
+      if (overlay) requestAnimationFrame(() =>
+        overlay.classList.add("on"));
+      if (!reduced) {
+        const f = $("winFlash");
+        f.classList.remove("go"); void f.offsetWidth;
+        f.classList.add("go");
+      }
+    }
     if (won) stage.classList.add("dice-win");
     $("slotHeadMult").textContent = effMult > 0 ? effMult.toFixed(2) + "x" : "";
     $("slotMult").textContent = effMult > 0 ? effMult.toFixed(2) + "x" : "0.00x";
@@ -1188,6 +1315,7 @@ function playSlot(o) {
     payEl.textContent = fmt(payout) + "칩";
     if (won) payEl.classList.add("green");
     const defaultText = {
+      wild: "🌈 와일드 확장!",
       freespin: "🎁 프리스핀 획득!",
       bonus: "⚡ 배수 라운드",
       jackpot: "👑 잭팟!",
@@ -1195,7 +1323,46 @@ function playSlot(o) {
     }[feature] || "";
     const shownText = featureText || defaultText;
     if (feature !== "none" || shownText) showFeature(shownText);
-    if (feature === "jackpot") { sfx("cashout"); haptic("success"); }
+    if (kind === "bolt" && won && !reduced) {
+      const bf = $("boltFlash");
+      bf.classList.remove("go"); void bf.offsetWidth;
+      bf.classList.add("go");
+    }
+    if (feature === "bonus") {
+      if (!reduced) { stage.classList.remove("shake");
+        void stage.offsetWidth; stage.classList.add("shake"); }
+      sfx("thunder"); haptic("heavy");
+      if (effMult >= 16 && !reduced) {
+        const ex = document.createElement("div");
+        ex.className = "slot-explosion"; ex.textContent = "💥";
+        stage.appendChild(ex);
+        requestAnimationFrame(() => ex.classList.add("go"));
+        setTimeout(() => ex.remove(), 1000);
+        sfx("explosion");
+      }
+    }
+    if (feature === "jackpot") {
+      sfx("cashout"); sfx("coin"); haptic("success");
+      if (!reduced) {
+        const gf = $("goldFlash");
+        gf.classList.remove("go"); void gf.offsetWidth;
+        gf.classList.add("go");
+        const rain = document.createElement("div");
+        rain.className = "coin-rain";
+        const coinCount = { mini: 10, minor: 16, major: 24,
+                            grand: 36 }[tier];
+        for (let i = 0; i < coinCount; i++) {
+          const c = document.createElement("span");
+          c.textContent = "🪙";
+          c.style.left = (Math.random() * 94) + "%";
+          c.style.animationDelay = (Math.random() * .7) + "s";
+          rain.appendChild(c);
+        }
+        stage.appendChild(rain);
+        setTimeout(() => rain.remove(), 2600);
+      }
+    }
+    else if (feature === "wild") { sfx("chime"); haptic("success"); }
     else if (feature === "freespin" || feature === "bonus") {
       sfx("chime"); haptic("medium");
     } else if (feature === "nearmiss") { sfx("lose"); haptic("warning"); }
@@ -1206,11 +1373,13 @@ function playSlot(o) {
       badge: theme.name,
       badgeClass: won ? "gold" : "gray",
       headline: feature === "jackpot" ? "👑 잭팟!"
+        : feature === "wild" ? "🌈 와일드 확장!"
         : feature === "nearmiss" ? "😮 아깝다"
         : won ? "🏆 승리" : "아쉬워요",
       win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
       extra: [{ k: "결과", v: finals.join(" ") }]
-    }), reduced ? 60 : feature !== "none" ? 1400 : 720);
+    }), reduced ? 60 : feature === "wild" ? 2000
+      : feature !== "none" ? 1400 : 720);
   }
   function showFeature(text) {
     let inner = `<div class="ft">${escHtml(text)}</div>`;
@@ -1228,13 +1397,18 @@ function playSlot(o) {
         // 도달 단계까지 순서대로 점등
         for (let i = 0; i < reached; i++) {
           setTimeout(() => { const el = $("bstep" + i);
-            if (el) { el.classList.add("reached"); sfx("mtick"); haptic("light"); }
+            if (el) { el.classList.add("reached");
+              stage.classList.remove("bonus-stage-1","bonus-stage-2",
+                "bonus-stage-3","bonus-stage-4");
+              stage.classList.add("bonus-stage-" + (i + 1));
+              tone(440 + i * 220, .22, "triangle", .14);
+              haptic(i >= 2 ? "medium" : "light"); }
           }, reduced ? 0 : 220 + i * 240);
         }
       });
     } else if (feature === "jackpot") {
       inner += `<div class="pool" id="poolCount">0칩</div>`;
-      $("slotFeature").innerHTML = `<div class="slot-feature" id="slotFeatureBox">${inner}</div>`;
+      $("slotFeature").innerHTML = `<div class="slot-feature tier-${tier}" id="slotFeatureBox">${inner}</div>`;
       requestAnimationFrame(() => {
         const box = $("slotFeatureBox"); if (box) box.classList.add("on");
         const el = $("poolCount"); if (!el) return;
@@ -1304,7 +1478,12 @@ if (demo) {
     let o;
     if (kind === "jackpot" && r < .2)
       o = { reels: ["👑","👑","👑"], win: true, mult: 50,
-            feature: "jackpot", pool: bet * 50 };
+            feature: "jackpot", pool: bet * 50,
+            tier: ["mini","minor","major","grand"][
+              Math.floor(Math.random() * 4)] };
+    else if (kind === "fruit" && r < .1)
+      o = { reels: ["🌈","🌈","🌈","🌈","🌈"], win: true, mult: 100,
+            feature: "wild", wild: true };
     else if (kind === "fruit" && r < .2)
       o = { reels: build("🎁", 3), win: true, mult: 5, feature: "freespin",
             featureText: Math.random() < .5 ? "🎁 프리스핀 10회 획득!" : "" };
@@ -1354,8 +1533,10 @@ if (demo) {
     payout: Number(q.get("payout") || 0),
     mult: parseFloat(q.get("mult")) || undefined,
     feature: q.get("feature") || "none",
+    wild: q.get("wild") === "1",
     featureText: q.get("featureText") || "",
-    pool: Number(q.get("pool") || 0) || undefined
+    pool: Number(q.get("pool") || 0) || undefined,
+    tier: q.get("tier") || undefined
   });
 } else if (q.get("game") === "dice") {
   playDice({
