@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>코베니카지노 미니앱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button,input,select{font-family:inherit;font-variant-numeric:tabular-nums}
   :root{--navy:#070d1a;--panel:#101c33;--panel2:#16263f;--line:#2a3d63;
     --gold:#d4af37;--gold2:#f5d76e;--text:#f2f6ff;--muted:#93a5c2}
   html,body{margin:0;min-height:100%;color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   body{background:
     radial-gradient(130% 60% at 50% -10%,#1d335c 0%,transparent 55%),
     radial-gradient(90% 50% at 50% 115%,#3a2c08 0%,transparent 55%),
@@ -27,7 +30,7 @@
   svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
   canvas{width:100%;height:auto;display:block;border-radius:14px}
   .crash-mult{position:absolute;left:0;right:0;top:30%;pointer-events:none;
-    font-size:56px;font-weight:900;letter-spacing:-.01em;
+    font-size:56px;font-weight:800;letter-spacing:-.01em;
     text-shadow:0 4px 26px rgba(0,0,0,.65);transition:color .25s ease}
   /* 다이스·마인즈·크래시 플랫 테마 (첨부 화면: 어두운 남색 배경, 슬레이트 패널,
      선명한 초록/빨강 단색. 네온 글로우·발광 그라데이션 없음.
@@ -50,7 +53,7 @@
   body.flat-game .crash-mult{text-shadow:none}
   /* 다이스 */
   .stage{transition:border-color .45s ease}
-  .dice-num{font-size:76px;font-weight:900;line-height:1.08;margin:14px 0 6px;
+  .dice-num{font-size:76px;font-weight:800;line-height:1.08;margin:14px 0 6px;
     font-variant-numeric:tabular-nums;letter-spacing:-.01em;transition:color .3s ease}
   .dice-num.win{color:#22e06c}
   .dice-num.lose{color:#f43f3a}
@@ -63,7 +66,7 @@
   .dice-panel .dice-num{margin:0;font-size:84px}
   .dice-chip-row{position:relative;height:34px;margin:10px 2px 0}
   .dice-chip{position:absolute;top:0;transform:translateX(-50%);background:#fff;color:#14213a;
-    font-size:15px;font-weight:900;padding:4px 12px;border-radius:9px;white-space:nowrap;
+    font-size:15px;font-weight:800;padding:4px 12px;border-radius:9px;white-space:nowrap;
     font-variant-numeric:tabular-nums}
   .dice-slider{position:relative;height:52px;margin:2px 2px 0;border-radius:26px;
     background:#0a1626;padding:7px}
@@ -82,18 +85,18 @@
   .info-card{background:#1b2a42;border-radius:16px;padding:14px 16px;text-align:left;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
   .info-card .k{font-size:14px;color:#93a5c2;font-weight:700}
-  .info-card .v{font-size:23px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}
+  .info-card .v{font-size:23px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
   .info-card .v.green{color:#2ee66b}
   .cards2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .cards2.one{grid-template-columns:1fr}
   .hist-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
   .hist-chip{min-width:30px;height:30px;padding:0 6px;border-radius:50%;display:flex;
-    align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
+    align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
   .hist-chip.red{background:#b71f2b}.hist-chip.black{background:#232c3d}
   .hist-chip.green{background:#1e9e5a}
   .cards3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
   /* 마인즈 */
-  .mines-mult{font-size:52px;color:#22e06c;font-weight:900;line-height:1.1;margin:8px 0 2px;
+  .mines-mult{font-size:52px;color:#22e06c;font-weight:800;line-height:1.1;margin:8px 0 2px;
     font-variant-numeric:tabular-nums;transition:color .3s ease}
   .mines-mult.win{color:#22e06c}
   .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
@@ -135,28 +138,28 @@
     box-shadow:0 24px 60px rgba(0,0,0,.6)}
   .panel.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
   .panel .badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:12.5px;
-    font-weight:900;letter-spacing:.08em}
+    font-weight:800;letter-spacing:.08em}
   .badge.red{background:#7a1f24;color:#ffb3b8}.badge.black{background:#232c3d;color:#dbe6f7}
   .badge.green{background:#14532d;color:#9ff0c3}.badge.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02}
   .badge.gray{background:#2a3448;color:#aebdd4}
-  .panel .headline{font-size:30px;font-weight:900;margin-top:10px}
+  .panel .headline{font-size:30px;font-weight:800;margin-top:10px}
   .panel .headline.win{color:var(--gold2)} .panel .headline.lose{color:#aebdd4}
   .panel .rows{margin:16px 0 4px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .panel .cell{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
     border-radius:14px;padding:10px 4px}
   .panel .cell .k{font-size:11px;color:var(--muted);font-weight:700}
-  .panel .cell .v{font-size:16px;font-weight:900;margin-top:3px}
-  .panel .net{font-size:21px;font-weight:900;margin-top:12px}
+  .panel .cell .v{font-size:16px;font-weight:800;margin-top:3px}
+  .panel .net{font-size:21px;font-weight:800;margin-top:12px}
   .net.win{color:#3ddc97}.net.lose{color:#ff7b7b}
   .panel .btns{margin-top:18px}
   .result-card{border:2px solid #2ee66b;border-radius:20px;padding:26px 18px 22px;
     background:rgba(46,230,107,.05)}
   .result-card.lose{border-color:#5b6b84;background:rgba(255,255,255,.02)}
-  .result-mult{font-size:58px;font-weight:900;color:#2ee66b;line-height:1.05;
+  .result-mult{font-size:58px;font-weight:800;color:#2ee66b;line-height:1.05;
     font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(46,230,107,.45)}
   .result-card.lose .result-mult{color:#8a97ad;text-shadow:none}
   .result-divider{height:1px;background:rgba(255,255,255,.16);margin:18px 6px}
-  .result-net{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+  .result-net{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
@@ -604,7 +607,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     ctx.fillStyle = "#1c2f42"; ctx.fillRect(0, 0, W, H);
 
     // 스크롤되는 그리드: 세로 = 1초 간격, 가로 = 배수 눈금
-    ctx.lineWidth = 1; ctx.font = "600 18px sans-serif";
+    ctx.lineWidth = 1; ctx.font = "600 18px Pretendard, sans-serif";
     const wxMin = cam.cx - ax / cam.s, wxMax = cam.cx + (W - ax) / cam.s;
     ctx.strokeStyle = "#22364e"; ctx.fillStyle = "#7d90ad";
     for (let sSec = Math.max(0, Math.floor(wxMin / 150)); sSec * 150 <= wxMax; sSec++) {
@@ -628,7 +631,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         ctx.restore();
         ctx.fillStyle = cashed ? "#22e06c" : "#ff8c1a";
-        ctx.font = "800 19px sans-serif";
+        ctx.font = "700 19px Pretendard, sans-serif";
         ctx.fillText("목표 " + cashoutAt.toFixed(2) + "x", W - 150, y - 10);
       }
     }
