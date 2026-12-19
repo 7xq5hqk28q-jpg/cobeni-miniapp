@@ -485,14 +485,17 @@ function closeApp() { if (tg && tg.close) tg.close(); else history.back(); }
 
 function showResultPanel(o) {
   const betAmt = o.bet !== undefined ? o.bet : amount;
+  // 패널 금액은 순손익이 아니라 실제 지급액이다.
+  // 승리 +지급액, 원금 반환 +베팅금, 패배 0칩.
   const payout = Math.max(0, o.payout || 0);
   const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
+  const payText = v => payout > 0 ? "+" + fmt(v) + "칩" : "0칩";
   $("panel").innerHTML =
     `<div class="result-card ${o.win ? "" : "lose"}">
        ${o.headline ? `<div class="result-head">${o.headline}</div>` : ""}
        <div class="result-mult" id="panelMult">0.00x</div>
        <div class="result-divider"></div>
-       <div class="result-net" id="panelNet">${o.net >= 0 ? "+" : "-"}0칩</div>
+       <div class="result-net" id="panelNet">${payText(0)}</div>
      </div>`;
   if (o.win && !reduced) { const f = $("winFlash");
     f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
@@ -505,10 +508,11 @@ function showResultPanel(o) {
   // 패턴, 패배는 약한 진동만.
   const multEl = $("panelMult"), netEl = $("panelNet");
   const bigWin = o.win && (mult >= 10 || payout >= 100000);
-  const magnitude = Math.max(Math.abs(o.net || 0), payout);
-  // 작은 금액 0.6초, 큰 금액 최대 1.8초 (금액 로그 비례)
+  // 작은 금액 0.6초, 큰 금액 최대 1.8초 (금액 로그 비례).
+  // 패배(지급액 0)는 카운트업 없이 짧게 마무리한다.
   const CDUR = reduced ? 1
-    : clamp(600 + (Math.log10(Math.max(1, magnitude)) - 3) * 300,
+    : payout <= 0 ? 350
+    : clamp(600 + (Math.log10(Math.max(1, payout)) - 3) * 300,
             600, 1800);
   const t0 = performance.now();
   let lastTickStep = -1, finished = false;
@@ -519,7 +523,7 @@ function showResultPanel(o) {
   const finishCountup = () => {
     if (finished) return; finished = true;
     multEl.textContent = mult.toFixed(2) + "x";
-    netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net)) + "칩";
+    netEl.textContent = payText(payout);
     if (reduced) return;
     multEl.classList.add("pop"); netEl.classList.add("pop");
     if (o.win) {
@@ -544,8 +548,8 @@ function showResultPanel(o) {
     const t = Math.min(1, (now - t0) / CDUR);
     const e = 1 - Math.pow(1 - t, 3);
     multEl.textContent = (mult * e).toFixed(2) + "x";
-    netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net) * e) + "칩";
-    if (!reduced && t < 1) {
+    netEl.textContent = payText(payout * e);
+    if (!reduced && payout > 0 && t < 1) {
       const tickStep = Math.floor(e * 10);
       if (tickStep !== lastTickStep) {
         lastTickStep = tickStep;
@@ -722,6 +726,10 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
   const DUR = reduced ? 500 : Math.min(9500, 1500 + Math.log(Math.max(1.01, crashAt)) * 2700);
   const durSec = DUR / 1000;
   const bet = demoAmount !== undefined ? demoAmount : amount;
+  // 봇이 정산한 실제 지급액(상한·내림 포함). 없으면 배수로 계산.
+  const settledPayout = demoAmount !== undefined ? null
+    : q.get("payout") === null ? null
+    : Math.max(0, Number(q.get("payout")) || 0);
   const logCrash = Math.log(Math.max(1.0001, crashAt));
   // 월드 좌표: x = 시간, y = -asinh(배수) 계열 (위로 휘는 곡선, 큰 배수에서도 카메라가 따라갈 수 있게 압축)
   const worldX = sec => sec * 150;
@@ -927,7 +935,9 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       mult.textContent = "💥 " + crashAt.toFixed(2) + "x";
       $("cardMult").textContent = crashAt.toFixed(2) + "x";
       $("cardMult").style.color = "#f43f3a";
-      $("cardPay").textContent = fmt(cashed ? bet * cashoutAt : 0) + "칩";
+      $("cardPay").textContent = fmt(cashed
+        ? (settledPayout !== null ? settledPayout
+           : Math.floor(bet * cashoutAt)) : 0) + "칩";
       mult.style.color = "#f43f3a";
       $("stage").classList.remove("shake"); void $("stage").offsetWidth;
       if (!reduced) $("stage").classList.add("shake");
@@ -939,7 +949,9 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       rafId = requestAnimationFrame(frame);
     } else {
       playing = false;
-      const payout = cashed ? Math.floor(bet * cashoutAt) : 0;
+      const payout = cashed
+        ? (settledPayout !== null ? settledPayout
+           : Math.floor(bet * cashoutAt)) : 0;
       showResultPanel({
         badge: cashed ? "목표 도달" : "CRASH",
         badgeClass: cashed ? "gold" : "gray",
