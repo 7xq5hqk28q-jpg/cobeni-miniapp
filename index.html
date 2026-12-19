@@ -68,6 +68,31 @@
   .dice-legend{display:flex;justify-content:space-between;margin:14px 4px 2px;
     font-size:13px;font-weight:900;letter-spacing:.08em}
   .dice-legend .on{color:#3ddc97}.dice-legend .off{color:#8a5a5e}
+  /* 마인즈 */
+  .mines-mult{font-size:44px;font-weight:900;line-height:1.1;margin:8px 0 2px;
+    font-variant-numeric:tabular-nums;text-shadow:0 4px 26px rgba(0,0,0,.65);
+    transition:color .3s ease}
+  .mines-mult.win{color:var(--gold2)}
+  .mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+    max-width:340px;margin:14px auto 6px;perspective:600px}
+  .mine-cell{aspect-ratio:1;border-radius:14px;display:flex;align-items:center;
+    justify-content:center;font-size:26px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#1d3050,#12203a);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.35)}
+  .mine-cell.open{background:linear-gradient(180deg,#14532d,#0c3520);
+    border-color:#2fbf71;box-shadow:0 0 16px rgba(47,191,113,.4)}
+  .mine-cell.mine{background:linear-gradient(180deg,#3a2c08,#241a02);
+    border-color:var(--gold)}
+  .mine-cell.hit{background:linear-gradient(180deg,#7a1f24,#4a1114);
+    border-color:#ff6b6b;box-shadow:0 0 22px rgba(255,107,107,.65)}
+  .mine-cell.flip{animation:mineFlip .45s ease}
+  @keyframes mineFlip{0%{transform:rotateY(90deg) scale(.85)}
+    60%{transform:rotateY(-12deg) scale(1.06)}100%{transform:none}}
+  .stage.gold-wave::after{content:"";position:absolute;inset:0;border-radius:22px;
+    pointer-events:none;background:radial-gradient(circle at 50% 45%,
+    rgba(245,215,110,.55),transparent 65%);animation:goldWave .9s ease forwards}
+  @keyframes goldWave{0%{opacity:0;transform:scale(.6)}
+    35%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
   .status{min-height:24px;margin-top:12px;color:var(--muted);font-size:14px;font-weight:700}
   .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   button.act{border:0;border-radius:14px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;
@@ -234,6 +259,7 @@ function setGameButtons() {
     $("dR").onclick = () => { stopCurrent(); demoHandlers.roulette(); };
     $("dC").onclick = () => { stopCurrent(); demoHandlers.crash(); };
     $("dD").onclick = () => { stopCurrent(); demoHandlers.dice(); };
+    $("dM").onclick = () => { stopCurrent(); demoHandlers.mines(); };
   } else {
     setButtons(`<button class="act ghost" id="closeBtn2">닫기</button>`);
     $("closeBtn2").onclick = closeApp;
@@ -668,8 +694,8 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
 
 
 /* ---------- Dice (다이스) ----------
-   숫자 카운트업만 유지하고 다른 연출(낙하 효과·틱 사운드 등)은 없다.
-   숫자가 올라가는 구간마다 짧은 햅틱 틱, 정지 순간 햅틱, 승리 시 긴 패턴(success). */
+   숫자 카운트업 + 틱 소리·햅틱 틱, 정지 딸깍, 승리/패배 결과음.
+   비(rain) 등 다른 연출은 없다. */
 function playDice(o) {
   if (playing) return; playing = true; hidePanel();
   lastPlay = () => playDice(o);
@@ -720,7 +746,9 @@ function playDice(o) {
     marker.style.left = v + "%";
     if (t < 1) {
       // 숫자가 올라가는 구간마다 짧은 햅틱 틱 (감속에 맞춰 간격도 길어진다)
-      if (now - lastTick > 90 + t * 260) { lastTick = now; haptic("light"); }
+      if (now - lastTick > 90 + t * 260) {
+        lastTick = now; haptic("light"); sfx("tick", .04);
+      }
       rafId = requestAnimationFrame(frame);
     } else {
       playing = false;
@@ -728,8 +756,10 @@ function playDice(o) {
       fill.classList.add(won ? "win" : "lose");
       marker.classList.add(won ? "win" : "lose");
       $("stage").classList.add(won ? "dice-win" : "dice-lose");
-      // 정지 순간 햅틱, 승리 시 긴 패턴
+      // 정지 딸깍 + 햅틱, 승리 시 긴 패턴, 결과음
+      sfx("rattle", .09);
       haptic(won ? "success" : "medium");
+      setTimeout(() => sfx(won ? "win" : "lose"), 180);
       $("status").textContent = `${result.toFixed(2)} · ${sideLabel} ${target.toFixed(2)} ${won ? "적중" : "실패"}`;
       panelTimer = setTimeout(() => showResultPanel({
         badge: sideLabel + " " + target.toFixed(2),
@@ -741,6 +771,100 @@ function playDice(o) {
     }
   }
   rafId = requestAnimationFrame(frame);
+}
+
+
+/* ---------- Mines (마인즈) ----------
+   봇에서 정산 완료된 결과를 재생만 한다: 연 칸이 순서대로 뒤집히며
+   배수 카운트업+햅틱 틱, 지뢰면 💥+흔들림+전체 공개,
+   캐시아웃이면 골드 파동+결과 패널. */
+function minesMult(mines, opened) {
+  if (opened <= 0) return 1;
+  let num = 1, den = 1;
+  for (let i = 0; i < opened; i++) { num *= 25 - i; den *= 25 - mines - i; }
+  return .97 * num / den;
+}
+function playMines(o) {
+  if (playing) return; playing = true; hidePanel();
+  lastPlay = () => playMines(o);
+  const mines = clamp(Math.round(Number(o.mines) || 3), 1, 24);
+  const opened = (o.opened || []).filter(c => c >= 0 && c < 25);
+  const hit = (o.hit === null || o.hit === undefined || o.hit === "")
+    ? null : Number(o.hit);
+  const pos = new Set((o.pos || []).filter(c => c >= 0 && c < 25));
+  if (hit !== null && hit >= 0 && hit < 25) pos.add(hit);
+  const betAmt = o.bet !== undefined ? o.bet : amount;
+  const payout = o.payout !== undefined ? o.payout
+    : Number(q.get("payout") || 0);
+  const won = o.win !== undefined ? !!o.win : payout > betAmt;
+  const finalMult = Number(o.mult) || minesMult(mines, opened.length);
+  const stage = $("stage");
+  stage.classList.remove("dice-win", "dice-lose", "gold-wave", "shake");
+  stage.innerHTML =
+    `<div class="mines-mult" id="minesMult">1.00x</div>
+     <div class="mines-grid" id="minesGrid">${
+       Array.from({ length: 25 }, (_, i) =>
+         `<div class="mine-cell" id="mc${i}"></div>`).join("")}</div>`;
+  $("status").textContent = `💣 지뢰 ${mines}개 · 칸이 열리고 있어요…`;
+  setGameButtons();
+  const multEl = $("minesMult");
+  const stepMs = reduced ? 60 : 480;
+  let idx = 0, shownMult = 1;
+  function countMult(to) {
+    const from = shownMult, t0 = performance.now();
+    (function step(now) {
+      const t = Math.min(1, (now - t0) / (reduced ? 1 : 380));
+      shownMult = lerp(from, to, 1 - Math.pow(1 - t, 3));
+      multEl.textContent = shownMult.toFixed(2) + "x";
+      if (t < 1 && playing) requestAnimationFrame(step);
+    })(t0);
+  }
+  function revealAll() {
+    pos.forEach(c => {
+      const el = $("mc" + c);
+      if (c === hit) { el.className = "mine-cell hit flip"; el.textContent = "💥"; }
+      else if (!el.classList.contains("open")) {
+        el.className = "mine-cell mine flip"; el.textContent = "💣";
+      }
+    });
+  }
+  function finish() {
+    playing = false;
+    if (hit !== null) {
+      revealAll();
+      stage.classList.add("shake");
+      sfx("crash"); haptic("heavy");
+      $("status").textContent = "💥 지뢰를 밟았어요";
+    } else {
+      revealAll();
+      multEl.classList.add("win");
+      multEl.textContent = finalMult.toFixed(2) + "x";
+      stage.classList.add("gold-wave");
+      sfx("cashout"); haptic("success");
+      $("status").textContent = `🎉 ${finalMult.toFixed(2)}x 캐시아웃`;
+    }
+    panelTimer = setTimeout(() => showResultPanel({
+      badge: `💣 지뢰 ${mines}개`,
+      badgeClass: won ? "gold" : "gray",
+      headline: hit !== null ? "💥 지뢰!" : "🎉 캐시아웃",
+      win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
+      extra: [{ k: "배수", v: finalMult.toFixed(2) + "x" }]
+    }), reduced ? 60 : 850);
+  }
+  function next() {
+    if (!playing) return;
+    if (idx >= opened.length) { finish(); return; }
+    const cell = opened[idx++];
+    const el = $("mc" + cell);
+    el.className = "mine-cell open flip";
+    el.textContent = "💎";
+    sfx("mtick"); haptic("light");
+    countMult(minesMult(mines, idx));
+    $("status").textContent =
+      `🔥 ${idx}칸 · 배수 ${minesMult(mines, idx).toFixed(2)}x`;
+    panelTimer = setTimeout(next, stepMs);
+  }
+  panelTimer = setTimeout(next, reduced ? 60 : 420);
 }
 
 /* ---------- 진입 ---------- */
@@ -763,11 +887,38 @@ if (demo) {
     const target = [2, 3, 5][Math.floor(Math.random() * 3)];
     playCrash(crash, target, 2000);
   };
-  demoHandlers = { roulette: demoRoulette, crash: demoCrash, dice: demoDice };
+  const demoMines = () => {
+    const mines = [3, 5, 10][Math.floor(Math.random() * 3)];
+    const order = Array.from({ length: 25 }, (_, i) => i)
+      .sort(() => Math.random() - .5);
+    const pos = order.slice(0, mines), safe = order.slice(mines);
+    const boom = Math.random() < .45;
+    const opened = safe.slice(0, 2 + Math.floor(Math.random() * 4));
+    const mult = minesMult(mines, opened.length);
+    playMines({ mines, opened, pos,
+                hit: boom ? pos[0] : null,
+                win: !boom, bet: 2000,
+                payout: boom ? 0 : Math.floor(2000 * mult),
+                mult });
+  };
+  demoHandlers = { roulette: demoRoulette, crash: demoCrash,
+                   dice: demoDice, mines: demoMines };
   demoRoulette();
 } else if (q.get("game") === "crash") {
   playCrash(Math.max(1, parseFloat(q.get("crash")) || 1),
             q.get("cashout") ? parseFloat(q.get("cashout")) : null);
+} else if (q.get("game") === "mines") {
+  const list = v => (v || "").split(",").filter(x => x !== "")
+    .map(Number).filter(Number.isInteger);
+  playMines({
+    mines: parseInt(q.get("mines"), 10) || 3,
+    opened: list(q.get("opened")),
+    hit: q.get("hit") ? parseInt(q.get("hit"), 10) : null,
+    pos: list(q.get("pos")),
+    win: q.get("win") === null ? undefined
+      : q.get("win") === "1" || q.get("win") === "true",
+    mult: parseFloat(q.get("mult")) || undefined
+  });
 } else if (q.get("game") === "dice") {
   playDice({
     result: parseFloat(q.get("result")) || 0,
