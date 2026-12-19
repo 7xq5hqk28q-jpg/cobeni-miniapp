@@ -183,8 +183,13 @@
   .slot-reels.r3{grid-template-columns:repeat(3,1fr);--cellH:112px}
   .slot-reel{height:var(--cellH);overflow:hidden;border-radius:12px;
     background:#1c2f42;border:1px solid #2a4258;transition:border-color .3s ease,background .3s ease}
-  .slot-reel.anticipation{border-color:#f5d76e}
-  .slot-reel.hit{border-color:#22e06c;background:#12351f}
+  .slot-reel.anticipation{border-color:#f5d76e;
+    box-shadow:0 0 0 2px #f5d76e inset;animation:anticipPulse .55s ease-in-out infinite alternate}
+  @keyframes anticipPulse{from{box-shadow:0 0 0 2px rgba(245,215,110,.45) inset}
+    to{box-shadow:0 0 0 3px #f5d76e inset}}
+  .slot-reel.scatter-hit{border-color:#f5d76e;background:#2b2110}
+  .slot-reel.hit{border-color:#22e06c;background:#14532d;
+    box-shadow:0 0 0 2px #22e06c inset}
   .slot-reel.near{border-color:#ff8c1a;background:#2b2110}
   .slot-reel.stopped{animation:slotStop .28s ease}
   @keyframes slotStop{0%{transform:scale(1)}40%{transform:scale(1.055)}100%{transform:scale(1)}}
@@ -192,18 +197,54 @@
   .slot-sym{height:var(--cellH);display:flex;align-items:center;justify-content:center;
     font-size:46px;line-height:1}
   .slot-reels.r3 .slot-sym{font-size:60px}
-  .slot-reel.hit .slot-sym.final,.slot-reel.near .slot-sym.final{
+  /* 당첨 심볼 튕김 + 초록 하이라이트 (릴마다 지연을 줘 물결처럼) */
+  .slot-reel.hit .slot-sym.final{
+    animation:winBounce .62s cubic-bezier(.2,1.6,.4,1) 3 both}
+  @keyframes winBounce{0%{transform:translateY(0) scale(1)}
+    35%{transform:translateY(-13px) scale(1.22)}
+    65%{transform:translateY(3px) scale(1.05)}
+    100%{transform:translateY(0) scale(1.12)}}
+  .slot-reel.near .slot-sym.final{
     animation:gemPop .42s cubic-bezier(.2,1.8,.4,1) both}
-  .slot-reel.wild{border-color:#22e06c;background:#12351f}
-  .slot-reel.wild .slot-sym.final{animation:wildPop .5s cubic-bezier(.2,1.8,.4,1) both}
-  @keyframes wildPop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1.12)}}
+  .slot-reel.wild{border-color:#22e06c;background:#14532d;
+    box-shadow:0 0 0 2px #22e06c inset}
+  .slot-reel.wild .slot-sym.final{animation:wildPop .7s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes wildPop{0%{transform:scale(.5) rotate(-10deg)}
+    45%{transform:scale(1.5) rotate(6deg)}
+    75%{transform:scale(1.2) rotate(-3deg)}100%{transform:scale(1.28)}}
   .slot-wild-expand{position:absolute;inset:0;display:flex;align-items:center;
     justify-content:center;pointer-events:none;opacity:0;z-index:2}
-  .slot-wild-expand .bar{height:72%;width:0;border-radius:12px;background:rgba(18,53,31,.88);
-    border:2px solid #22e06c;display:flex;align-items:center;justify-content:center;
-    font-size:54px;overflow:hidden;transition:width .9s cubic-bezier(.2,.8,.3,1)}
+  .slot-wild-expand .bar{height:78%;width:0;border-radius:12px;background:rgba(20,83,45,.9);
+    border:3px solid #22e06c;display:flex;align-items:center;justify-content:center;
+    gap:6px;font-size:52px;overflow:hidden;white-space:nowrap;
+    transition:width 1s cubic-bezier(.2,.8,.3,1)}
   .slot-wild-expand.on{opacity:1}
   .slot-wild-expand.on .bar{width:100%}
+  /* 연속 당첨 배너 + 배경 밝아짐 (연속 수에 비례) */
+  .slot-streak{display:none;margin:0 0 10px;padding:9px 10px;border-radius:12px;
+    background:#1c2f42;border:1px solid #2a4258;font-size:16px;font-weight:800;
+    color:#f2f6ff;transition:background .6s ease,border-color .6s ease}
+  .slot-streak.on{display:block}
+  .slot-streak.hot{border-color:#ff8c1a;background:#2b2110;
+    animation:streakPulse .6s ease-in-out infinite alternate}
+  .slot-streak.max{border-color:#22e06c;background:#14532d}
+  @keyframes streakPulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+  body.flat-game .stage{transition:background .7s ease,border-color .45s ease}
+  body.flat-game .stage.streak-2{background:#10263a}
+  body.flat-game .stage.streak-3{background:#14304a}
+  body.flat-game .stage.streak-4{background:#1a3d2e}
+  body.flat-game .stage.streak-5{background:#14532d}
+  /* 프리스핀 진입 전환 + 폭발 */
+  body.flat-game .stage.freespin-enter{background:#14532d;border-color:#22e06c}
+  .stage.freespin-enter{animation:freespinZoom .8s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes freespinZoom{0%{transform:scale(1)}40%{transform:scale(1.045)}
+    100%{transform:scale(1)}}
+  .slot-burst{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+  .slot-burst span{position:absolute;left:50%;top:45%;font-size:34px;
+    animation:burstFly 1.05s ease-out forwards}
+  @keyframes burstFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}
+    100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))
+      scale(1.25) rotate(var(--rot));opacity:0}}
   /* 잭팟 전용 금색 섬광 / 번개 전용 섬광 (초록 섬광과 별도) */
   .gold-flash,.bolt-flash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0}
   .gold-flash{background:radial-gradient(90% 70% at 50% 45%,rgba(245,215,110,.45),rgba(212,175,55,.16) 55%,transparent 80%)}
@@ -248,6 +289,9 @@
     .slot-reel.near .slot-sym.final,
     .slot-reel.wild .slot-sym.final{animation:none}
     .slot-wild-expand .bar{transition:none}
+    .slot-reel.anticipation,.slot-streak.hot,
+    .stage.freespin-enter{animation:none}
+    .slot-burst{display:none}
     .gold-flash,.bolt-flash,.coin-rain{display:none}
     .slot-explosion.go{animation:none}
     .slot-feature,.bonus-fill{transition:none}}
@@ -1192,9 +1236,28 @@ function playSlot(o) {
     ? o.tier : "grand";
   const crownPair = kind === "jackpot" && finals[0] === "👑"
     && finals[1] === "👑";
+  // 봇이 전달한 확정 결과 (과일): 연속 수·스캐터 수·프리스핀 여부.
+  // 파라미터가 없으면 릴 모양에서 유도한다 (옛 링크 호환).
+  const isFruit = kind === "fruit";
+  const streak = isFruit ? Math.max(0, Number(o.streak) || 0) : 0;
+  const streakBefore = isFruit
+    ? Math.max(0, Number(o.streakBefore) || 0) : 0;
+  const scatterCount = isFruit
+    ? (Number(o.scatter) > 0 ? Number(o.scatter)
+       : finals.filter(s => s === "🎁").length) : 0;
+  const isFreespin = isFruit && (!!o.freespin || feature === "freespin");
+  const freespinCount = Math.max(0, Number(o.freespinCount) || 0);
+  const bonusRemaining = isFruit
+    ? (o.bonusRemaining !== undefined && o.bonusRemaining !== null
+       ? Math.max(0, Number(o.bonusRemaining) || 0)
+       : Math.max(0, 5 - streak)) : 0;
+  // 마지막 릴이 멈추기 전에 스캐터 2개가 이미 보이면 긴장 연출
+  const scatterAnticipation = isFruit
+    && finals.slice(0, N - 1).filter(s => s === "🎁").length === 2;
   const stage = $("stage");
   document.body.classList.add("flat-game");
-  stage.classList.remove("dice-win", "dice-lose", "shake");
+  stage.classList.remove("dice-win", "dice-lose", "shake",
+    "streak-2", "streak-3", "streak-4", "streak-5", "freespin-enter");
   // 릴 스트립: 랜덤 심볼들을 지나 마지막-1 위치의 최종 심볼에 정지
   // (최종 심볼 뒤에 한 칸을 더 둬 정지 바운스에도 빈칸이 보이지 않는다)
   const strips = finals.map((fin, i) => {
@@ -1206,11 +1269,14 @@ function playSlot(o) {
   stage.innerHTML =
     `<div class="slot-head"><span>${theme.name}</span>
        <span class="mult" id="slotHeadMult"></span></div>
+     <div class="slot-streak" id="slotStreak"></div>
      <div class="slot-reels r${N}" id="slotReels">${strips.map((s, i) =>
        `<div class="slot-reel" id="sr${i}"><div class="slot-strip" id="ss${i}">${
          s.seq.map((sym, j) =>
            `<div class="slot-sym${j === s.finalIdx ? " final" : ""}">${sym}</div>`
-         ).join("")}</div></div>`).join("")}</div>
+         ).join("")}</div></div>`).join("")}
+       <div class="slot-wild-expand" id="slotWild">
+         <div class="bar">🌈🌈🌈🌈🌈</div></div></div>
      <div id="slotFeature"></div>
      <div class="cards3">
        <div class="info-card"><div class="k">베팅액</div>
@@ -1222,13 +1288,35 @@ function playSlot(o) {
      </div>`;
   $("status").textContent = "🎰 돌리는 중...";
   setGameButtons();
+  // 연속 당첨 배너: 시작 시에는 직전 연속, 종료 시 이번 결과로 갱신.
+  // 배경은 연속 수(2~5+)에 비례해 밝아진다.
+  const showStreak = (n, remaining) => {
+    if (!isFruit) return;
+    const el = $("slotStreak");
+    if (!el) return;
+    stage.classList.remove("streak-2", "streak-3", "streak-4",
+      "streak-5");
+    if (n >= 2) stage.classList.add("streak-" + Math.min(5, n));
+    if (n < 1) { el.className = "slot-streak"; el.textContent = ""; return; }
+    const dots = "●".repeat(Math.min(5, n))
+      + "○".repeat(Math.max(0, 5 - n));
+    el.className = "slot-streak on"
+      + (n === 4 ? " hot" : n >= 5 ? " max" : "");
+    el.textContent = n >= 5
+      ? `🔥🔥🔥 ${n}연속 당첨! 보너스 1.2배 적용 중 ${dots}`
+      : n === 4
+        ? `⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! ${dots}`
+        : `🔥 ${n}연속 당첨 · 보너스까지 ${remaining}연속 남음 ${dots}`;
+  };
+  showStreak(streakBefore, Math.max(0, 5 - streakBefore));
   const cellH = N === 3 ? 112 : 86;
   // 왼쪽부터 순서대로 정지, 마지막 릴은 길게 감속(긴장감)
   const spacing = kind === "jackpot" ? 720 : 460;
   const durs = finals.map((_, i) => reduced ? 300 + i * 70
     : 1350 + i * spacing + (i === N - 1
         ? (kind === "jackpot" ? 1600 : 1050)
-          + (crownPair ? 1800 : 0) : 0));
+          + (crownPair ? 1800 : 0)
+          + (scatterAnticipation ? 1900 : 0) : 0));
   let heartbeatTimer = null;
   const startHeartbeat = () => {
     if (heartbeatTimer || reduced) return;
@@ -1275,6 +1363,21 @@ function playSlot(o) {
           $("status").textContent = "👑👑 잭팟까지 한 칸...";
           startHeartbeat();
         }
+        if (scatterAnticipation && i < N - 1) {
+          if (finals[i] === "🎁") reel.classList.add("scatter-hit");
+          const seen = finals.slice(0, i + 1)
+            .filter(s => s === "🎁").length;
+          if (seen === 2) {
+            // 스캐터 2개 확정: 마지막 릴 슬로우 + 긴장음/심장박동
+            $("status").textContent =
+              "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...";
+            if (!reduced) {
+              $("sr" + (N - 1)).classList.add("anticipation");
+              tone(220, 1.6, "sawtooth", .05, 660);
+              startHeartbeat();
+            }
+          }
+        }
       } else allStopped = false;
     }
     if (!allStopped) { rafId = requestAnimationFrame(frame); return; }
@@ -1289,8 +1392,19 @@ function playSlot(o) {
     finals.forEach(s => counts[norm(s)] = (counts[norm(s)] || 0) + 1);
     const topSym = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
     const highlight = (cls, sym) => finals.forEach((s, i) => {
-      if (norm(s) === sym) $("sr" + i).classList.add(cls);
+      if (norm(s) === sym) {
+        const reel = $("sr" + i);
+        reel.classList.add(cls);
+        // 당첨 심볼 튕김이 왼쪽부터 물결처럼 이어지게 지연
+        const fin = reel.querySelector(".slot-sym.final");
+        if (fin && !reduced) fin.style.animationDelay = (i * 90) + "ms";
+      }
     });
+    if (isFruit && scatterCount >= 2)
+      finals.forEach((s, i) => {
+        if (s === "🎁") $("sr" + i).classList.add("scatter-hit");
+      });
+    showStreak(streak, bonusRemaining);
     if (won && counts[topSym] >= 2) highlight("hit", topSym);
     else if (won) { // 전부 다른 심볼로 당첨(피처 등): 피처 심볼 강조
       const featSym = { freespin: "🎁", bonus: "⚡", jackpot: "👑" }[feature];
@@ -1299,21 +1413,66 @@ function playSlot(o) {
     } else if (feature === "nearmiss" && counts[topSym] >= 2)
       highlight("near", topSym);
     if (wild) {
-      // 와일드 🌈 릴 전체 확장: 왼쪽부터 릴이 차례로 초록으로
-      // 바뀌고, 확장 바가 릴 전체 너비로 펼쳐진다.
+      // 와일드 🌈 릴 전체 확장 강화: 릴이 차례로 초록으로 바뀌며
+      // 심볼이 크게 튀고, 🌈 확장 바가 전체 너비로 펼쳐진 뒤
+      // 섬광이 한 번 더 번쩍인다.
       finals.forEach((_, i) => setTimeout(() => {
         const reel = $("sr" + i);
-        if (reel) reel.classList.add("wild");
-        sfx("mtick"); haptic("light");
-      }, reduced ? 0 : i * 160));
+        if (reel) {
+          reel.classList.add("wild");
+          const fin = reel.querySelector(".slot-sym.final");
+          if (fin && !reduced)
+            fin.style.animationDelay = (i * 70) + "ms";
+        }
+        tone(660 + i * 160, .22, "triangle", .14);
+        haptic(i >= 3 ? "medium" : "light");
+      }, reduced ? 0 : i * 180));
       const overlay = $("slotWild");
       if (overlay) requestAnimationFrame(() =>
         overlay.classList.add("on"));
       if (!reduced) {
         const f = $("winFlash");
-        f.classList.remove("go"); void f.offsetWidth;
-        f.classList.add("go");
+        const flash = () => { f.classList.remove("go");
+          void f.offsetWidth; f.classList.add("go"); };
+        flash(); setTimeout(flash, 650);
+        setTimeout(() => { sfx("chime"); haptic("success"); }, 900);
       }
+    }
+    if (isFreespin) {
+      // 프리스핀 진입 전환: 배경이 초록으로 바뀌며 화면이
+      // 살짝 확대되고, 🎁💥 폭발 파티클이 사방으로 튄다.
+      stage.classList.add("freespin-enter");
+      if (!reduced) {
+        stage.classList.remove("shake"); void stage.offsetWidth;
+        stage.classList.add("shake");
+        const burst = document.createElement("div");
+        burst.className = "slot-burst";
+        const syms = ["🎁", "💥", "⭐", "🎁", "✨", "🍒",
+                      "🎁", "💥", "⭐", "✨", "🎁", "🍋"];
+        syms.forEach((sym, i) => {
+          const sp = document.createElement("span");
+          const ang = (i / syms.length) * Math.PI * 2;
+          const dist = 120 + (i % 3) * 45;
+          sp.textContent = sym;
+          sp.style.setProperty("--dx",
+            Math.cos(ang) * dist + "px");
+          sp.style.setProperty("--dy",
+            Math.sin(ang) * dist * .72 + "px");
+          sp.style.setProperty("--rot",
+            (i % 2 ? 160 : -160) + "deg");
+          sp.style.animationDelay = (i % 4) * 45 + "ms";
+          burst.appendChild(sp);
+        });
+        stage.appendChild(burst);
+        setTimeout(() => burst.remove(), 1500);
+        const ex = document.createElement("div");
+        ex.className = "slot-explosion"; ex.textContent = "💥";
+        stage.appendChild(ex);
+        requestAnimationFrame(() => ex.classList.add("go"));
+        setTimeout(() => ex.remove(), 1000);
+      }
+      sfx("explosion"); sfx("chime"); haptic("heavy");
+      setTimeout(() => haptic("success"), reduced ? 0 : 350);
     }
     if (won) stage.classList.add("dice-win");
     $("slotHeadMult").textContent = effMult > 0 ? effMult.toFixed(2) + "x" : "";
@@ -1328,7 +1487,10 @@ function playSlot(o) {
       jackpot: "👑 잭팟!",
       nearmiss: "😮 아깝다! 한 칸 차이예요"
     }[feature] || "";
-    const shownText = featureText || defaultText;
+    let shownText = featureText || defaultText;
+    if (isFreespin && freespinCount > 0
+        && !shownText.includes("누적"))
+      shownText += ` · 누적 ${freespinCount}회`;
     if (feature !== "none" || shownText) showFeature(shownText);
     if (kind === "bolt" && won && !reduced) {
       const bf = $("boltFlash");
@@ -1369,8 +1531,9 @@ function playSlot(o) {
         setTimeout(() => rain.remove(), 2600);
       }
     }
-    else if (feature === "wild") { sfx("chime"); haptic("success"); }
-    else if (feature === "freespin" || feature === "bonus") {
+    else if (feature === "wild") { /* 위 와일드 연출에서 재생 */ }
+    else if (isFreespin) { /* 위 프리스핀 진입 연출에서 재생 */ }
+    else if (feature === "bonus") {
       sfx("chime"); haptic("medium");
     } else if (feature === "nearmiss") { sfx("lose"); haptic("warning"); }
     else { sfx(won ? "win" : "lose"); haptic(won ? "success" : "error"); }
@@ -1380,12 +1543,15 @@ function playSlot(o) {
       badge: theme.name,
       badgeClass: won ? "gold" : "gray",
       headline: feature === "jackpot" ? "👑 잭팟!"
+        : isFreespin ? "🎁 프리스핀 진입!"
         : feature === "wild" ? "🌈 와일드 확장!"
+        : streak >= 2 ? `🔥 ${streak}연속 당첨!`
         : feature === "nearmiss" ? "😮 아깝다"
         : won ? "🏆 승리" : "아쉬워요",
       win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
       extra: [{ k: "결과", v: finals.join(" ") }]
-    }), reduced ? 60 : feature === "wild" ? 2000
+    }), reduced ? 60 : isFreespin ? 2200
+      : feature === "wild" ? 2100
       : feature !== "none" ? 1400 : 720);
   }
   function showFeature(text) {
@@ -1492,7 +1658,10 @@ if (demo) {
       o = { reels: ["🌈","🌈","🌈","🌈","🌈"], win: true, mult: 100,
             feature: "wild", wild: true };
     else if (kind === "fruit" && r < .2)
-      o = { reels: build("🎁", 3), win: true, mult: 5, feature: "freespin",
+      o = { reels: ["🎁", "🍒", "🎁", "🍋", "🎁"], win: true, mult: 5,
+            feature: "freespin", freespin: true, scatter: 3,
+            freespinCount: 3, streak: 4, streakBefore: 3,
+            bonusRemaining: 1,
             featureText: Math.random() < .5 ? "🎁 프리스핀 10회 획득!" : "" };
     else if (kind === "bolt" && r < .25) {
       const mult = [2, 4, 8, 16][Math.floor(Math.random() * 4)];
@@ -1505,7 +1674,12 @@ if (demo) {
     } else if (r < .65) {
       const sym = kind === "jackpot" ? "👑"
         : theme.symbols[Math.floor(Math.random() * theme.symbols.length)];
-      o = { reels: build(sym, 2), win: false, mult: 0, feature: "nearmiss" };
+      o = kind === "fruit"
+        ? { reels: ["🎁", "🎁", "🍒", "🍋", "🍇"], win: false, mult: 0,
+            feature: "nearmiss", scatter: 2, streak: 0,
+            streakBefore: 3, bonusRemaining: 5 }
+        : { reels: build(sym, 2), win: false, mult: 0,
+            feature: "nearmiss" };
     } else {
       o = { reels: Array.from({ length: N }, () =>
               theme.symbols[Math.floor(Math.random() * theme.symbols.length)]),
@@ -1543,7 +1717,15 @@ if (demo) {
     wild: q.get("wild") === "1",
     featureText: q.get("featureText") || "",
     pool: Number(q.get("pool") || 0) || undefined,
-    tier: q.get("tier") || undefined
+    tier: q.get("tier") || undefined,
+    streak: Number(q.get("streak") || 0),
+    streakBefore: Number(q.get("streakBefore") || 0),
+    scatter: Number(q.get("scatter") || 0),
+    freespin: q.get("freespin") === "1",
+    freespinCount: Number(q.get("freespinCount") || 0),
+    streakBonus: q.get("streakBonus") === "1",
+    bonusRemaining: q.get("bonusRemaining") === null ? undefined
+      : Number(q.get("bonusRemaining"))
   });
 } else if (q.get("game") === "dice") {
   playDice({
