@@ -320,6 +320,309 @@ const fmt = n => Math.round(n).toLocaleString("ko-KR");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+/* ---------- 다국어: lang 파라미터 (ko/fil/id/pt/hi, 없으면 한국어) ----------
+   글자만 번역한다. 애니메이션·연출·레이아웃은 바꾸지 않는다.
+   봇이 featureText로 보내는 글자는 봇 쪽에서 이미 번역돼 온다. */
+const LANG = ["fil", "id", "pt", "hi"].includes(q.get("lang"))
+  ? q.get("lang") : "ko";
+const I18N = {
+  fil: {
+    "코베니카지노 미니앱": "Cobeni Casino Mini App",
+    "결과": "Resulta",
+    "🎡 룰렛 데모": "🎡 Roulette Demo",
+    "📈 크래시 데모": "📈 Crash Demo",
+    "🎲 다이스 데모": "🎲 Dice Demo",
+    "💣 마인즈 데모": "💣 Mines Demo",
+    "🎰 슬롯 데모": "🎰 Slot Demo",
+    "닫기": "Isara",
+    "룰렛 휠": "Roulette wheel",
+    "당첨 번호": "Panalong Numero",
+    "지난 결과": "Nakaraang Resulta",
+    "회전 중...": "Umiikot...",
+    "그린": "Green", "레드": "Red", "블랙": "Black",
+    "🏆 승리": "🏆 Panalo",
+    "아쉬워요": "Sayang",
+    "현재 배수": "Kasalukuyang Multiplier",
+    "목표 배수": "Target Multiplier",
+    "정산 금액": "Payout",
+    "목표 {x}x 도달하면 정산돼요": "Cash out pag naabot ang {x}x",
+    "상승 중...": "Tumataas...",
+    "목표 {x}x": "Target {x}x",
+    "🎉 목표 {x}x 도달": "🎉 Naabot ang target {x}x",
+    "💥 크래시": "💥 Crash",
+    "목표 도달": "Naabot ang Target",
+    "🎉 {x}x 정산": "🎉 Cash out {x}x",
+    "💥 {x}x 크래시": "💥 Crash {x}x",
+    "크래시": "Crash",
+    "언더": "UNDER", "오버": "OVER",
+    "배수 {x}x": "Multiplier {x}x",
+    "배수": "Multiplier", "목표": "Target", "승률": "Tsansa",
+    "굴리는 중...": "Gumugulong...",
+    "적중": "Tama", "실패": "Mali",
+    "🏆 적중": "🏆 Tama",
+    "찾은 보석": "Gem na Nahanap",
+    "다음 배수": "Susunod na Multiplier",
+    "지뢰": "Mina", "{n}개": "{n}",
+    "💣 지뢰 {n}개 · 여는 중...": "💣 {n} mina · binubuksan...",
+    "💥 지뢰를 밟았어요": "💥 Natapakan mo ang mina",
+    "🎉 {x}x 캐시아웃": "🎉 Cash out {x}x",
+    "💣 지뢰 {n}개": "💣 {n} mina",
+    "💥 지뢰!": "💥 Mina!",
+    "🎉 캐시아웃": "🎉 Cash Out",
+    "🔥 {n}칸 · 배수 {x}x": "🔥 {n} tiles · multiplier {x}x",
+    "🍒 과일 슬롯": "🍒 Fruit Slot",
+    "⚡ 번개 슬롯": "⚡ Lightning Slot",
+    "👑 잭팟 슬롯": "👑 Jackpot Slot",
+    "베팅액": "Taya", "지급액": "Payout",
+    "🎰 돌리는 중...": "🎰 Umiikot...",
+    "🔥🔥🔥 {n}연속 당첨! 보너스 1.2배 적용 중 {dots}":
+      "🔥🔥🔥 {n} sunod na panalo! Bonus 1.2x aktibo {dots}",
+    "⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! {dots}":
+      "⚠️🔥 4 sunod na panalo! Isang panalo pa, 5 sunod na bonus! {dots}",
+    "🔥 {n}연속 당첨 · 보너스까지 {remaining}연속 남음 {dots}":
+      "🔥 {n} sunod na panalo · {remaining} pa para sa bonus {dots}",
+    "👑👑 잭팟까지 한 칸...": "👑👑 Isang hakbang na lang sa jackpot...",
+    "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...":
+      "🎁🎁 2 scatter! Sa huling reel magdedesisyon ang free spin...",
+    "🌈 와일드 확장!": "🌈 Wild Expansion!",
+    "🎁 프리스핀 획득!": "🎁 Nakuha ang free spin!",
+    "⚡ 배수 라운드": "⚡ Multiplier Round",
+    "👑 잭팟!": "👑 Jackpot!",
+    "😮 아깝다! 한 칸 차이예요": "😮 Sayang! Isang hakbang lang",
+    "누적": "kabuuang",
+    " · 누적 {n}회": " · kabuuang {n}",
+    "🏆 {x}x 승리": "🏆 Panalo {x}x",
+    "🎁 프리스핀 진입!": "🎁 Free spin na!",
+    "🔥 {n}연속 당첨!": "🔥 {n} sunod na panalo!",
+    "😮 아깝다": "😮 Sayang",
+    "🎁 프리스핀 10회 획득!": "🎁 Nakuha ang 10 free spins!"
+  },
+  id: {
+    "코베니카지노 미니앱": "Mini App Cobeni Casino",
+    "결과": "Hasil",
+    "🎡 룰렛 데모": "🎡 Demo Roulette",
+    "📈 크래시 데모": "📈 Demo Crash",
+    "🎲 다이스 데모": "🎲 Demo Dice",
+    "💣 마인즈 데모": "💣 Demo Mines",
+    "🎰 슬롯 데모": "🎰 Demo Slot",
+    "닫기": "Tutup",
+    "룰렛 휠": "Roda roulette",
+    "당첨 번호": "Angka Menang",
+    "지난 결과": "Hasil Sebelumnya",
+    "회전 중...": "Berputar...",
+    "그린": "Hijau", "레드": "Merah", "블랙": "Hitam",
+    "🏆 승리": "🏆 Menang",
+    "아쉬워요": "Sayang sekali",
+    "현재 배수": "Multiplier Saat Ini",
+    "목표 배수": "Target Multiplier",
+    "정산 금액": "Payout",
+    "목표 {x}x 도달하면 정산돼요": "Cash out saat mencapai {x}x",
+    "상승 중...": "Naik...",
+    "목표 {x}x": "Target {x}x",
+    "🎉 목표 {x}x 도달": "🎉 Target {x}x tercapai",
+    "💥 크래시": "💥 Crash",
+    "목표 도달": "Target Tercapai",
+    "🎉 {x}x 정산": "🎉 Cash out {x}x",
+    "💥 {x}x 크래시": "💥 Crash {x}x",
+    "크래시": "Crash",
+    "언더": "UNDER", "오버": "OVER",
+    "배수 {x}x": "Multiplier {x}x",
+    "배수": "Multiplier", "목표": "Target", "승률": "Peluang",
+    "굴리는 중...": "Menggelinding...",
+    "적중": "Tepat", "실패": "Meleset",
+    "🏆 적중": "🏆 Tepat",
+    "찾은 보석": "Permata Ditemukan",
+    "다음 배수": "Multiplier Berikutnya",
+    "지뢰": "Ranjau", "{n}개": "{n}",
+    "💣 지뢰 {n}개 · 여는 중...": "💣 {n} ranjau · membuka...",
+    "💥 지뢰를 밟았어요": "💥 Kamu menginjak ranjau",
+    "🎉 {x}x 캐시아웃": "🎉 Cash out {x}x",
+    "💣 지뢰 {n}개": "💣 {n} ranjau",
+    "💥 지뢰!": "💥 Ranjau!",
+    "🎉 캐시아웃": "🎉 Cash Out",
+    "🔥 {n}칸 · 배수 {x}x": "🔥 {n} kotak · multiplier {x}x",
+    "🍒 과일 슬롯": "🍒 Slot Buah",
+    "⚡ 번개 슬롯": "⚡ Slot Petir",
+    "👑 잭팟 슬롯": "👑 Slot Jackpot",
+    "베팅액": "Taruhan", "지급액": "Payout",
+    "🎰 돌리는 중...": "🎰 Berputar...",
+    "🔥🔥🔥 {n}연속 당첨! 보너스 1.2배 적용 중 {dots}":
+      "🔥🔥🔥 {n} menang beruntun! Bonus 1.2x aktif {dots}",
+    "⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! {dots}":
+      "⚠️🔥 4 menang beruntun! Satu lagi jadi bonus 5 beruntun! {dots}",
+    "🔥 {n}연속 당첨 · 보너스까지 {remaining}연속 남음 {dots}":
+      "🔥 {n} menang beruntun · tinggal {remaining} untuk bonus {dots}",
+    "👑👑 잭팟까지 한 칸...": "👑👑 Tinggal satu langkah ke jackpot...",
+    "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...":
+      "🎁🎁 2 scatter! Free spin ditentukan di reel terakhir...",
+    "🌈 와일드 확장!": "🌈 Ekspansi Wild!",
+    "🎁 프리스핀 획득!": "🎁 Dapat free spin!",
+    "⚡ 배수 라운드": "⚡ Ronde Multiplier",
+    "👑 잭팟!": "👑 Jackpot!",
+    "😮 아깝다! 한 칸 차이예요": "😮 Sayang! Beda satu langkah",
+    "누적": "total",
+    " · 누적 {n}회": " · total {n}",
+    "🏆 {x}x 승리": "🏆 Menang {x}x",
+    "🎁 프리스핀 진입!": "🎁 Masuk free spin!",
+    "🔥 {n}연속 당첨!": "🔥 {n} menang beruntun!",
+    "😮 아깝다": "😮 Sayang",
+    "🎁 프리스핀 10회 획득!": "🎁 Dapat 10 free spin!"
+  },
+  pt: {
+    "코베니카지노 미니앱": "Mini App Cobeni Casino",
+    "결과": "Resultado",
+    "🎡 룰렛 데모": "🎡 Demo Roleta",
+    "📈 크래시 데모": "📈 Demo Crash",
+    "🎲 다이스 데모": "🎲 Demo Dice",
+    "💣 마인즈 데모": "💣 Demo Mines",
+    "🎰 슬롯 데모": "🎰 Demo Slots",
+    "닫기": "Fechar",
+    "룰렛 휠": "Roda da roleta",
+    "당첨 번호": "Número Sorteado",
+    "지난 결과": "Resultados Anteriores",
+    "회전 중...": "Girando...",
+    "그린": "Verde", "레드": "Vermelho", "블랙": "Preto",
+    "🏆 승리": "🏆 Vitória",
+    "아쉬워요": "Que pena",
+    "현재 배수": "Multiplicador Atual",
+    "목표 배수": "Multiplicador Alvo",
+    "정산 금액": "Prêmio",
+    "목표 {x}x 도달하면 정산돼요": "Saque ao atingir {x}x",
+    "상승 중...": "Subindo...",
+    "목표 {x}x": "Alvo {x}x",
+    "🎉 목표 {x}x 도달": "🎉 Alvo {x}x atingido",
+    "💥 크래시": "💥 Crash",
+    "목표 도달": "Alvo Atingido",
+    "🎉 {x}x 정산": "🎉 Saque {x}x",
+    "💥 {x}x 크래시": "💥 Crash {x}x",
+    "크래시": "Crash",
+    "언더": "UNDER", "오버": "OVER",
+    "배수 {x}x": "Multiplicador {x}x",
+    "배수": "Multiplicador", "목표": "Alvo", "승률": "Chance",
+    "굴리는 중...": "Rolando...",
+    "적중": "Acertou", "실패": "Errou",
+    "🏆 적중": "🏆 Acertou",
+    "찾은 보석": "Gemas Encontradas",
+    "다음 배수": "Próximo Multiplicador",
+    "지뢰": "Minas", "{n}개": "{n}",
+    "💣 지뢰 {n}개 · 여는 중...": "💣 {n} minas · abrindo...",
+    "💥 지뢰를 밟았어요": "💥 Você pisou numa mina",
+    "🎉 {x}x 캐시아웃": "🎉 Saque {x}x",
+    "💣 지뢰 {n}개": "💣 {n} minas",
+    "💥 지뢰!": "💥 Mina!",
+    "🎉 캐시아웃": "🎉 Saque",
+    "🔥 {n}칸 · 배수 {x}x": "🔥 {n} casas · multiplicador {x}x",
+    "🍒 과일 슬롯": "🍒 Slot de Frutas",
+    "⚡ 번개 슬롯": "⚡ Slot Relâmpago",
+    "👑 잭팟 슬롯": "👑 Slot Jackpot",
+    "베팅액": "Aposta", "지급액": "Prêmio",
+    "🎰 돌리는 중...": "🎰 Girando...",
+    "🔥🔥🔥 {n}연속 당첨! 보너스 1.2배 적용 중 {dots}":
+      "🔥🔥🔥 {n} vitórias seguidas! Bônus 1.2x ativo {dots}",
+    "⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! {dots}":
+      "⚠️🔥 4 vitórias seguidas! Mais uma e é bônus de 5! {dots}",
+    "🔥 {n}연속 당첨 · 보너스까지 {remaining}연속 남음 {dots}":
+      "🔥 {n} vitórias seguidas · faltam {remaining} para o bônus {dots}",
+    "👑👑 잭팟까지 한 칸...": "👑👑 A um passo do jackpot...",
+    "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...":
+      "🎁🎁 2 scatters! O free spin se decide no último rolo...",
+    "🌈 와일드 확장!": "🌈 Expansão Wild!",
+    "🎁 프리스핀 획득!": "🎁 Free spin ganho!",
+    "⚡ 배수 라운드": "⚡ Rodada Multiplicadora",
+    "👑 잭팟!": "👑 Jackpot!",
+    "😮 아깝다! 한 칸 차이예요": "😮 Que pena! Foi por um passo",
+    "누적": "acumulado",
+    " · 누적 {n}회": " · acumulado {n}",
+    "🏆 {x}x 승리": "🏆 Vitória {x}x",
+    "🎁 프리스핀 진입!": "🎁 Entrou no free spin!",
+    "🔥 {n}연속 당첨!": "🔥 {n} vitórias seguidas!",
+    "😮 아깝다": "😮 Que pena",
+    "🎁 프리스핀 10회 획득!": "🎁 Ganhou 10 free spins!"
+  },
+  hi: {
+    "코베니카지노 미니앱": "कोबेनी कैसीनो मिनी ऐप",
+    "결과": "रिज़ल्ट",
+    "🎡 룰렛 데모": "🎡 रूलेट डेमो",
+    "📈 크래시 데모": "📈 क्रैश डेमो",
+    "🎲 다이스 데모": "🎲 डाइस डेमो",
+    "💣 마인즈 데모": "💣 माइन्स डेमो",
+    "🎰 슬롯 데모": "🎰 स्लॉट डेमो",
+    "닫기": "बंद करें",
+    "룰렛 휠": "रूलेट व्हील",
+    "당첨 번호": "जीतने वाला नंबर",
+    "지난 결과": "पिछले रिज़ल्ट",
+    "회전 중...": "घूम रहा है...",
+    "그린": "हरा", "레드": "लाल", "블랙": "काला",
+    "🏆 승리": "🏆 जीत",
+    "아쉬워요": "अफ़सोस",
+    "현재 배수": "मौजूदा मल्टीप्लायर",
+    "목표 배수": "लक्ष्य मल्टीप्लायर",
+    "정산 금액": "पेआउट",
+    "목표 {x}x 도달하면 정산돼요": "{x}x पर पहुँचते ही कैश आउट",
+    "상승 중...": "बढ़ रहा है...",
+    "목표 {x}x": "लक्ष्य {x}x",
+    "🎉 목표 {x}x 도달": "🎉 लक्ष्य {x}x पूरा",
+    "💥 크래시": "💥 क्रैश",
+    "목표 도달": "लक्ष्य पूरा",
+    "🎉 {x}x 정산": "🎉 कैश आउट {x}x",
+    "💥 {x}x 크래시": "💥 क्रैश {x}x",
+    "크래시": "क्रैश",
+    "언더": "UNDER", "오버": "OVER",
+    "배수 {x}x": "मल्टीप्लायर {x}x",
+    "배수": "मल्टीप्लायर", "목표": "लक्ष्य", "승률": "जीत का मौका",
+    "굴리는 중...": "लुढ़क रहा है...",
+    "적중": "सही", "실패": "गलत",
+    "🏆 적중": "🏆 सही",
+    "찾은 보석": "मिले रत्न",
+    "다음 배수": "अगला मल्टीप्लायर",
+    "지뢰": "माइन्स", "{n}개": "{n}",
+    "💣 지뢰 {n}개 · 여는 중...": "💣 {n} माइन्स · खोल रहे हैं...",
+    "💥 지뢰를 밟았어요": "💥 आपने माइन पर पैर रखा",
+    "🎉 {x}x 캐시아웃": "🎉 कैश आउट {x}x",
+    "💣 지뢰 {n}개": "💣 {n} माइन्स",
+    "💥 지뢰!": "💥 माइन!",
+    "🎉 캐시아웃": "🎉 कैश आउट",
+    "🔥 {n}칸 · 배수 {x}x": "🔥 {n} खाने · मल्टीप्लायर {x}x",
+    "🍒 과일 슬롯": "🍒 फ्रूट स्लॉट",
+    "⚡ 번개 슬롯": "⚡ लाइटनिंग स्लॉट",
+    "👑 잭팟 슬롯": "👑 जैकपॉट स्लॉट",
+    "베팅액": "बेट", "지급액": "पेआउट",
+    "🎰 돌리는 중...": "🎰 घूम रहा है...",
+    "🔥🔥🔥 {n}연속 당첨! 보너스 1.2배 적용 중 {dots}":
+      "🔥🔥🔥 {n} लगातार जीत! बोनस 1.2x चालू {dots}",
+    "⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! {dots}":
+      "⚠️🔥 4 लगातार जीत! एक और जीत पर 5 का बोनस! {dots}",
+    "🔥 {n}연속 당첨 · 보너스까지 {remaining}연속 남음 {dots}":
+      "🔥 {n} लगातार जीत · बोनस के लिए {remaining} और {dots}",
+    "👑👑 잭팟까지 한 칸...": "👑👑 जैकपॉट से बस एक कदम दूर...",
+    "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...":
+      "🎁🎁 2 स्कैटर! आखिरी रील पर फ्री स्पिन तय होगा...",
+    "🌈 와일드 확장!": "🌈 वाइल्ड विस्तार!",
+    "🎁 프리스핀 획득!": "🎁 फ्री स्पिन मिला!",
+    "⚡ 배수 라운드": "⚡ मल्टीप्लायर राउंड",
+    "👑 잭팟!": "👑 जैकपॉट!",
+    "😮 아깝다! 한 칸 차이예요": "😮 अरे! बस एक कदम का अंतर",
+    "누적": "कुल",
+    " · 누적 {n}회": " · कुल {n}",
+    "🏆 {x}x 승리": "🏆 जीत {x}x",
+    "🎁 프리스핀 진입!": "🎁 फ्री स्पिन शुरू!",
+    "🔥 {n}연속 당첨!": "🔥 {n} लगातार जीत!",
+    "😮 아깝다": "😮 अरे",
+    "🎁 프리스핀 10회 획득!": "🎁 10 फ्री स्पिन मिले!"
+  }
+};
+const T = (ko, vars) => {
+  let s = (I18N[LANG] && I18N[LANG][ko]) || ko;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+};
+const CHIP = { ko: "칩", fil: " chips", id: " chip",
+               pt: " fichas", hi: " चिप्स" }[LANG];
+const chip = n => fmt(n) + CHIP;
+document.documentElement.lang = LANG;
+document.title = T("코베니카지노 미니앱");
+$("panel").setAttribute("aria-label", T("결과"));
+
 
 /* ---------- 사운드 (WebAudio 합성, 토글 없이 자동) ----------
    브라우저 정책상 첫 사용자 상호작용에서 오디오를 활성화하고,
@@ -466,18 +769,18 @@ function stopCurrent() {
 /* 실제 게임에선 닫기만, 데모에선 게임 전환 버튼을 계속 보여준다 */
 function setGameButtons() {
   if (demo && demoHandlers) {
-    setButtons(`<button class="act" id="dR">🎡 룰렛 데모</button>
-                <button class="act ghost" id="dC">📈 크래시 데모</button>
-                <button class="act ghost" id="dD">🎲 다이스 데모</button>
-                <button class="act ghost" id="dM">💣 마인즈 데모</button>
-                <button class="act ghost" id="dS">🎰 슬롯 데모</button>`);
+    setButtons(`<button class="act" id="dR">${T("🎡 룰렛 데모")}</button>
+                <button class="act ghost" id="dC">${T("📈 크래시 데모")}</button>
+                <button class="act ghost" id="dD">${T("🎲 다이스 데모")}</button>
+                <button class="act ghost" id="dM">${T("💣 마인즈 데모")}</button>
+                <button class="act ghost" id="dS">${T("🎰 슬롯 데모")}</button>`);
     $("dR").onclick = () => { stopCurrent(); demoHandlers.roulette(); };
     $("dC").onclick = () => { stopCurrent(); demoHandlers.crash(); };
     $("dD").onclick = () => { stopCurrent(); demoHandlers.dice(); };
     $("dM").onclick = () => { stopCurrent(); demoHandlers.mines(); };
     $("dS").onclick = () => { stopCurrent(); demoHandlers.slot(); };
   } else {
-    setButtons(`<button class="act ghost" id="closeBtn2">닫기</button>`);
+    setButtons(`<button class="act ghost" id="closeBtn2">${T("닫기")}</button>`);
     $("closeBtn2").onclick = closeApp;
   }
 }
@@ -489,7 +792,7 @@ function showResultPanel(o) {
   // 승리 +지급액, 원금 반환 +베팅금, 패배 0칩.
   const payout = Math.max(0, o.payout || 0);
   const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
-  const payText = v => payout > 0 ? "+" + fmt(v) + "칩" : "0칩";
+  const payText = v => payout > 0 ? "+" + chip(v) : chip(0);
   $("panel").innerHTML =
     `<div class="result-card ${o.win ? "" : "lose"}">
        ${o.headline ? `<div class="result-head">${o.headline}</div>` : ""}
@@ -601,7 +904,7 @@ function playRoulette(result, demoPayout, demoBet) {
       + `<text x="${tx}" y="${ty}" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${mid} ${tx} ${ty})">${n}</text>`;
   });
   $("stage").innerHTML =
-    `<svg viewBox="0 0 340 348" role="img" aria-label="룰렛 휠">
+    `<svg viewBox="0 0 340 348" role="img" aria-label="${T("룰렛 휠")}">
        <circle cx="${C}" cy="${C}" r="166" fill="#1c2f42"/>
        <circle cx="${C}" cy="${C}" r="158" fill="#0d1b2a"/>
        <g id="wheel">${pockets}
@@ -617,18 +920,18 @@ function playRoulette(result, demoPayout, demoBet) {
              letter-spacing="3" text-anchor="middle" dominant-baseline="middle" opacity="0"></text>
      </svg>
      <div class="cards2" id="rouletteCards">
-       <div class="info-card"><div class="k">당첨 번호</div>
+       <div class="info-card"><div class="k">${T("당첨 번호")}</div>
          <div class="v" id="winNum">-</div></div>
      </div>`;
   const hist = (q.get("history") || "").split(",").filter(x => x !== "")
     .map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 36);
   if (hist.length) {
     $("rouletteCards").insertAdjacentHTML("beforeend",
-      `<div class="info-card"><div class="k">지난 결과</div>
+      `<div class="info-card"><div class="k">${T("지난 결과")}</div>
        <div class="hist-chips">${hist.slice(0, 10).map(n =>
          `<span class="hist-chip ${colorOf(n).toLowerCase()}">${n}</span>`).join("")}</div></div>`);
   } else $("rouletteCards").classList.add("one");
-  $("status").textContent = "회전 중...";
+  $("status").textContent = T("회전 중...");
   setGameButtons();
 
   const idx = ORDER.indexOf(result);
@@ -677,7 +980,7 @@ function finishRoulette(result, demoPayout, demoBet) {
   center.textContent = result; center.setAttribute("opacity", "1");
   const cc = $("centerColor");
   cc.textContent = colorOf(result); cc.setAttribute("opacity", "1");
-  const kor = result === 0 ? "그린" : REDS.has(result) ? "레드" : "블랙";
+  const kor = result === 0 ? T("그린") : REDS.has(result) ? T("레드") : T("블랙");
   const wn = $("winNum"); if (wn) wn.textContent = result + " " + kor;
   center.style.transformOrigin = "170px 170px";
   center.animate([{transform:"scale(.25)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],
@@ -691,9 +994,9 @@ function finishRoulette(result, demoPayout, demoBet) {
   panelTimer = setTimeout(() => showResultPanel({
     badge: colorOf(result),
     badgeClass: result === 0 ? "green" : REDS.has(result) ? "red" : "black",
-    headline: won ? "🏆 승리" : "아쉬워요",
+    headline: won ? T("🏆 승리") : T("아쉬워요"),
     win: won, payout, net: payout - betAmt, bet: betAmt,
-    extra: [{ k: "결과", v: result + " " + colorOf(result) }]
+    extra: [{ k: T("결과"), v: result + " " + colorOf(result) }]
   }), reduced ? 60 : 650);
 }
 
@@ -711,15 +1014,16 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     `<canvas id="cv" width="680" height="540"></canvas>
      <div class="crash-mult" id="mult">1.00x</div>
      <div class="cards3">
-       <div class="info-card"><div class="k">현재 배수</div>
+       <div class="info-card"><div class="k">${T("현재 배수")}</div>
          <div class="v green" id="cardMult">1.00x</div></div>
-       <div class="info-card"><div class="k">목표 배수</div>
+       <div class="info-card"><div class="k">${T("목표 배수")}</div>
          <div class="v">${cashoutAt ? cashoutAt.toFixed(2) + "x" : "-"}</div></div>
-       <div class="info-card"><div class="k">정산 금액</div>
-         <div class="v" id="cardPay">${fmt(demoAmount !== undefined ? demoAmount : amount)}칩</div></div>
+       <div class="info-card"><div class="k">${T("정산 금액")}</div>
+         <div class="v" id="cardPay">${chip(demoAmount !== undefined ? demoAmount : amount)}</div></div>
      </div>`;
   $("status").textContent = cashoutAt
-    ? `목표 ${cashoutAt.toFixed(2)}x 도달하면 정산돼요` : "상승 중...";
+    ? T("목표 {x}x 도달하면 정산돼요", { x: cashoutAt.toFixed(2) })
+    : T("상승 중...");
   setGameButtons();
   const cv = $("cv"), ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
@@ -794,7 +1098,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
         ctx.restore();
         ctx.fillStyle = cashed ? "#22e06c" : "#ff8c1a";
         ctx.font = "700 19px Pretendard, sans-serif";
-        ctx.fillText("목표 " + cashoutAt.toFixed(2) + "x", W - 150, y - 10);
+        ctx.fillText(T("목표 {x}x", { x: cashoutAt.toFixed(2) }), W - 150, y - 10);
       }
     }
     // 곡선 점들 (log 배수 간격으로 촘촘히 샘플링 → 매끄러운 곡선)
@@ -888,7 +1192,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       mult.textContent = m.toFixed(2) + "x";
       mult.style.color = crashColor(m);
       $("cardMult").textContent = m.toFixed(2) + "x";
-      $("cardPay").textContent = fmt(bet * (cashed ? cashoutAt : m)) + "칩";
+      $("cardPay").textContent = chip(bet * (cashed ? cashoutAt : m));
       updateCrashTone(m);
       let intTicked = false;
       if (Math.floor(m) > lastTickInt) {
@@ -918,8 +1222,9 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
           f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
         sfx("cashout"); haptic("success");
         const net = Math.floor(bet * cashoutAt) - bet;
-        $("status").innerHTML = `🎉 목표 ${cashoutAt.toFixed(2)}x 도달` +
-          (bet ? ` · +${fmt(net)}칩` : "");
+        $("status").innerHTML =
+          T("🎉 목표 {x}x 도달", { x: cashoutAt.toFixed(2) }) +
+          (bet ? ` · +${chip(net)}` : "");
       }
       rafId = requestAnimationFrame(frame);
     } else if (!crashShownAt) {
@@ -935,14 +1240,14 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       mult.textContent = "💥 " + crashAt.toFixed(2) + "x";
       $("cardMult").textContent = crashAt.toFixed(2) + "x";
       $("cardMult").style.color = "#f43f3a";
-      $("cardPay").textContent = fmt(cashed
+      $("cardPay").textContent = chip(cashed
         ? (settledPayout !== null ? settledPayout
-           : Math.floor(bet * cashoutAt)) : 0) + "칩";
+           : Math.floor(bet * cashoutAt)) : 0);
       mult.style.color = "#f43f3a";
       $("stage").classList.remove("shake"); void $("stage").offsetWidth;
       if (!reduced) $("stage").classList.add("shake");
       sfx("crash"); haptic("heavy");
-      if (!cashed) $("status").textContent = "💥 크래시";
+      if (!cashed) $("status").textContent = T("💥 크래시");
       rafId = requestAnimationFrame(frame);
     } else if (now - crashShownAt < (reduced ? 60 : 800)) {
       draw(crashAt, durSec, true, now);  // 카메라가 마저 따라와 멈추는 동안 파티클 재생
@@ -953,11 +1258,12 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
         ? (settledPayout !== null ? settledPayout
            : Math.floor(bet * cashoutAt)) : 0;
       showResultPanel({
-        badge: cashed ? "목표 도달" : "CRASH",
+        badge: cashed ? T("목표 도달") : "CRASH",
         badgeClass: cashed ? "gold" : "gray",
-        headline: cashed ? `🎉 ${cashoutAt.toFixed(2)}x 정산` : `💥 ${crashAt.toFixed(2)}x 크래시`,
+        headline: cashed ? T("🎉 {x}x 정산", { x: cashoutAt.toFixed(2) })
+                         : T("💥 {x}x 크래시", { x: crashAt.toFixed(2) }),
         win: cashed, payout, net: payout - bet, bet,
-        extra: [{ k: "크래시", v: crashAt.toFixed(2) + "x" }]
+        extra: [{ k: T("크래시"), v: crashAt.toFixed(2) + "x" }]
       });
     }
   }
@@ -979,7 +1285,7 @@ function playDice(o) {
   const won = o.win !== undefined ? !!o.win
     : side === "under" ? result < target : result > target;
   const sideLabel = side === "under" ? "UNDER" : "OVER";
-  const sideKor = side === "under" ? "언더" : "오버";
+  const sideKor = side === "under" ? T("언더") : T("오버");
   const chance = side === "under" ? target : 100 - target;
   const payMult = betAmt > 0 && payout > 0 ? payout / betAmt
     : chance > 0 ? 0.97 / (chance / 100) : 0;
@@ -991,7 +1297,7 @@ function playDice(o) {
   $("stage").classList.remove("dice-win", "dice-lose");
   $("stage").innerHTML =
     `<div class="dice-head"><span>${sideKor} ${target.toFixed(2)}</span>
-       <span class="mult">배수 ${payMult.toFixed(2)}x</span></div>
+       <span class="mult">${T("배수 {x}x", { x: payMult.toFixed(2) })}</span></div>
      <div class="dice-panel"><div class="dice-num" id="diceNum">0.00</div></div>
      <div class="dice-chip-row"><span class="dice-chip" id="diceChip">0.00</span></div>
      <div class="dice-slider"><div class="dice-track">
@@ -1005,14 +1311,14 @@ function playDice(o) {
      <div class="dice-scale"><span>0</span><span>25</span><span>50</span>
        <span>75</span><span>100</span></div>
      <div class="dice-cards">
-       <div class="info-card"><div class="k">배수</div>
+       <div class="info-card"><div class="k">${T("배수")}</div>
          <div class="v">${payMult.toFixed(2)}x</div></div>
-       <div class="info-card"><div class="k">목표</div>
+       <div class="info-card"><div class="k">${T("목표")}</div>
          <div class="v">${target.toFixed(2)}</div></div>
-       <div class="info-card"><div class="k">승률</div>
+       <div class="info-card"><div class="k">${T("승률")}</div>
          <div class="v">${chance.toFixed(2)}%</div></div>
      </div>`;
-  $("status").textContent = "굴리는 중...";
+  $("status").textContent = T("굴리는 중...");
   setGameButtons();
   const num = $("diceNum"), chip = $("diceChip"), marker = $("diceMarker");
   const panel = document.querySelector(".dice-panel");
@@ -1072,13 +1378,13 @@ function playDice(o) {
       sfx("rattle", .09);
       haptic(won ? "success" : "medium");
       setTimeout(() => sfx(won ? "win" : "lose"), 180);
-      $("status").textContent = `${result.toFixed(2)} · ${sideLabel} ${target.toFixed(2)} ${won ? "적중" : "실패"}`;
+      $("status").textContent = `${result.toFixed(2)} · ${sideLabel} ${target.toFixed(2)} ${won ? T("적중") : T("실패")}`;
       panelTimer = setTimeout(() => showResultPanel({
         badge: sideLabel + " " + target.toFixed(2),
         badgeClass: won ? "green" : "gray",
-        headline: won ? "🏆 적중" : "아쉬워요",
+        headline: won ? T("🏆 적중") : T("아쉬워요"),
         win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
-        extra: [{ k: "결과", v: result.toFixed(2) }]
+        extra: [{ k: T("결과"), v: result.toFixed(2) }]
       }), reduced ? 60 : 700);
     }
   }
@@ -1121,14 +1427,14 @@ function playMines(o) {
          `<div class="mine-face front"></div>` +
          `<div class="mine-face back"></div></div></div>`).join("")}</div>
      <div class="cards3">
-       <div class="info-card"><div class="k">찾은 보석</div>
+       <div class="info-card"><div class="k">${T("찾은 보석")}</div>
          <div class="v green" id="gemCount">0</div></div>
-       <div class="info-card"><div class="k">다음 배수</div>
+       <div class="info-card"><div class="k">${T("다음 배수")}</div>
          <div class="v" id="nextMult">${minesMult(mines, 1).toFixed(2)}x</div></div>
-       <div class="info-card"><div class="k">지뢰</div>
-         <div class="v">${mines}개</div></div>
+       <div class="info-card"><div class="k">${T("지뢰")}</div>
+         <div class="v">${T("{n}개", { n: mines })}</div></div>
      </div>`;
-  $("status").textContent = `💣 지뢰 ${mines}개 · 여는 중...`;
+  $("status").textContent = T("💣 지뢰 {n}개 · 여는 중...", { n: mines });
   setGameButtons();
   const multEl = $("minesMult");
   const stepMs = () => reduced ? 60 : Math.max(230, 470 - idx * 28); // 열수록 빨라지는 속도감
@@ -1170,7 +1476,7 @@ function playMines(o) {
       multEl.style.color = "#f43f3a";
       stage.classList.add("shake");
       sfx("crash"); haptic("heavy");
-      $("status").textContent = "💥 지뢰를 밟았어요";
+      $("status").textContent = T("💥 지뢰를 밟았어요");
     } else {
       revealAll();
       // 캐시아웃 확정: 연 보석 타일 전체 초록으로 확정 표시
@@ -1180,14 +1486,14 @@ function playMines(o) {
       multEl.classList.add("win");
       multEl.textContent = finalMult.toFixed(2) + "x";
       sfx("cashout"); haptic("success");
-      $("status").textContent = `🎉 ${finalMult.toFixed(2)}x 캐시아웃`;
+      $("status").textContent = T("🎉 {x}x 캐시아웃", { x: finalMult.toFixed(2) });
     }
     panelTimer = setTimeout(() => showResultPanel({
-      badge: `💣 지뢰 ${mines}개`,
+      badge: T("💣 지뢰 {n}개", { n: mines }),
       badgeClass: won ? "gold" : "gray",
-      headline: hit !== null ? "💥 지뢰!" : "🎉 캐시아웃",
+      headline: hit !== null ? T("💥 지뢰!") : T("🎉 캐시아웃"),
       win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
-      extra: [{ k: "배수", v: finalMult.toFixed(2) + "x" }]
+      extra: [{ k: T("배수"), v: finalMult.toFixed(2) + "x" }]
     }), reduced ? 60 : 850);
   }
   function next() {
@@ -1205,8 +1511,8 @@ function playMines(o) {
     $("gemCount").textContent = idx;
     $("nextMult").textContent = idx < 25 - mines
       ? minesMult(mines, idx + 1).toFixed(2) + "x" : "-";
-    $("status").textContent =
-      `🔥 ${idx}칸 · 배수 ${minesMult(mines, idx).toFixed(2)}x`;
+    $("status").textContent = T("🔥 {n}칸 · 배수 {x}x",
+      { n: idx, x: minesMult(mines, idx).toFixed(2) });
     panelTimer = setTimeout(next, stepMs());
   }
   panelTimer = setTimeout(next, reduced ? 60 : 420);
@@ -1279,7 +1585,7 @@ function playSlot(o) {
     return { seq, finalIdx: len - 2 };
   });
   stage.innerHTML =
-    `<div class="slot-head"><span>${theme.name}</span>
+    `<div class="slot-head"><span>${T(theme.name)}</span>
        <span class="mult" id="slotHeadMult"></span></div>
      <div class="slot-streak" id="slotStreak"></div>
      <div class="slot-reels r${N}" id="slotReels">${strips.map((s, i) =>
@@ -1291,14 +1597,14 @@ function playSlot(o) {
          <div class="bar">🌈🌈🌈🌈🌈</div></div></div>
      <div id="slotFeature"></div>
      <div class="cards3">
-       <div class="info-card"><div class="k">베팅액</div>
-         <div class="v">${betAmt ? fmt(betAmt) + "칩" : "-"}</div></div>
-       <div class="info-card"><div class="k">배수</div>
+       <div class="info-card"><div class="k">${T("베팅액")}</div>
+         <div class="v">${betAmt ? chip(betAmt) : "-"}</div></div>
+       <div class="info-card"><div class="k">${T("배수")}</div>
          <div class="v" id="slotMult">-</div></div>
-       <div class="info-card"><div class="k">지급액</div>
+       <div class="info-card"><div class="k">${T("지급액")}</div>
          <div class="v" id="slotPay">-</div></div>
      </div>`;
-  $("status").textContent = "🎰 돌리는 중...";
+  $("status").textContent = T("🎰 돌리는 중...");
   setGameButtons();
   // 연속 당첨 배너: 시작 시에는 직전 연속, 종료 시 이번 결과로 갱신.
   // 배경은 연속 수(2~5+)에 비례해 밝아진다.
@@ -1315,10 +1621,13 @@ function playSlot(o) {
     el.className = "slot-streak on"
       + (n === 4 ? " hot" : n >= 5 ? " max" : "");
     el.textContent = n >= 5
-      ? `🔥🔥🔥 ${n}연속 당첨! 보너스 1.2배 적용 중 ${dots}`
+      ? T("🔥🔥🔥 {n}연속 당첨! 보너스 1.2배 적용 중 {dots}",
+          { n, dots })
       : n === 4
-        ? `⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! ${dots}`
-        : `🔥 ${n}연속 당첨 · 보너스까지 ${remaining}연속 남음 ${dots}`;
+        ? T("⚠️🔥 4연속 당첨! 다음 당첨이면 5연속 보너스! {dots}",
+            { dots })
+        : T("🔥 {n}연속 당첨 · 보너스까지 {remaining}연속 남음 {dots}",
+            { n, remaining, dots });
   };
   showStreak(streakBefore, Math.max(0, 5 - streakBefore));
   const cellH = N === 3 ? 112 : 86;
@@ -1372,7 +1681,7 @@ function playSlot(o) {
         haptic(i === N - 1 ? "medium" : "light"); // 정지마다 햅틱
         if (i === N - 2 && !reduced) $("sr" + (N - 1)).classList.add("anticipation");
         if (crownPair && i === 1) {
-          $("status").textContent = "👑👑 잭팟까지 한 칸...";
+          $("status").textContent = T("👑👑 잭팟까지 한 칸...");
           startHeartbeat();
         }
         if (scatterAnticipation && i < N - 1) {
@@ -1382,7 +1691,7 @@ function playSlot(o) {
           if (seen === 2) {
             // 스캐터 2개 확정: 마지막 릴 슬로우 + 긴장음/심장박동
             $("status").textContent =
-              "🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...";
+              T("🎁🎁 스캐터 2개! 마지막 릴에서 프리스핀이 결정돼요...");
             if (!reduced) {
               $("sr" + (N - 1)).classList.add("anticipation");
               tone(220, 1.6, "sawtooth", .05, 660);
@@ -1490,19 +1799,20 @@ function playSlot(o) {
     $("slotHeadMult").textContent = effMult > 0 ? effMult.toFixed(2) + "x" : "";
     $("slotMult").textContent = effMult > 0 ? effMult.toFixed(2) + "x" : "0.00x";
     const payEl = $("slotPay");
-    payEl.textContent = fmt(payout) + "칩";
+    payEl.textContent = chip(payout);
     if (won) payEl.classList.add("green");
     const defaultText = {
-      wild: "🌈 와일드 확장!",
-      freespin: "🎁 프리스핀 획득!",
-      bonus: "⚡ 배수 라운드",
-      jackpot: "👑 잭팟!",
-      nearmiss: "😮 아깝다! 한 칸 차이예요"
+      wild: T("🌈 와일드 확장!"),
+      freespin: T("🎁 프리스핀 획득!"),
+      bonus: T("⚡ 배수 라운드"),
+      jackpot: T("👑 잭팟!"),
+      nearmiss: T("😮 아깝다! 한 칸 차이예요")
     }[feature] || "";
     let shownText = featureText || defaultText;
     if (isFreespin && freespinCount > 0
-        && !shownText.includes("누적"))
-      shownText += ` · 누적 ${freespinCount}회`;
+        && !shownText.includes("누적")
+        && !shownText.includes(T("누적")))
+      shownText += T(" · 누적 {n}회", { n: freespinCount });
     if (feature !== "none" || shownText) showFeature(shownText);
     if (kind === "bolt" && won && !reduced) {
       const bf = $("boltFlash");
@@ -1550,18 +1860,19 @@ function playSlot(o) {
     } else if (feature === "nearmiss") { sfx("lose"); haptic("warning"); }
     else { sfx(won ? "win" : "lose"); haptic(won ? "success" : "error"); }
     $("status").textContent = shownText ||
-      (won ? `🏆 ${effMult.toFixed(2)}x 승리` : "아쉬워요");
+      (won ? T("🏆 {x}x 승리", { x: effMult.toFixed(2) })
+           : T("아쉬워요"));
     panelTimer = setTimeout(() => showResultPanel({
-      badge: theme.name,
+      badge: T(theme.name),
       badgeClass: won ? "gold" : "gray",
-      headline: feature === "jackpot" ? "👑 잭팟!"
-        : isFreespin ? "🎁 프리스핀 진입!"
-        : feature === "wild" ? "🌈 와일드 확장!"
-        : streak >= 2 ? `🔥 ${streak}연속 당첨!`
-        : feature === "nearmiss" ? "😮 아깝다"
-        : won ? "🏆 승리" : "아쉬워요",
+      headline: feature === "jackpot" ? T("👑 잭팟!")
+        : isFreespin ? T("🎁 프리스핀 진입!")
+        : feature === "wild" ? T("🌈 와일드 확장!")
+        : streak >= 2 ? T("🔥 {n}연속 당첨!", { n: streak })
+        : feature === "nearmiss" ? T("😮 아깝다")
+        : won ? T("🏆 승리") : T("아쉬워요"),
       win: won, payout, net: payout - betAmt, bet: betAmt, instant: true,
-      extra: [{ k: "결과", v: finals.join(" ") }]
+      extra: [{ k: T("결과"), v: finals.join(" ") }]
     }), reduced ? 60 : isFreespin ? 2200
       : feature === "wild" ? 2100
       : feature !== "none" ? 1400 : 720);
@@ -1592,7 +1903,7 @@ function playSlot(o) {
         }
       });
     } else if (feature === "jackpot") {
-      inner += `<div class="pool" id="poolCount">0칩</div>`;
+      inner += `<div class="pool" id="poolCount">${chip(0)}</div>`;
       $("slotFeature").innerHTML = `<div class="slot-feature tier-${tier}" id="slotFeatureBox">${inner}</div>`;
       requestAnimationFrame(() => {
         const box = $("slotFeatureBox"); if (box) box.classList.add("on");
@@ -1600,7 +1911,7 @@ function playSlot(o) {
         const start = performance.now(), DUR = reduced ? 1 : 1000;
         (function step(now) {
           const t = Math.min(1, (now - start) / DUR);
-          el.textContent = fmt(pool * (1 - Math.pow(1 - t, 3))) + "칩";
+          el.textContent = chip(pool * (1 - Math.pow(1 - t, 3)));
           if (t < 1 && $("poolCount") === el) requestAnimationFrame(step);
         })(start);
       });
@@ -1674,7 +1985,7 @@ if (demo) {
             feature: "freespin", freespin: true, scatter: 3,
             freespinCount: 3, streak: 4, streakBefore: 3,
             bonusRemaining: 1,
-            featureText: Math.random() < .5 ? "🎁 프리스핀 10회 획득!" : "" };
+            featureText: Math.random() < .5 ? T("🎁 프리스핀 10회 획득!") : "" };
     else if (kind === "bolt" && r < .25) {
       const mult = [2, 4, 8, 16][Math.floor(Math.random() * 4)];
       o = { reels: build("⚡", 3), win: true, mult, feature: "bonus" };
