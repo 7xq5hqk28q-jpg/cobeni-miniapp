@@ -171,6 +171,15 @@
   .panel .net{font-size:21px;font-weight:900;margin-top:12px}
   .net.win{color:#3ddc97}.net.lose{color:#ff7b7b}
   .panel .btns{margin-top:18px}
+  .result-card{border:2px solid #2ee66b;border-radius:20px;padding:26px 18px 22px;
+    background:rgba(46,230,107,.05)}
+  .result-card.lose{border-color:#5b6b84;background:rgba(255,255,255,.02)}
+  .result-mult{font-size:58px;font-weight:900;color:#2ee66b;line-height:1.05;
+    font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(46,230,107,.45)}
+  .result-card.lose .result-mult{color:#8a97ad;text-shadow:none}
+  .result-divider{height:1px;background:rgba(255,255,255,.16);margin:18px 6px}
+  .result-net{font-size:30px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+  .result-card.lose .result-net{color:#ff5a52}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}}
 </style>
@@ -329,28 +338,19 @@ function closeApp() { if (tg && tg.close) tg.close(); else history.back(); }
 
 function showResultPanel(o) {
   const betAmt = o.bet !== undefined ? o.bet : amount;
-  const cells = (o.extra || []).concat([
-    { k: "베팅액", v: betAmt ? fmt(betAmt) + "칩" : "-" },
-    { k: "지급액", v: '<span id="payoutNum">0</span>칩' }
-  ]).slice(0, 3);
+  const payout = Math.max(0, o.payout || 0);
+  const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
   $("panel").innerHTML =
-    `<span class="badge ${o.badgeClass}">${o.badge}</span>
-     <div class="headline ${o.win ? "win" : "lose"}">${o.headline}</div>
-     <div class="rows">${cells.map(c =>
-       `<div class="cell"><div class="k">${c.k}</div><div class="v">${c.v}</div></div>`).join("")}</div>
-     <div class="net ${o.win ? "win" : "lose"}">${o.net >= 0 ? "+" : "-"}${fmt(Math.abs(o.net))}칩</div>
+    `<div class="result-card ${o.win ? "" : "lose"}">
+       <div class="result-mult">${mult.toFixed(2)}x</div>
+       <div class="result-divider"></div>
+       <div class="result-net">${o.net >= 0 ? "+" : "-"}${fmt(Math.abs(o.net))}칩</div>
+     </div>
      <div class="btns">
        <button class="act" id="replayBtn">🔁 다시 재생</button>
        <button class="act ghost" id="closeBtn">닫기</button>
      </div>`;
   $("dim").classList.add("on"); $("panel").classList.add("on");
-  const el = $("payoutNum"), target = Math.max(0, o.payout || 0), t0 = performance.now();
-  const DUR = (reduced || o.instant) ? 1 : 750;
-  (function count(now) {
-    const t = Math.min(1, (now - t0) / DUR);
-    el.textContent = fmt(target * (1 - Math.pow(1 - t, 3)));
-    if (t < 1) requestAnimationFrame(count);
-  })(t0);
   $("replayBtn").onclick = () => { hidePanel(); if (lastPlay) lastPlay(); };
   $("closeBtn").onclick = closeApp;
   if (!o.instant) { sfx(o.win ? "win" : "lose"); haptic(o.win ? "success" : "error"); }
