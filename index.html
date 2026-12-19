@@ -114,7 +114,12 @@
   .mine-face.back{transform:rotateY(180deg);background:#12263c;border-color:#1c2f42}
   .mine-face.back.is-mine{background:#2b2110;border-color:#8a6d1c}
   .mine-face.back.is-hit{background:#4a1114;border-color:#f43f3a}
-  .mine-cell .gem{color:#22e06c;font-size:30px;line-height:1}
+  .mine-cell .gem{color:#22e06c;font-size:30px;line-height:1;display:inline-block}
+  .mine-cell.flipped .gem{animation:gemPop .38s cubic-bezier(.2,1.8,.4,1) .18s both}
+  @keyframes gemPop{0%{transform:scale(.4)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+  .mine-face.back.confirmed{background:#12351f;border-color:#22e06c}
+  .mines-mult.pop{animation:multPop .3s ease}
+  @keyframes multPop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
   .status{min-height:24px;margin-top:12px;color:var(--muted);font-size:14px;font-weight:700}
   .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   button.act{border:0;border-radius:14px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;
@@ -159,11 +164,17 @@
   .result-net{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
   .result-head{font-size:17px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
+  /* 승리 섬광: 애니메이션 종료 후 은은한 초록빛이 약 0.4초 번쩍이고 사라진다 (네온 아님) */
+  .win-flash{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;
+    background:radial-gradient(90% 70% at 50% 45%,rgba(34,224,108,.28),rgba(34,224,108,.08) 55%,transparent 80%)}
+  .win-flash.go{animation:winFlash .42s ease-out}
+  @keyframes winFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
   .dice-panel{transition:transform .18s ease}
   .dice-panel.bounce{transform:scale(1.045)}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
-    .mine-inner{transition:none}}
+    .mine-inner{transition:none}.win-flash{display:none}
+    .mine-cell.flipped .gem,.mines-mult.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -173,6 +184,7 @@
   <div class="btns" id="btns"></div>
 </div>
 <div class="dim" id="dim"></div>
+<div class="win-flash" id="winFlash"></div>
 <div class="panel" id="panel" role="dialog" aria-label="결과"></div>
 <script>
 "use strict";
@@ -350,6 +362,8 @@ function showResultPanel(o) {
        <div class="result-divider"></div>
        <div class="result-net" id="panelNet">${o.net >= 0 ? "+" : "-"}0칩</div>
      </div>`;
+  if (o.win && !reduced) { const f = $("winFlash");
+    f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
   $("dim").classList.add("on"); $("panel").classList.add("on");
   $("dim").onclick = closeApp; // 배경 탭으로 닫기
   haptic("light"); // 패널 등장 햅틱 (결과음은 게임 쪽에서 이미 낸 경우 중복 방지)
@@ -908,7 +922,7 @@ function playMines(o) {
   $("status").textContent = `💣 지뢰 ${mines}개 · 여는 중...`;
   setGameButtons();
   const multEl = $("minesMult");
-  const stepMs = reduced ? 60 : 480;
+  const stepMs = () => reduced ? 60 : Math.max(230, 470 - idx * 28); // 열수록 빨라지는 속도감
   let idx = 0, shownMult = 1;
   function countMult(to) {
     const from = shownMult, t0 = performance.now();
@@ -944,11 +958,16 @@ function playMines(o) {
     playing = false;
     if (hit !== null) {
       revealAll();
+      multEl.style.color = "#f43f3a";
       stage.classList.add("shake");
       sfx("crash"); haptic("heavy");
       $("status").textContent = "💥 지뢰를 밟았어요";
     } else {
       revealAll();
+      // 캐시아웃 확정: 연 보석 타일 전체 초록으로 확정 표시
+      opened.forEach(c => { const b = $("mc" + c) &&
+        $("mc" + c).querySelector(".mine-face.back");
+        if (b) b.classList.add("confirmed"); });
       multEl.classList.add("win");
       multEl.textContent = finalMult.toFixed(2) + "x";
       sfx("cashout"); haptic("success");
@@ -967,14 +986,19 @@ function playMines(o) {
     if (idx >= opened.length) { finish(); return; }
     const cell = opened[idx++];
     revealCell(cell, "is-gem", '<span class="gem">◆</span>', 0);
-    sfx("mtick"); haptic("light");
-    countMult(minesMult(mines, idx));
+    // 배수가 오를수록 틱 음 높이 상승 + 햅틱
+    const mNow = minesMult(mines, idx);
+    tone(Math.min(1500, 620 + Math.log2(Math.max(1, mNow)) * 320), .07, "sine", .09);
+    haptic(idx >= 5 ? "medium" : "light");
+    countMult(mNow);
+    if (!reduced) { multEl.classList.remove("pop"); void multEl.offsetWidth;
+      multEl.classList.add("pop"); }
     $("gemCount").textContent = idx;
     $("nextMult").textContent = idx < 25 - mines
       ? minesMult(mines, idx + 1).toFixed(2) + "x" : "-";
     $("status").textContent =
       `🔥 ${idx}칸 · 배수 ${minesMult(mines, idx).toFixed(2)}x`;
-    panelTimer = setTimeout(next, stepMs);
+    panelTimer = setTimeout(next, stepMs());
   }
   panelTimer = setTimeout(next, reduced ? 60 : 420);
 }
