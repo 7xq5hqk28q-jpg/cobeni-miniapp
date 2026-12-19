@@ -148,14 +148,16 @@
   .dim{position:fixed;inset:0;background:rgba(3,6,14,.62);opacity:0;pointer-events:none;
     transition:opacity .35s ease;z-index:5}
   .dim.on{opacity:1}
-  .panel{position:fixed;left:50%;bottom:0;width:min(430px,100%);z-index:6;
-    transform:translate(-50%,110%);
-    transition:transform .45s cubic-bezier(.2,1.15,.35,1);
+  .panel{position:fixed;left:50%;top:50%;width:min(430px,calc(100% - 32px));z-index:6;
+    max-height:calc(100dvh - 32px);overflow-y:auto;
+    transform:translate(-50%,calc(-50% + 26px)) scale(.96);
+    opacity:0;pointer-events:none;
+    transition:transform .45s cubic-bezier(.2,1.15,.35,1),opacity .3s ease;
     background:linear-gradient(180deg,#1a2b4d,#0e1930);
-    border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;
-    padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;
-    box-shadow:0 -18px 50px rgba(0,0,0,.55)}
-  .panel.on{transform:translate(-50%,0)}
+    border:1px solid var(--line);border-radius:24px;
+    padding:22px 20px 20px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .panel.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
   .panel .badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:12.5px;
     font-weight:900;letter-spacing:.08em}
   .badge.red{background:#7a1f24;color:#ffb3b8}.badge.black{background:#232c3d;color:#dbe6f7}
@@ -347,11 +349,9 @@ function showResultPanel(o) {
        <div class="result-net">${o.net >= 0 ? "+" : "-"}${fmt(Math.abs(o.net))}칩</div>
      </div>
      <div class="btns">
-       <button class="act" id="replayBtn">🔁 다시 재생</button>
        <button class="act ghost" id="closeBtn">닫기</button>
      </div>`;
   $("dim").classList.add("on"); $("panel").classList.add("on");
-  $("replayBtn").onclick = () => { hidePanel(); if (lastPlay) lastPlay(); };
   $("closeBtn").onclick = closeApp;
   if (!o.instant) { sfx(o.win ? "win" : "lose"); haptic(o.win ? "success" : "error"); }
 }
@@ -596,6 +596,11 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
   const worldY = m => -300 * Math.asinh((Math.max(1, m) - 1) / 2);
   const secAt = m => durSec * Math.log(Math.max(1, m)) / logCrash;
   let cashed = false, wave = null, lastTickInt = 1, particles = null;
+  // 배수 증가 햅틱: log 배수가 일정 구간 지날 때마다 틱 (숫자 상승에 동기화).
+  // 구간 크기는 전체 길이에 맞춰 약 140ms 간격이 되게 잡고(고배수 과밀 방지),
+  // 최소 간격 스로틀을 함께 걸어 체감되되 과하지 않게 한다.
+  const hapticLogStep = clamp(logCrash * 140 / DUR, .02, .09);
+  let nextHapticLog = hapticLogStep, lastHapticAt = 0;
   // 카메라: 머리 위치와 배율을 부드럽게 따라간다 ( critically damped lerp )
   const cam = { cx: 0, cy: 0, s: 1.05 };
   let lastNow = performance.now();
@@ -735,12 +740,24 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       $("cardMult").textContent = m.toFixed(2) + "x";
       $("cardPay").textContent = fmt(bet * (cashed ? cashoutAt : m)) + "칩";
       updateCrashTone(m);
+      let intTicked = false;
       if (Math.floor(m) > lastTickInt) {
-        lastTickInt = Math.floor(m);
-        // 구간 돌파(2x/5x/10x…) 차임, 그 외 정수 배수는 틱
+        lastTickInt = Math.floor(m); intTicked = true;
+        // 구간 돌파(2x/5x/10x…) 차임, 그 외 정수 배수는 틱.
+        // 고배수에서 정수 배수가 연달아 지나갈 땐 스로틀로 건너뛴다.
         if ([2, 5, 10, 20, 50, 100].includes(lastTickInt)) {
-          sfx("chime"); haptic("medium");
-        } else { sfx("mtick"); haptic("light"); }
+          lastHapticAt = now; sfx("chime"); haptic("medium");
+        } else if (now - lastHapticAt >= 90) {
+          lastHapticAt = now; sfx("mtick"); haptic("light");
+        }
+      }
+      // 배수가 오르는 구간마다 햅틱 틱 (숫자 증가에 동기화, 최소 90ms 간격)
+      const logM = logCrash * t;
+      if (logM >= nextHapticLog) {
+        while (nextHapticLog <= logM) nextHapticLog += hapticLogStep;
+        if (!intTicked && now - lastHapticAt >= 90) {
+          lastHapticAt = now; haptic("light");
+        }
       }
       if (cashoutAt && !cashed && m >= cashoutAt) {
         cashed = true; wave = { x: ex, y: ey, t0: now };
@@ -840,7 +857,10 @@ function playDice(o) {
   const num = $("diceNum"), chip = $("diceChip"), marker = $("diceMarker");
   const DUR = reduced ? 500 : 2500;
   const t0 = performance.now();
-  let lastTick = 0;
+  // 햅틱 틱은 시간 간격이 아니라 숫자 증가 구간에 동기화한다:
+  // 일정 값(step)만큼 오를 때마다 틱이라, 감속 구간에서는 간격이 자연히 길어진다.
+  const tickStep = Math.max(.1, result / 36);
+  let lastTick = 0, nextTickAt = tickStep;
   function frame(now) {
     const t = Math.min(1, (now - t0) / DUR);
     // 빠르게 출발해 결과 근처에서 감속, 끝에서 정확히 result에 정지
@@ -852,9 +872,15 @@ function playDice(o) {
     const inWin = side === "under" ? v < target : v > target;
     num.style.color = inWin ? "#2ee66b" : "#ff5a52";
     if (t < 1) {
-      // 숫자가 올라가는 구간마다 짧은 햅틱 틱 (감속에 맞춰 간격도 길어진다)
-      if (now - lastTick > 90 + t * 260) {
-        lastTick = now; haptic("light"); sfx("tick", .04);
+      // 숫자가 tickStep만큼 오를 때마다 햅틱 틱+틱 소리.
+      // 감속할수록 같은 구간을 지나는 데 오래 걸려 간격이 길어지고,
+      // 최소 간격(55ms→후반 215ms) 스로틀로 초반 과밀을 막는다.
+      if (v >= nextTickAt) {
+        while (nextTickAt <= v) nextTickAt += tickStep;
+        if (now - lastTick >= 55 + t * 160) {
+          lastTick = now;
+          haptic(t > .75 ? "medium" : "light"); sfx("tick", .04);
+        }
       }
       rafId = requestAnimationFrame(frame);
     } else {
