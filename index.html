@@ -161,6 +161,9 @@
   .result-divider{height:1px;background:rgba(255,255,255,.16);margin:18px 6px}
   .result-net{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .result-card.lose .result-net{color:#ff5a52}
+  .result-head{font-size:17px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
+  .dice-panel{transition:transform .18s ease}
+  .dice-panel.bounce{transform:scale(1.045)}
   @media (prefers-reduced-motion:reduce){
     .panel,.dim{transition:none}.stage.shake{animation:none}
     .mine-inner{transition:none}}
@@ -190,21 +193,37 @@ const smoothstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /* ---------- 사운드 (WebAudio 합성, 토글 없이 자동) ----------
    브라우저 정책상 첫 사용자 상호작용에서 오디오를 활성화하고,
    그 전에 시작된 크래시 상승음은 활성화되는 순간 이어서 시작한다. */
-let AC = null, audioUnlocked = false, crashToneWanted = false;
+let AC = null, audioUnlocked = false, crashToneWanted = false, crashToneMult = 1;
 function audio() {
   try {
     if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
+    if (AC.state === "suspended" || AC.state === "interrupted") {
+      const pr = AC.resume();
+      if (pr && pr.then) pr.then(() => {
+        audioUnlocked = AC.state === "running";
+        if (audioUnlocked && crashToneWanted) startCrashTone(crashToneMult);
+      }).catch(() => {});
+    }
     return AC;
   } catch (e) { return null; }
 }
 function unlockAudio() {
-  const ac = audio();
-  if (ac && ac.state === "running") audioUnlocked = true;
-  if (crashToneWanted) startCrashTone();
+  const ac = audio(); if (!ac) return;
+  // iOS: 사용자 제스처 안에서 무음 버퍼를 재생해야 오디오가 확실히 열린다
+  try {
+    const buf = ac.createBuffer(1, 1, ac.sampleRate);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    src.connect(ac.destination); src.start(0);
+  } catch (e) {}
+  const done = () => {
+    audioUnlocked = ac.state === "running";
+    if (audioUnlocked && crashToneWanted) startCrashTone(crashToneMult);
+  };
+  if (ac.state === "running") done();
+  else { const pr = ac.resume(); if (pr && pr.then) pr.then(done).catch(() => {}); }
 }
-["pointerdown", "touchstart", "keydown"].forEach(ev =>
-  document.addEventListener(ev, unlockAudio, { passive: true }));
+["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach(ev =>
+  document.addEventListener(ev, unlockAudio, { passive: true, capture: true }));
 function tone(freq, dur, type, gain, slideTo, delay) {
   const ac = audio(); if (!ac || ac.state !== "running") return;
   const t = ac.currentTime + (delay || 0);
@@ -228,45 +247,50 @@ function noise(dur, gain, freq, delay) {
   src.connect(f).connect(g).connect(ac.destination); src.start(t);
 }
 function sfx(name, vol) {
-  if (name === "tick") tone(1500, .035, "square", vol || .045);
+  if (name === "tick") tone(1500, .035, "square", vol || .07);
   else if (name === "rattle") noise(.05, vol || .08, 2600);
-  else if (name === "mtick") tone(880, .05, "sine", .05);
+  else if (name === "mtick") tone(880, .05, "sine", .08);
   else if (name === "chime") [988, 1319].forEach((f, i) =>
-    tone(f, .28, "triangle", .13, null, i * .08));
-  else if (name === "start") tone(440, .18, "sine", .1, 880);
-  else if (name === "cashout") [660, 880, 1320].forEach((f, i) => tone(f, .22, "triangle", .14, null, i * .09));
+    tone(f, .28, "triangle", .18, null, i * .08));
+  else if (name === "start") tone(440, .18, "sine", .14, 880);
+  else if (name === "cashout") [660, 880, 1320].forEach((f, i) => tone(f, .22, "triangle", .18, null, i * .09));
   else if (name === "crash") { noise(.55, .3, 700); tone(220, .6, "sawtooth", .12, 45); }
   else if (name === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, "triangle", .13, null, i * .11));
   else if (name === "lose") tone(330, .35, "sine", .1, 196);
 }
 /* 크래시 상승음: 배수를 따라 음정이 오르는 지속음 */
 let crashOsc = null, crashOsc2 = null, crashGain = null;
-function startCrashTone() {
+function startCrashTone(mult) {
   crashToneWanted = true;
+  if (mult) crashToneMult = mult;
   const ac = audio();
-  if (!ac || ac.state !== "running" || crashOsc) return;
+  if (!ac || crashOsc) return;
+  if (ac.state !== "running") return; // resume 완료 콜백에서 다시 시작
+  const f0 = Math.min(1400, 180 * Math.pow(Math.max(1, crashToneMult), .55));
   crashOsc = ac.createOscillator(); crashGain = ac.createGain();
-  crashOsc.type = "sine"; crashOsc.frequency.value = 150;
+  crashOsc.type = "sine"; crashOsc.frequency.value = f0;
   // 살짝 어긋난 두 번째 음이 긴장감을 만든다 (디튠 비팅)
   crashOsc2 = ac.createOscillator();
-  crashOsc2.type = "triangle"; crashOsc2.frequency.value = 154;
+  crashOsc2.type = "triangle"; crashOsc2.frequency.value = f0 * 1.027;
   const g2 = ac.createGain(); g2.gain.value = .35;
   crashGain.gain.setValueAtTime(.0001, ac.currentTime);
-  crashGain.gain.exponentialRampToValueAtTime(.03, ac.currentTime + .25);
+  crashGain.gain.exponentialRampToValueAtTime(.07, ac.currentTime + .25);
   crashOsc.connect(crashGain);
   crashOsc2.connect(g2).connect(crashGain);
   crashGain.connect(ac.destination);
   crashOsc.start(); crashOsc2.start();
 }
 function updateCrashTone(m) {
-  if (!crashOsc || !AC) return;
+  crashToneMult = m;
+  if (!crashOsc) { if (crashToneWanted) startCrashTone(m); return; }
+  if (!AC) return;
   // 배수가 오를수록 음 높이와 볼륨이 함께 올라 긴장감 상승
-  const f = Math.min(1250, 150 * Math.pow(m, .55));
+  const f = Math.min(1400, 180 * Math.pow(m, .55));
   crashOsc.frequency.setTargetAtTime(f, AC.currentTime, .05);
   if (crashOsc2) crashOsc2.frequency.setTargetAtTime(
     f * 1.027, AC.currentTime, .05);
   crashGain.gain.setTargetAtTime(
-    Math.min(.085, .03 + Math.log10(Math.max(1, m)) * .045),
+    Math.min(.15, .07 + Math.log10(Math.max(1, m)) * .07),
     AC.currentTime, .08);
 }
 function stopCrashTone() {
@@ -291,7 +315,7 @@ function haptic(kind) {
 }
 
 /* ---------- 공통 상태 ---------- */
-let rafId = null, playing = false, lastPlay = null, panelTimer = null;
+let rafId = null, playing = false, lastPlay = null, panelTimer = null, panelRaf = null;
 const amount = Number(q.get("amount") || q.get("bet") || 0);
 function setButtons(html) { $("btns").innerHTML = html; }
 let demoHandlers = null;
@@ -324,18 +348,32 @@ function showResultPanel(o) {
   const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
   $("panel").innerHTML =
     `<div class="result-card ${o.win ? "" : "lose"}">
-       <div class="result-mult">${mult.toFixed(2)}x</div>
+       ${o.headline ? `<div class="result-head">${o.headline}</div>` : ""}
+       <div class="result-mult" id="panelMult">0.00x</div>
        <div class="result-divider"></div>
-       <div class="result-net">${o.net >= 0 ? "+" : "-"}${fmt(Math.abs(o.net))}칩</div>
+       <div class="result-net" id="panelNet">${o.net >= 0 ? "+" : "-"}0칩</div>
      </div>
      <div class="btns">
        <button class="act ghost" id="closeBtn">닫기</button>
      </div>`;
   $("dim").classList.add("on"); $("panel").classList.add("on");
   $("closeBtn").onclick = closeApp;
+  haptic("light"); // 패널 등장 햅틱 (결과음은 게임 쪽에서 이미 낸 경우 중복 방지)
   if (!o.instant) { sfx(o.win ? "win" : "lose"); haptic(o.win ? "success" : "error"); }
+  // 배수·지급액 카운트업
+  const multEl = $("panelMult"), netEl = $("panelNet");
+  const t0 = performance.now(), CDUR = reduced ? 1 : 750;
+  cancelAnimationFrame(panelRaf);
+  (function step(now) {
+    const t = Math.min(1, (now - t0) / CDUR);
+    const e = 1 - Math.pow(1 - t, 3);
+    multEl.textContent = (mult * e).toFixed(2) + "x";
+    netEl.textContent = (o.net >= 0 ? "+" : "-") + fmt(Math.abs(o.net) * e) + "칩";
+    if (t < 1) panelRaf = requestAnimationFrame(step);
+  })(t0);
 }
-function hidePanel() { $("dim").classList.remove("on"); $("panel").classList.remove("on"); }
+function hidePanel() { cancelAnimationFrame(panelRaf);
+  $("dim").classList.remove("on"); $("panel").classList.remove("on"); }
 
 /* ---------- Roulette ----------
    도착 지점은 봇 결과(URL 파라미터)로 미리 정해져 있다.
@@ -760,6 +798,8 @@ function playDice(o) {
   $("status").textContent = "굴리는 중...";
   setGameButtons();
   const num = $("diceNum"), chip = $("diceChip"), marker = $("diceMarker");
+  const panel = document.querySelector(".dice-panel");
+  let crossed = false, prevV = 0, prevNow = performance.now();
   const DUR = reduced ? 500 : 2500;
   const t0 = performance.now();
   // 햅틱 틱은 시간 간격이 아니라 숫자 증가 구간에 동기화한다:
@@ -768,8 +808,21 @@ function playDice(o) {
   let lastTick = 0, nextTickAt = tickStep;
   function frame(now) {
     const t = Math.min(1, (now - t0) / DUR);
-    // 빠르게 출발해 결과 근처에서 감속, 끝에서 정확히 result에 정지
-    const v = t >= 1 ? result : result * (1 - Math.pow(1 - t, 2.6));
+    // 빠르게 출발해 결과 근처에서 감속, 마지막 구간엔 살짝 넘었다가 튕기며 정지
+    let v;
+    if (t >= 1) v = result;
+    else if (t < .88) v = result * (1 - Math.pow(1 - t / .88, 3)) * 1.0;
+    else {
+      const u = (t - .88) / .12;
+      v = clamp(result + Math.sin(u * Math.PI) * Math.min(1.2, result * .02 + .3) * (1 - u), 0, 100);
+    }
+    const speed = Math.abs(v - prevV) / Math.max(1, now - prevNow) * 1000;
+    prevV = v; prevNow = now;
+    // 목표 지점을 지나치는 순간 차임 + 햅틱
+    if (!crossed && ((prevV !== v) && ((side === "under" && v >= target) ||
+        (side === "over" && v >= target)) && result >= target)) {
+      crossed = true; sfx("chime"); haptic("medium");
+    }
     num.textContent = v.toFixed(2);
     chip.textContent = v.toFixed(2);
     chip.style.left = clamp(v, 6, 94) + "%";
@@ -784,12 +837,18 @@ function playDice(o) {
         while (nextTickAt <= v) nextTickAt += tickStep;
         if (now - lastTick >= 55 + t * 160) {
           lastTick = now;
-          haptic(t > .75 ? "medium" : "light"); sfx("tick", .04);
+          haptic(t > .75 ? "medium" : "light");
+          tone(900 + clamp(speed * 14, 0, 900), .035, "square",
+               clamp(.04 + speed * .0012, .04, .1));
         }
       }
       rafId = requestAnimationFrame(frame);
     } else {
       playing = false;
+      if (panel && !reduced) {
+        panel.classList.add("bounce");
+        setTimeout(() => panel.classList.remove("bounce"), 190);
+      }
       num.style.color = won ? "#22e06c" : "#f43f3a";
       $("stage").classList.add(won ? "dice-win" : "dice-lose");
       // 정지 딸깍 + 햅틱, 승리 시 긴 패턴, 결과음
