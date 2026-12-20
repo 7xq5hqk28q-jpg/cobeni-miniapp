@@ -645,6 +645,133 @@
     text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .app-bg.on{border-color:#00e701}
   @media (prefers-reduced-motion:reduce){.app-game:active{transform:none}}
+
+  /* 카드 크기 고정 (2026-12-20): 금액·배수가 길어져도 카드 사각형이
+     늘어나거나 글자가 다음 줄로 밀리지 않게 한다. 값은 한 줄로 고정하고,
+     넘치면 아래 fitOne()이 글자 크기만 줄인다 (금액 축약 없음, 정확한
+     금액 그대로 표시). 상점 SVG 고정 크기 규칙은 건드리지 않는다. */
+  .cards2,.cards3,.dice-cards{grid-auto-rows:1fr;align-items:stretch}
+  .cards3,.dice-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cards2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards2.one{grid-template-columns:minmax(0,1fr)}
+  .info-card{height:86px;min-width:0;overflow:hidden;
+    display:flex;flex-direction:column}
+  .info-card .k{height:20px;line-height:20px;flex:none;
+    white-space:nowrap;overflow:hidden}
+  .info-card .v{height:30px;line-height:30px;flex:none;min-width:0;
+    white-space:nowrap;overflow:hidden}
+  /* 룰렛 지난 결과: 칩 5x2 고정 영역, 옆 당첨 번호 카드와 같은 높이 */
+  .cards2:not(.one) .info-card{height:110px}
+  .cards2:not(.one) .info-card .v{height:57px;line-height:57px}
+  .hist-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:5px;margin-top:5px;height:57px;flex:none}
+  .hist-chip{min-width:0;width:100%;height:26px;padding:0 2px;
+    font-size:12px;white-space:nowrap;overflow:hidden}
+  /* 결과 패널 */
+  .result-card{overflow:hidden}
+  .result-head{height:20px;line-height:20px;
+    white-space:nowrap;overflow:hidden}
+  .result-mult{display:block;height:48px;line-height:48px;max-width:100%;
+    white-space:nowrap;overflow:hidden}
+  .result-net{display:block;height:30px;line-height:30px;max-width:100%;
+    white-space:nowrap;overflow:hidden}
+  .result-boost{height:18px;line-height:18px;
+    white-space:nowrap;overflow:hidden}
+  .panel .rows{grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-auto-rows:1fr}
+  .panel .cell{height:56px;min-width:0;overflow:hidden}
+  .panel .cell .k,.panel .cell .v{white-space:nowrap;overflow:hidden}
+  /* 큰 배수·게임 헤더·슬롯 특전 */
+  .crash-mult{height:64px;line-height:64px;
+    white-space:nowrap;overflow:hidden}
+  .mines-mult{height:58px;line-height:58px;
+    white-space:nowrap;overflow:hidden}
+  .dice-num{white-space:nowrap;overflow:hidden}
+  .dice-head,.slot-head{min-width:0}
+  .dice-head>span,.slot-head>span{min-width:0;height:20px;line-height:20px;
+    white-space:nowrap;overflow:hidden}
+  .dice-head>span:first-child,.slot-head>span:first-child{
+    flex:1 1 auto;text-align:left}
+  .dice-head>span:last-child,.slot-head>span:last-child{
+    flex:0 1 auto;text-align:right}
+  .slot-feature{overflow:hidden}
+  .slot-feature .ft{height:24px;line-height:24px;
+    white-space:nowrap;overflow:hidden}
+  .slot-feature .pool{height:42px;line-height:42px;
+    white-space:nowrap;overflow:hidden}
+  .bonus-step{min-width:0;white-space:nowrap;overflow:hidden}
+  .btns>button{height:48px;max-width:100%;
+    white-space:nowrap;overflow:hidden}
+  /* 상점: 상품 카드 208px 고정(92+36+40+간격·패딩), 특가 카드 고정 */
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-card{min-width:0;min-height:208px;overflow:hidden}
+  .shop-buy{min-width:0;overflow:hidden;padding:0 6px}
+  .shop-buy s{font-size:.87em;white-space:nowrap}
+  .shop-tag{max-width:calc(100% - 12px);
+    white-space:nowrap;overflow:hidden}
+  .shop-deal{height:158px;min-height:158px;overflow:hidden}
+  .shop-deal .row{height:20px;flex:none;min-width:0;overflow:hidden}
+  .shop-deal .badge,.shop-deal .off{min-width:0;
+    white-space:nowrap;overflow:hidden}
+  .shop-deal .dn{height:44px;flex:none}
+  .shop-price-row{height:24px;flex:none;min-width:0;overflow:hidden}
+  .shop-price-old,.shop-price-new{min-width:0;
+    white-space:nowrap;overflow:hidden}
+  .shop-deal .dc{height:18px;line-height:18px;flex:none;
+    white-space:nowrap;overflow:hidden}
+  .shop-detail{min-width:0;overflow:hidden}
+  .shop-detail .nm{white-space:nowrap;overflow:hidden}
+  .shop-detail button.act{white-space:nowrap;overflow:hidden;padding:0 8px}
+  /* 홈·내 정보 등 보기 화면 카드 그리드 */
+  .app-grid,.app-stats,.app-items{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:1fr;align-items:stretch}
+  .app-game,.app-game.wide{height:124px;min-height:124px;
+    min-width:0;overflow:hidden}
+  .app-game .ic{height:28px;flex:none}
+  .app-game .nm{height:20px;line-height:20px;flex:none;
+    white-space:nowrap;overflow:hidden}
+  .app-game .meta{height:36px;flex:none;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .app-stat{height:74px;min-width:0;overflow:hidden}
+  .app-stat .k{height:16px;line-height:16px;
+    white-space:nowrap;overflow:hidden}
+  .app-stat .v{height:24px;line-height:24px;
+    white-space:nowrap;overflow:hidden}
+  .app-item{height:122px;min-width:0;overflow:hidden}
+  .app-item .ic{height:28px;flex:none}
+  .app-item .nm{height:38px;flex:none;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .app-item .tag{height:16px;line-height:16px;flex:none;
+    white-space:nowrap;overflow:hidden}
+  .app-card{min-width:0;overflow:hidden}
+  .app-card .big{height:28px;line-height:28px;
+    white-space:nowrap;overflow:hidden}
+  .app-row,.app-mybar{min-height:46px;min-width:0}
+  .app-row .val{flex:0 1 auto;min-width:0;max-width:58%;overflow:hidden}
+  .app-mybar>span{min-width:0;white-space:nowrap;overflow:hidden}
+  .app-head,.shop-head{min-width:0}
+  .app-title,.shop-title{flex:0 1 auto;min-width:0;height:28px;
+    line-height:28px;white-space:nowrap;overflow:hidden}
+  .app-bal,.shop-bal{flex:0 1 auto;min-width:0}
+  .app-pill,.shop-bal .pill{min-width:0;overflow:hidden}
+  .app-bgs{grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-rows:52px}
+  .app-bg{min-width:0;white-space:nowrap;overflow:hidden}
+  .app-btn{white-space:nowrap;overflow:hidden;padding:0 8px}
+  /* 자랑 카드 미리보기: 긴 금액이 카드 밖으로 밀리지 않게 */
+  .pnl-prev .body{width:90%}
+  .pnl-prev .amount{max-width:100%;white-space:nowrap;overflow:hidden;
+    vertical-align:top}
+  .pnl-prev .game,.pnl-prev .handle,.pnl-prev .sub{
+    white-space:nowrap;overflow:hidden}
+  .pnl-prev .rows .row{min-width:0}
+  .pnl-prev .rows .label{flex:none}
+  .pnl-prev .rows .value{flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden}
+  .pnl-prev .foot{max-width:90%;white-space:nowrap;overflow:hidden}
+  @media (max-width:360px){
+    .info-card{padding-left:10px;padding-right:10px}}
 </style>
 </head>
 <body>
@@ -973,6 +1100,126 @@ const T = (ko, vars) => {
 const CHIP = { ko: "칩", fil: " chips", id: " chip",
                pt: " fichas", hi: " चिप्स" }[LANG];
 const chip = n => fmt(n) + CHIP;
+
+/* 카드 글자 자동 축소 (2026-12-20): 위 CSS로 카드·값 영역 크기를
+   고정하고 한 줄로 만든 뒤, 내용이 칸보다 넓으면 글자 크기만 줄여
+   맞춘다. 금액을 1.25M처럼 축약하지 않아 정확한 금액이 그대로 보인다.
+   텍스트가 바뀌는 곳(크래시·결과 카운트업 등)은 MutationObserver가
+   감지해 다시 맞추므로 각 게임 코드를 따로 고치지 않아도 된다. */
+const FIT_SEL = [
+  ".info-card .k", ".info-card .v",
+  ".result-head", ".result-mult", ".result-net", ".result-boost",
+  ".panel .cell .k", ".panel .cell .v",
+  ".slot-feature .ft", ".slot-feature .pool",
+  ".crash-mult", ".mines-mult",
+  ".dice-head>span", ".slot-head>span", ".btns>button",
+  ".shop-title", ".shop-bal .pill", ".shop-buy", ".shop-tag",
+  ".shop-deal .badge", ".shop-deal .off", ".shop-deal .dc",
+  ".shop-detail .nm", ".shop-detail button.act",
+  ".app-title", ".app-pill", ".app-game .nm",
+  ".app-stat .k", ".app-stat .v", ".app-card .big",
+  ".app-row .val", ".app-mybar>span", ".app-bg", ".app-btn",
+  ".pnl-prev .amount", ".pnl-prev .game", ".pnl-prev .handle",
+  ".pnl-prev .sub", ".pnl-prev .rows .value", ".pnl-prev .foot"
+].join(",");
+function fitMeasure(el) {
+  let w = 0;
+  try {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    w = r.getBoundingClientRect().width;
+  } catch (e) {}
+  const cs = getComputedStyle(el);
+  const pad = (parseFloat(cs.paddingLeft) || 0)
+    + (parseFloat(cs.paddingRight) || 0);
+  return Math.max(w, el.scrollWidth - pad);
+}
+function fitOne(el) {
+  if (!el || !el.isConnected || el.clientWidth <= 0) return;
+  const cs = getComputedStyle(el);
+  if (cs.display === "none") return;
+  let base = parseFloat(el.dataset.fitBase || "");
+  if (!base) {
+    base = parseFloat(cs.fontSize) || 0;
+    if (!base) return;
+    el.dataset.fitBase = base;
+  }
+  /* 자랑 카드는 cqw 단위라 카드 너비에 비례해 기준 크기를 다시 잡는다 */
+  const pnl = el.closest ? el.closest(".pnl-prev") : null;
+  if (pnl && pnl.clientWidth > 0) {
+    if (!el.dataset.fitRatio)
+      el.dataset.fitRatio = base / pnl.clientWidth;
+    base = parseFloat(el.dataset.fitRatio) * pnl.clientWidth;
+  }
+  const pad = (parseFloat(cs.paddingLeft) || 0)
+    + (parseFloat(cs.paddingRight) || 0);
+  const avail = el.clientWidth - pad;
+  if (avail <= 0) return;
+  const minSize = Math.min(base,
+    Math.max(8, Math.min(12, base * .34)));
+  el.style.fontSize = base + "px";
+  el.style.transform = "";
+  let content = fitMeasure(el);
+  if (content <= avail + .5) return;
+  let size = Math.max(minSize,
+    Math.floor(base * avail / content * 10) / 10);
+  el.style.fontSize = size + "px";
+  /* 고정 크기 SVG 아이콘은 줄지 않으므로 몇 번 더 재서 맞춘다 */
+  for (let i = 0; i < 3; i++) {
+    content = fitMeasure(el);
+    if (content <= avail + .5 || size <= minSize) break;
+    size = Math.max(minSize,
+      Math.floor(size * avail / content * 10) / 10);
+    el.style.fontSize = size + "px";
+  }
+  /* 최소 크기에서도 넘치는 긴 번역 라벨 등은 가로로만 눌러
+     글자가 잘리거나 다음 줄로 밀리지 않게 한다 */
+  content = fitMeasure(el);
+  if (content > avail + .5) {
+    el.style.transformOrigin = cs.textAlign === "center"
+      ? "center" : cs.textAlign === "right"
+      ? "right center" : "left center";
+    el.style.transform = "scaleX(" + (avail / content) + ")";
+  }
+}
+function fitElsIn(root) {
+  const out = [];
+  if (root && root.nodeType === 1) {
+    if (root.matches(FIT_SEL)) out.push(root);
+    root.querySelectorAll(FIT_SEL).forEach(el => out.push(el));
+  }
+  return out;
+}
+function fitAll() {
+  document.querySelectorAll(FIT_SEL).forEach(fitOne);
+}
+new MutationObserver(muts => {
+  const seen = new Set();
+  muts.forEach(m => {
+    if (m.type === "characterData") {
+      const p = m.target.parentElement;
+      const el = p && p.closest ? p.closest(FIT_SEL) : null;
+      if (el) seen.add(el);
+    } else {
+      m.addedNodes.forEach(n =>
+        fitElsIn(n).forEach(el => seen.add(el)));
+      if (m.target.nodeType === 1 && m.target.closest) {
+        const anc = m.target.closest(FIT_SEL);
+        if (anc) seen.add(anc);
+      }
+    }
+  });
+  seen.forEach(fitOne);
+}).observe(document.documentElement,
+  { childList: true, characterData: true, subtree: true });
+let fitRaf = null;
+addEventListener("resize", () => {
+  cancelAnimationFrame(fitRaf);
+  fitRaf = requestAnimationFrame(fitAll);
+});
+if (document.fonts && document.fonts.ready)
+  document.fonts.ready.then(fitAll);
+fitAll();
 document.documentElement.lang = LANG;
 document.title = T("코베니카지노 미니앱");
 $("panel").setAttribute("aria-label", T("결과"));
