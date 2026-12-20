@@ -478,7 +478,9 @@
     .slot-explosion.go{animation:none}
     .slot-feature,.bonus-fill{transition:none}}
   /* 미니앱 보기 전용 화면 (?app=1): 상점과 같은 Stake식 플랫 */
-  body.app-mode{background:#0f212e}
+  body.app-mode,body.shop-mode{--bg:#0f212e;--panel:#1a2c38;--panel2:#213743;
+    --line:#2f4553;--green:#00e701;--text:#fff;--muted:#b1bad3;--red:#ff5c7a;
+    background:var(--bg);color:var(--text)}
   body.app-mode .wrap{padding:16px 16px 92px;text-align:left}
   body.app-mode{font-family:Inter,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
   .app{font-family:Inter,"Pretendard Variable",Pretendard,-apple-system,sans-serif;
@@ -645,6 +647,35 @@
     text-shadow:0 1px 4px rgba(0,0,0,.8)}
   .app-bg.on{border-color:#00e701}
   @media (prefers-reduced-motion:reduce){.app-game:active{transform:none}}
+
+  /* Stake식 앱 화면 보강 */
+  .app-row.app-hist{flex-direction:column;align-items:stretch;gap:6px;text-align:left}
+  .app-hist .top{min-width:0}
+  .app-hist .app-sub{white-space:normal}
+  .app-fair{min-width:0}
+  .app-fair .fv{overflow-wrap:anywhere}
+  .app-fair button{white-space:nowrap}
+  .app-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+  .app-game .ic{display:flex;height:28px;align-items:center}
+  .app-game .nm{display:flex;align-items:center;gap:8px}
+  .app-menurow .lb{display:flex;align-items:center;gap:10px}
+  .app-tabbar button .ic{display:flex;height:22px;align-items:center;justify-content:center}
+  .app-stat .k{display:flex;align-items:center;gap:6px}
+  .app-stale{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:#ff5c7a;margin-right:5px;vertical-align:1px}
+  .app-live{font-size:11px;letter-spacing:.04em}
+  .app-game,.app-row,.app-btn,.app-chip,.app-tab{transition:background .15s,transform .1s}
+  .app-btn:active,.app-chip:active{transform:scale(.98)}
+  .app-tabbar button:active{background:#213743}
+  @media (hover:hover){
+    .app-game:hover,.app-menurow:hover,.app-hist:hover{background:#213743}
+    .app-btn:not(.ghost):not(:disabled):hover{background:#1fff20}
+    .app-btn.ghost:hover{background:#3a5568}
+    .app-tab:not(.on):hover,.app-chip:not(.on):hover{color:#fff}
+  }
+  body.app-mode :focus-visible{outline:2px solid #00e701;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.app-game,.app-row,.app-btn,.app-chip,.app-tab{transition:none}.app-btn:active,.app-chip:active{transform:none}}
 
   /* 카드 크기 고정 (2026-12-20): 금액·배수가 길어져도 카드 사각형이
      늘어나거나 글자가 다음 줄로 밀리지 않게 한다. 값은 한 줄로 고정하고,
@@ -3001,7 +3032,7 @@ function renderShop(opts) {
     (dealExpired || snapAgeSec === null
     || snapAgeSec > 300 || snapAgeSec < -60);
   const staleHtml = snapStale
-    ? `<div class="shop-stale" role="status">⚠️ 잔액·특가·보유 정보가 오래됐을 수 있어요. 새로고침해 주세요. 구매 가격은 봇에서 다시 계산돼요.<button id="shopStaleRefresh">새로고침</button></div>`
+    ? `<div class="shop-stale" role="status">${ico("warn", "#ffc533", 16)} 잔액·특가·보유 정보가 오래됐을 수 있어요. 새로고침해 주세요. 구매 가격은 봇에서 다시 계산돼요.<button id="shopStaleRefresh">새로고침</button></div>`
     : "";
   const headHtml = embedded ? "" :
     `<div class="shop-head"><div class="shop-title">${stripEmoji(ui.title)}</div>
@@ -3012,11 +3043,11 @@ function renderShop(opts) {
      미니앱 버튼을 다시 받는다. 튜토리얼 샘플에는 붙이지 않는다. */
   const tabbarHtml = (!embedded && !shopSample)
     ? `<nav class="app-tabbar">` +
-      [["home", "🏠", "홈"], ["rank", "🏆", "랭킹"],
-       ["shop", "🛒", "상점"], ["me", "👤", "내 정보"],
-       ["more", "☰", "더보기"]].map(([id, ic, lb]) =>
+      [["home", "home", "홈"], ["rank", "trophy", "랭킹"],
+       ["shop", "cart", "상점"], ["me", "user", "내 정보"],
+       ["more", "menu", "더보기"]].map(([id, ic, lb]) =>
         `<button class="${id === "shop" ? "on" : ""}" data-apptab="${id}">` +
-        `<span class="ic">${ic}</span>${lb}</button>`).join("") + `</nav>`
+        `<span class="ic">${ico(ic, "currentColor", 22)}</span>${lb}</button>`).join("") + `</nav>`
     : "";
   const remainSec = () =>
     Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
@@ -3218,13 +3249,29 @@ function renderShop(opts) {
    봇 스냅샷(d= zlib+base64url JSON)만 표시한다. 베팅·정산·구매
    확정은 봇 딥링크로 돌아가서 한다. 스냅샷의 모든 문자열은
    escHtml을 거치고 숫자는 유한수만 받는다(XSS 방어). */
+/* 앱 화면용 추가 SVG 아이콘 (이모지 대체) */
+Object.assign(GLYPH, {
+  cherry: c => `<path d="M12 4c2 .5 4 2 5 6M12 4c-1 4-3 7-6 9" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="16.5" r="3.6" fill="${c}"/><circle cx="16.5" cy="15" r="3.6" fill="${c}"/>`,
+  spade: c => `<path d="M12 2.5c3.5 4.5 7 6.5 7 10a3.6 3.6 0 0 1-6.3 2.2c.1 2 .6 3.6 1.8 5.3H9.5c1.2-1.7 1.7-3.3 1.8-5.3A3.6 3.6 0 0 1 5 12.5c0-3.5 3.5-5.5 7-10z" fill="${c}"/>`,
+  updown: c => `<path d="M12 3 5 11h14zM12 21l7-8H5z" fill="${c}"/>`,
+  home: c => `<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="${c}"/>`,
+  cart: c => `<path d="M2 4h3l2.5 11h11L21 7H6.5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.8" fill="${c}"/><circle cx="17" cy="19.5" r="1.8" fill="${c}"/>`,
+  user: c => `<circle cx="12" cy="8" r="4" fill="${c}"/><path d="M4 21c.8-4.5 4-6.5 8-6.5s7.2 2 8 6.5z" fill="${c}"/>`,
+  menu: c => `<path d="M4 7h16M4 12h16M4 17h16" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`,
+  camera: c => `<path d="M4 8h3l1.5-2.5h7L17 8h3v12H4z" fill="${c}"/><circle cx="12" cy="14" r="3.5" fill="#0f212e"/>`,
+  doc: c => `<rect x="5" y="3" width="14" height="18" rx="2" fill="${c}"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="#0f212e" stroke-width="1.6" stroke-linecap="round"/>`,
+  search: c => `<circle cx="11" cy="11" r="6.5" fill="none" stroke="${c}" stroke-width="2.2"/><path d="m16 16 5 5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
+  warn: c => `<path d="M12 3 22 20H2z" fill="${c}"/><path d="M12 9.5v5" stroke="#0f212e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.1" fill="#0f212e"/>`
+});
+const ico = (n, c, sz) => `<svg width="${sz||18}" height="${sz||18}" viewBox="0 0 24 24" aria-hidden="true" style="width:${sz||18}px;height:${sz||18}px;flex:none">${GLYPH[n](c)}</svg>`;
+const noEmoji = t => String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\uFE0F]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+/gm, "").trim();
 const APP_GAMES = {
-  baccarat: ["🎴", "라이브 바카라"], slot_fruit: ["🍒", "과일 슬롯"],
-  slot_bolt: ["⚡", "번개 슬롯"], slot_jackpot: ["👑", "잭팟 슬롯"],
-  dice: ["🎲", "다이스"], mines: ["💣", "마인즈"],
-  roulette: ["🎡", "룰렛"], crash: ["📈", "크래시"],
-  highlow: ["🔼", "HIGH-LOW"], highcard: ["🃏", "HIGH CARD"],
-  blackjack: ["♠️", "BLACKJACK"]
+  baccarat: [["card", "#00e701"], "라이브 바카라"], slot_fruit: [["cherry", "#ff5c7a"], "과일 슬롯"],
+  slot_bolt: [["bolt", "#ffc533"], "번개 슬롯"], slot_jackpot: [["crown", "#ffc533"], "잭팟 슬롯"],
+  dice: [["dice", "#d5deef"], "다이스"], mines: [["bomb", "#ff5c7a"], "마인즈"],
+  roulette: [["wheel", "#ff5c7a"], "룰렛"], crash: [["chart", "#00e701"], "크래시"],
+  highlow: [["updown", "#3fb6ff"], "HIGH-LOW"], highcard: [["card", "#a78bfa"], "HIGH CARD"],
+  blackjack: [["spade", "#d5deef"], "BLACKJACK"]
 };
 /* 홈 카테고리: 라이브 / 슬롯 / 미니게임 / 카드게임 */
 const APP_CATEGORIES = [
@@ -3260,7 +3307,7 @@ async function renderApp() {
   document.querySelector(".wrap").appendChild(root);
   const fail = msg => {
     root.innerHTML = `<div class="app-empty">${escHtml(msg)}<br>` +
-      `봇 메인 메뉴에서 [📱 미니앱]을 다시 열어 주세요.</div>`;
+      `봇 메인 메뉴에서 [미니앱]을 다시 열어 주세요.</div>`;
   };
   let snap;
   try {
@@ -3310,8 +3357,8 @@ async function renderApp() {
     `<div class="app-head"><div class="app-title">${escHtml(title)}</div>` +
     `<div class="app-bal"><div class="app-pill">${coinSvg}${fmt(bal)}</div>` +
     `<div class="app-pill">${gemSvg}${fmt(gems)}</div></div></div>` +
-    (stale ? `<div class="app-stale" role="status">⚠️ 5분이 지난 정보예요. ` +
-      `최신 잔액·순위는 새로고침해 주세요.` +
+    (stale ? `<div class="app-stale" role="status">${ico("warn", "#ffc533", 16)}<span>5분이 지난 정보예요. ` +
+      `최신 잔액·순위는 새로고침해 주세요.</span>` +
       `<button data-go="go_app">새로고침</button></div>` : "");
   const whoHtml = r => {
     const badge = str(r[1], 4), title = str(r[2], 24),
@@ -3371,9 +3418,9 @@ async function renderApp() {
       const meta = APP_GAMES[g[0]];
       const wide = g[0] === "baccarat" ? " wide" : "";
       const live = g[0] === "baccarat"
-        ? ` <span class="app-live">🔴 LIVE</span>` : "";
+        ? ` <span class="app-live"><i class="live-dot"></i>LIVE</span>` : "";
       return `<button class="app-game${wide}" data-go="go_${g[0]}">` +
-        `<span class="ic">${meta[0]}</span>` +
+        `<span class="ic">${ico(meta[0][0], meta[0][1], 28)}</span>` +
         `<span class="nm">${escHtml(meta[1])}${live}</span>` +
         `<span class="meta">${escHtml(gameMeta(g))}</span></button>`;
     };
@@ -3385,7 +3432,7 @@ async function renderApp() {
           `<div class="app-grid">` + games.map(gameBtn).join("") +
           `</div>`;
       }).join("") +
-      `<button class="app-btn ghost" data-go="go_attendance">🎁 출석 보상${me[10] === 1 ? " (수령 완료)" : ""}</button>`;
+      `<button class="app-btn ghost" data-go="go_attendance">${ico("gift", "#b1bad3", 18)}출석 보상${me[10] === 1 ? " (수령 완료)" : ""}</button>`;
   };
   const viewRank = () => {
     const season = (snap.season && typeof snap.season === "object")
@@ -3416,14 +3463,14 @@ async function renderApp() {
     const prof = (snap.prof && typeof snap.prof === "object")
       ? snap.prof : {};
     const stats = arr(prof.stats);
-    const statLabels = ["🎴 바카라", "🃏 카드게임", "🎮 미니게임", "🎰 슬롯"];
+    const statLabels = ["바카라", "카드게임", "미니게임", "슬롯"];
     const best = arr(prof.best);
     const items = arr(prof.items);
     const badge = str(me[6], 4), title = str(me[7], 24);
     return `<div class="app-card"><div class="big">${escHtml(myName)}</div>` +
       `<div class="app-sub">${badge ? escHtml(badge) + " " : ""}` +
       `${title ? "[" + escHtml(title) + "] · " : ""}` +
-      `보유 ${fmt(bal)}칩 · 💎 ${fmt(gems)} · 순위 ${num(me[4]) ? me[4] + "위" : "-"}</div></div>` +
+      `보유 ${fmt(bal)}칩 · 보석 ${fmt(gems)} · 순위 ${num(me[4]) ? me[4] + "위" : "-"}</div></div>` +
       `<div class="app-sec">게임 기록</div><div class="app-stats">` +
       statLabels.map((lb, i) => {
         const s = arr(stats[i]);
@@ -3439,10 +3486,10 @@ async function renderApp() {
       `<div class="v">${fmt(num(best[2]) || 0)}회</div></div>` +
       `<div class="app-stat"><div class="k">시즌 순위</div>` +
       `<div class="v">${num(arr((snap.season || {}).my)[0]) ? arr(snap.season.my)[0] + "위" : "-"}</div></div></div>` +
-      `<button class="app-btn" data-me="card">🏆 자랑 카드 만들기</button>` +
+      `<button class="app-btn" data-me="card">${ico("trophy", "#05210f", 18)}자랑 카드 만들기</button>` +
       `<div class="app-btnrow">` +
-      `<button class="app-btn ghost" data-go="go_attendance">🎁 출석</button>` +
-      `<button class="app-btn ghost" data-go="go_gems">💎 보석 교환</button></div>` +
+      `<button class="app-btn ghost" data-go="go_attendance">${ico("gift", "#b1bad3", 18)}출석</button>` +
+      `<button class="app-btn ghost" data-go="go_gems">${ico("gem", "#3fb6ff", 18)}보석 교환</button></div>` +
       `<div class="app-sec">내 아이템</div>` +
       (items.length
         ? `<div class="app-items">` + items.map(it =>
@@ -3527,8 +3574,8 @@ async function renderApp() {
         ? `<div class="app-sub">올린 사진은 미리보기용이에요. 최종 카드에 쓰려면 봇에 배경으로 등록해야 해요.</div>`
         : `<div class="app-sub">미리보기 숫자는 지금 정보 기준이고, 최종 카드는 봇이 서버 기록으로 다시 만들어요.</div>`) +
       (needRegister
-        ? `<button class="app-btn" data-go="go_upload">📷 봇에 사진 배경 등록하기</button>`
-        : `<button class="app-btn" id="appMakeCard" ${spec ? "" : "disabled"}>🏆 봇에서 카드 만들기</button>`) +
+        ? `<button class="app-btn" data-go="go_upload">${ico("camera", "#05210f", 18)}봇에 사진 배경 등록하기</button>`
+        : `<button class="app-btn" id="appMakeCard" ${spec ? "" : "disabled"}>${ico("trophy", "#05210f", 18)}봇에서 카드 만들기</button>`) +
       `<button class="app-btn ghost" id="appShareCard" ${spec ? "" : "disabled"}>공유하기</button>` +
       `<div class="app-sec">내 카드 갤러리</div>` +
       (gallery.length
@@ -3588,27 +3635,27 @@ async function renderApp() {
   const viewGuide = () =>
     `<button class="app-btn ghost app-back" data-more="menu">← 더보기</button>` +
     APP_GUIDE.map(([title, body]) =>
-      `<details class="app-acc"><summary>${escHtml(title)}</summary>` +
-      `<div class="body">${escHtml(body)}</div></details>`).join("") +
+      `<details class="app-acc"><summary>${escHtml(noEmoji(title))}</summary>` +
+      `<div class="body">${escHtml(noEmoji(body))}</div></details>`).join("") +
     `<div class="app-btnrow">` +
     `<button class="app-btn ghost" data-link="https://t.me/XWIN1111/18">공정성·확률 안내방</button>` +
     `<button class="app-btn ghost" data-link="https://t.me/XWIN11111">라이브 바카라 로그방</button></div>`;
   const viewMore = () =>
     `<div class="app-list">` +
     `<button class="app-row app-menurow" data-more="hist">` +
-    `<span class="lb">📜 기록 (베팅 내역)</span><span class="go">›</span></button>` +
+    `<span class="lb">${ico("doc", "#b1bad3", 18)}기록 (베팅 내역)</span><span class="go">›</span></button>` +
     `<button class="app-row app-menurow" data-more="guide">` +
-    `<span class="lb">📖 안내 (확률·규칙)</span><span class="go">›</span></button>` +
+    `<span class="lb">${ico("doc", "#b1bad3", 18)}안내 (확률·규칙)</span><span class="go">›</span></button>` +
     `<button class="app-row app-menurow" data-link="https://t.me/XWIN1111/18">` +
-    `<span class="lb">🔍 공정성·확률 안내방</span><span class="go">›</span></button>` +
+    `<span class="lb">${ico("search", "#b1bad3", 18)}공정성·확률 안내방</span><span class="go">›</span></button>` +
     `<button class="app-row app-menurow" data-link="https://t.me/XWIN11111">` +
-    `<span class="lb">🎴 라이브 바카라 로그방</span><span class="go">›</span></button>` +
+    `<span class="lb">${ico("card", "#b1bad3", 18)}라이브 바카라 로그방</span><span class="go">›</span></button>` +
     `</div>`;
   const TITLES = { home: "홈", rank: "랭킹", shop: "상점",
                    me: "내 정보", more: "더보기" };
-  const TABS = [["home", "🏠", "홈"], ["rank", "🏆", "랭킹"],
-                ["shop", "🛒", "상점"], ["me", "👤", "내 정보"],
-                ["more", "☰", "더보기"]];
+  const TABS = [["home", "home", "홈"], ["rank", "trophy", "랭킹"],
+                ["shop", "cart", "상점"], ["me", "user", "내 정보"],
+                ["more", "menu", "더보기"]];
   const currentView = () => {
     if (tab === "rank") return viewRank();
     if (tab === "shop") return `<div id="appShopMount"></div>`;
@@ -3627,7 +3674,7 @@ async function renderApp() {
     root.innerHTML = headHtml(currentTitle()) + currentView() +
       `<nav class="app-tabbar">` + TABS.map(([id, ic, lb]) =>
         `<button class="${tab === id ? "on" : ""}" data-tab="${id}">` +
-        `<span class="ic">${ic}</span>${lb}</button>`).join("") + `</nav>`;
+        `<span class="ic">${ico(ic, "currentColor", 22)}</span>${lb}</button>`).join("") + `</nav>`;
     if (tab === "shop") {
       const mount = $("appShopMount");
       if (shopCtl) shopCtl.mount(mount);
