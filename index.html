@@ -610,6 +610,13 @@
     background-position:center}
   .pnl-prev .shade{position:absolute;inset:0;
     background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.25) 45%,transparent 70%)}
+  /* 샘플 배지: 반투명 검정 배경 + 흰 글자 (봇 카드와 동일) */
+  .sample-badge{position:absolute;top:5.5%;left:5%;z-index:6;
+    background:rgba(0,0,0,.55);color:#fff;font-weight:800;
+    font-size:2.3cqw;padding:.7cqw 1.4cqw;border-radius:.9cqw}
+  .stage-sample-badge{position:fixed;top:12px;left:12px;z-index:60;
+    background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px;
+    padding:5px 10px;border-radius:8px;display:none}
   .pnl-prev .brand{position:absolute;top:5.5%;right:5%;font-weight:800;
     font-size:3.1cqw;letter-spacing:.02em}
   .pnl-prev .body{position:absolute;left:5%;top:20%}
@@ -806,6 +813,7 @@
 </style>
 </head>
 <body>
+<div class="stage-sample-badge" id="sampleBadge">샘플</div>
 <div class="wrap">
   <div class="stage" id="stage"></div>
   <div class="status" id="status"></div>
@@ -823,6 +831,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const $ = id => document.getElementById(id);
 const demo = !q.get("game");
+if (q.get("test") === "1") $("sampleBadge").style.display = "block";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fmt = n => Math.round(n).toLocaleString("ko-KR");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -3534,7 +3543,9 @@ async function renderApp() {
         .toISOString().slice(0, 10);
       preview = `<div class="pnl-wrap"><div class="pnl-prev">` +
         `<div class="bg" style="${bgStyle}"></div><div class="shade"></div>` +
-        `<div class="brand">XWIN</div><div class="body">` +
+        `<div class="brand">XWIN</div>` +
+        (spec.sample ? `<div class="sample-badge">샘플</div>` : "") +
+        `<div class="body">` +
         `<div class="game">${escHtml(spec.label.toUpperCase())}</div>` +
         `<div class="amount${cls}">${escHtml(amount)}</div>` +
         `<div class="rows">` +
