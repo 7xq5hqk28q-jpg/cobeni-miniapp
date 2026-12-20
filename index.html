@@ -297,9 +297,10 @@
      보조글 #b1bad3, 초록 #00e701, 어두운 글 #05210f, Inter */
   body.shop-mode{background:#0f212e;
     font-family:Inter,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
-  body.shop-mode .wrap{padding:24px 16px}
+  body.shop-mode .wrap{padding:16px 16px 92px}
   .shop{text-align:left;width:100%;display:flex;flex-direction:column;gap:16px}
-  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    position:sticky;top:0;z-index:20;background:#0f212e;padding:8px 0}
   .shop-title{font-size:22px;font-weight:700;color:#fff}
   .shop-bal{display:flex;gap:8px}
   .shop-bal .pill{height:36px;box-sizing:border-box;padding:0 10px;
@@ -363,6 +364,12 @@
     padding:44px 10px;background:#1a2c38;border-radius:10px}
   .shop-notice{color:#b1bad3;font-size:12px;font-weight:500;line-height:1.55;
     text-align:center}
+  .shop-stale{background:#1a2c38;border:1px solid rgba(255,197,51,.6);
+    border-radius:10px;padding:12px 14px;color:#b1bad3;font-size:13px;
+    font-weight:600;line-height:1.55;text-align:left}
+  .shop-stale button{margin-left:8px;border:0;border-radius:6px;padding:6px 10px;
+    background:#00e701;color:#05210f;font-weight:700;cursor:pointer;
+    font-family:inherit}
   .shop-detail{background:#1a2c38;border:1px solid #2f4553;border-radius:10px;
     padding:14px;display:flex;flex-direction:column;gap:10px}
   .shop-detail .icbox{height:140px;flex:none;border-radius:8px;background:#0f212e;
@@ -473,17 +480,20 @@
   /* 미니앱 보기 전용 화면 (?app=1): 상점과 같은 Stake식 플랫 */
   body.app-mode{background:#0f212e}
   body.app-mode .wrap{padding:16px 16px 92px;text-align:left}
+  body.app-mode{font-family:Inter,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
   .app{font-family:Inter,"Pretendard Variable",Pretendard,-apple-system,sans-serif;
-    color:#fff;display:flex;flex-direction:column;gap:14px;width:100%}
+    color:#fff;display:flex;flex-direction:column;gap:16px;width:100%}
   .app svg{width:auto;height:auto;max-width:none;margin:0;flex:none}
-  .app-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .app-title{font-size:20px;font-weight:700;color:#fff}
+  .app-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    position:sticky;top:0;z-index:20;background:#0f212e;padding:8px 0}
+  .app-title{font-size:22px;font-weight:700;color:#fff}
   .app-bal{display:flex;gap:8px;align-items:center}
   .app-pill{height:36px;display:flex;align-items:center;gap:6px;padding:0 10px;
-    border-radius:8px;background:#1a2c38;border:1px solid #2f4553;
-    font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
-  .app-refresh{height:36px;padding:0 12px;border:0;border-radius:8px;
-    background:#2f4553;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+    border-radius:8px;background:#1a2c38;box-sizing:border-box;
+    font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+  .app-smallbtn{height:36px;padding:0 12px;border:0;border-radius:8px;
+    background:#2f4553;color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+    font-family:inherit;flex:none}
   .app-stale{background:#1a2c38;border:1px solid rgba(255,197,51,.6);
     border-radius:10px;padding:12px 14px;color:#b1bad3;font-size:13px;
     font-weight:600;line-height:1.55}
@@ -507,10 +517,10 @@
     background:#1a2c38;overflow-x:auto;scrollbar-width:none}
   .app-tabs::-webkit-scrollbar{display:none}
   .app-tab{flex:1 0 auto;height:40px;border:0;border-radius:6px;
-    background:transparent;color:#b1bad3;font-size:14px;font-weight:700;
+    background:transparent;color:#b1bad3;font-size:13px;font-weight:600;
     cursor:pointer;padding:0 14px;font-family:inherit}
   .app-tab.on{background:#2f4553;color:#fff}
-  .app-list{display:flex;flex-direction:column;gap:8px}
+  .app-list{display:flex;flex-direction:column;gap:12px}
   .app-row{display:flex;align-items:center;gap:10px;background:#1a2c38;
     border:1px solid #2f4553;border-radius:10px;padding:12px 14px;
     font-size:14px}
@@ -530,7 +540,7 @@
     padding:14px}
   .app-stat .k{color:#b1bad3;font-size:12px;font-weight:700}
   .app-stat .v{font-size:18px;font-weight:800;margin-top:4px}
-  .app-btn{height:44px;border:0;border-radius:8px;background:#00e701;
+  .app-btn{height:40px;border:0;border-radius:8px;background:#00e701;
     color:#05210f;font-size:15px;font-weight:700;cursor:pointer;
     font-family:inherit;width:100%}
   .app-btn.ghost{background:#2f4553;color:#fff}
@@ -573,8 +583,13 @@
   .app-acc .body{padding:0 16px 16px;color:#b1bad3;font-size:14px;
     font-weight:500;line-height:1.7;white-space:pre-line}
   .app-empty{text-align:center;color:#b1bad3;font-size:14px;font-weight:600;
-    padding:28px 12px;background:#1a2c38;border:1px solid #2f4553;
+    padding:44px 10px;background:#1a2c38;
     border-radius:10px;line-height:1.6}
+  .app-menurow{width:100%;text-align:left;cursor:pointer;font-family:inherit;
+    color:#fff;display:flex;align-items:center;gap:10px}
+  .app-menurow .lb{flex:1;min-width:0}
+  .app-menurow .go{color:#b1bad3;font-weight:700;flex:none}
+  .app-back{align-self:flex-start;width:auto;padding:0 16px}
   .app-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:#1a2c38;border-top:1px solid #2f4553;
     display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -2295,7 +2310,7 @@ const SHOP_UI = {
             skin: "🎨 스킨", premium: "💎 프리미엄", mine: "🎒 내 아이템" },
     owned: "보유 중", equipped: "장착 중", locked: "🔒 잠금", notOwned: "미보유",
     buy: "구매하기", equip: "장착하기", back: "◀ 목록으로",
-    empty: "보유한 아이템이 없어요",
+    empty: "보유한 아이템이 없어요.",
     lockedMsg: "🔒 지금은 구매할 수 없어요",
     count: "보유 {n}개",
     notice: "상품을 누르면 봇 화면에서 구매를 확정해요.<br>구매한 상품은 환불할 수 없어요." },
@@ -2545,44 +2560,62 @@ const ICON_MAP = {
 };
 
 
-function renderShop() {
-  document.body.classList.add("shop-mode");
+/* 상점 화면. 기본은 ?shop=1 단독 진입, embedded면 미니앱 상점
+   탭 안에 스냅샷 데이터로 그린다(헤더·새로고침 배너·하단 탭은
+   미니앱 셸이 맡는다). 구매·장착 확정은 어느 쪽이든 봇 딥링크다. */
+function renderShop(opts) {
+  opts = opts || {};
+  const embedded = !!opts.embedded;
+  const data = (embedded && opts.data &&
+    typeof opts.data === "object") ? opts.data : null;
+  if (!embedded) document.body.classList.add("shop-mode");
   const ui = SHOP_UI[LANG] || SHOP_UI.ko;
-  document.title = ui.title.replace("🛒 ", "");
+  if (!embedded) document.title = ui.title.replace("🛒 ", "");
   /* 상점 파라미터의 id는 카탈로그에 있는 것만 받는다
      (조작 값·__proto__ 같은 키가 화면/객체에 닿지 않게). */
   const isCatalogId = id =>
     Object.prototype.hasOwnProperty.call(SHOP_BY_ID, id);
-  const idSet = v => new Set((v || "").split(",")
-    .map(s => s.trim()).filter(isCatalogId));
-  const owned = idSet(q.get("owned")), equipped = idSet(q.get("equipped")),
-        locked = idSet(q.get("locked"));
+  const idSet = v => new Set((Array.isArray(v) ? v
+    : String(v || "").split(","))
+    .map(x => String(x).trim()).filter(isCatalogId));
+  const owned = idSet(data ? data.owned : q.get("owned")),
+        equipped = idSet(data ? data.equipped : q.get("equipped")),
+        locked = idSet(data ? data.locked : q.get("locked"));
   const clampAmt = (v, max) => {
     const n = Number(v);
     return Number.isFinite(n)
       ? Math.min(max, Math.max(0, Math.floor(n))) : 0;
   };
   const counts = {};
-  (q.get("counts") || "").split(",").forEach(p => {
-    const i = p.lastIndexOf(":");
-    const id = i > 0 ? p.slice(0, i).trim() : "";
-    if (isCatalogId(id)) counts[id] = clampAmt(p.slice(i + 1), 1e6);
-  });
-  const bal = clampAmt(q.get("bal"), 1e15),
-        gems = clampAmt(q.get("gems"), 1e9);
-  const dealItem = isCatalogId(q.get("deal"))
-    ? SHOP_BY_ID[q.get("deal")] : null;
-  const dealPrice = clampAmt(q.get("deal_price"), 1e12);
-  const dealEnds = clampAmt(q.get("deal_ends"), 4102444800);
+  if (data && data.counts && typeof data.counts === "object") {
+    Object.keys(data.counts).forEach(id => {
+      if (isCatalogId(id)) counts[id] = clampAmt(data.counts[id], 1e6);
+    });
+  } else {
+    (q.get("counts") || "").split(",").forEach(p => {
+      const i = p.lastIndexOf(":");
+      const id = i > 0 ? p.slice(0, i).trim() : "";
+      if (isCatalogId(id)) counts[id] = clampAmt(p.slice(i + 1), 1e6);
+    });
+  }
+  const bal = clampAmt(data ? opts.bal : q.get("bal"), 1e15),
+        gems = clampAmt(data ? opts.gems : q.get("gems"), 1e9);
+  const dealArr = data && Array.isArray(data.deal) ? data.deal : null;
+  const dealItem = isCatalogId(dealArr ? dealArr[0] : q.get("deal"))
+    ? SHOP_BY_ID[dealArr ? dealArr[0] : q.get("deal")] : null;
+  const dealPrice = clampAmt(dealArr ? dealArr[1]
+    : q.get("deal_price"), 1e12);
+  const dealEnds = clampAmt(dealArr ? dealArr[2]
+    : q.get("deal_ends"), 4102444800);
   /* 스냅샷 발급 시각(ts)/버전(ver): 오래된 링크로 열면 잔액·특가·
      보유가 낡았을 수 있어 새로고침을 유도한다. 구매 가격은 봇이
      서버에서 다시 계산하므로 낡은 표시로 싸게 살 수는 없다.
      특가 종료 시각이 지났으면 특가 가격 표시를 거둔다. */
-  const snapTs = clampAmt(q.get("ts"), 4102444800);
+  const snapTs = clampAmt(data ? opts.ts : q.get("ts"), 4102444800);
   const dealExpired = !!(dealItem && dealEnds
     && dealEnds * 1000 <= Date.now());
   const hasDeal = dealItem && !dealExpired
-    && q.get("deal_price") !== null;
+    && (data ? true : q.get("deal_price") !== null);
   const priceOf = it => hasDeal && it.id === dealItem.id ? dealPrice : it.price;
   /* 상점 햅틱·효과음 (소리 토글/구매 성공 연출 없음) */
   let shopAudio = null;
@@ -2682,7 +2715,7 @@ function renderShop() {
       h += `<span class="shop-tag count">×${fmt(counts[it.id])}</span>`;
     return h;
   };
-  const shopSample = q.get("sample") === "1";
+  const shopSample = !embedded && q.get("sample") === "1";
   /* 튜토리얼 샘플 상점 새싹 배지 유도: 미보유일 때만 배너·펄스.
      실제 지급은 튜토리얼 종료 시 봇이 조용히 한다. */
   const sproutGuide = () =>
@@ -2701,25 +2734,43 @@ function renderShop() {
     if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
     else location.href = url;
   };
-  $("stage").style.display = "none";
-  $("status").style.display = "none";
-  $("btns").style.display = "none";
-  const root = document.createElement("div");
-  root.className = "shop";
-  document.querySelector(".wrap").appendChild(root);
+  let root;
+  if (embedded) {
+    root = opts.mount;
+    root.className = "shop";
+  } else {
+    $("stage").style.display = "none";
+    $("status").style.display = "none";
+    $("btns").style.display = "none";
+    root = document.createElement("div");
+    root.className = "shop";
+    document.querySelector(".wrap").appendChild(root);
+  }
   let tab = "badge", detailId = null, dealTimer = null;
   const stripEmoji = t => t.replace(/^[^\p{L}\p{N}]+/u, "").trim();
   const snapAgeSec = snapTs
     ? Math.floor(Date.now() / 1000) - snapTs : null;
-  const snapStale = !shopSample && (dealExpired || snapAgeSec === null
+  const snapStale = !embedded && !shopSample &&
+    (dealExpired || snapAgeSec === null
     || snapAgeSec > 300 || snapAgeSec < -60);
   const staleHtml = snapStale
-    ? `<div class="shop-notice" role="status">⚠️ 잔액·특가·보유 정보가 오래됐을 수 있어요. 봇에서 상점을 다시 열어 새로고침해 주세요. 구매 가격은 봇에서 다시 계산돼요.</div>`
+    ? `<div class="shop-stale" role="status">⚠️ 잔액·특가·보유 정보가 오래됐을 수 있어요. 새로고침해 주세요. 구매 가격은 봇에서 다시 계산돼요.<button id="shopStaleRefresh">새로고침</button></div>`
     : "";
-  const headHtml =
+  const headHtml = embedded ? "" :
     `<div class="shop-head"><div class="shop-title">${stripEmoji(ui.title)}</div>
        <div class="shop-bal"><span class="pill">${coinSvg(18)}<span>${chip(bal)}</span></span><span class="pill">${gemSvg(16)}<span>${fmt(gems)}</span></span></div>
      </div>`;
+  /* 단독 상점 진입(?shop=1)도 하단 탭 5개를 보여준다. 상점 탭이
+     현재 위치이고, 다른 탭은 스냅샷이 없어 봇 딥링크(go_app)로
+     미니앱 버튼을 다시 받는다. 튜토리얼 샘플에는 붙이지 않는다. */
+  const tabbarHtml = (!embedded && !shopSample)
+    ? `<nav class="app-tabbar">` +
+      [["home", "🏠", "홈"], ["rank", "🏆", "랭킹"],
+       ["shop", "🛒", "상점"], ["me", "👤", "내 정보"],
+       ["more", "☰", "더보기"]].map(([id, ic, lb]) =>
+        `<button class="${id === "shop" ? "on" : ""}" data-apptab="${id}">` +
+        `<span class="ic">${ic}</span>${lb}</button>`).join("") + `</nav>`
+    : "";
   const remainSec = () =>
     Math.max(0, dealEnds - Math.floor(Date.now() / 1000));
   const fmtRemain = () => {
@@ -2729,11 +2780,17 @@ function renderShop() {
     const p = n => String(n).padStart(2, "0");
     return `${p(h)}:${p(m)}:${p(sec)}`;
   };
-  function render() {
+  function render(keepScroll) {
     if (dealTimer) { clearInterval(dealTimer); dealTimer = null; }
     if (detailId && SHOP_BY_ID[detailId]) renderDetail(SHOP_BY_ID[detailId]);
     else renderList();
-    window.scrollTo(0, 0);
+    const staleBtn = $("shopStaleRefresh");
+    if (staleBtn) staleBtn.onclick = () => openBot("go_shop");
+    root.querySelectorAll("[data-apptab]").forEach(b =>
+      b.onclick = () => {
+        if (b.dataset.apptab !== "shop") openBot("go_app");
+      });
+    if (!keepScroll) window.scrollTo(0, 0);
   }
   function renderList() {
     const cats = ["badge", "title", "boost", "skin", "premium", "mine"];
@@ -2776,10 +2833,17 @@ function renderShop() {
          <div class="nm">${it.names[LANG]}</div>
          ${buyBtnHtml(it)}
        </button>`).join("") + `</div>`;
-    h += `<div class="shop-notice">${ui.notice}</div>`;
+    h += `<div class="shop-notice">${ui.notice}</div>` + tabbarHtml;
     root.innerHTML = h;
     const onTab = root.querySelector(".shop-tab.on");
-    if (onTab) onTab.scrollIntoView({ inline: "center", block: "nearest" });
+    if (onTab && embedded) {
+      /* 페이지 스크롤(탭 위치 기억)을 건드리지 않고 가로만 맞춘다 */
+      const bar = onTab.parentElement;
+      bar.scrollLeft = onTab.offsetLeft -
+        (bar.clientWidth - onTab.clientWidth) / 2;
+    } else if (onTab) {
+      onTab.scrollIntoView({ inline: "center", block: "nearest" });
+    }
     if (hasDeal) {
       $("shopDeal").onclick = () => {
         shopHaptic("light"); shopSfx("tick");
@@ -2858,7 +2922,7 @@ function renderShop() {
          ${action}
          <div class="btns"><button class="act ghost" id="shopBack">${backSvg}${stripEmoji(ui.back)}</button></div>
        </div>
-       <div class="shop-notice">${ui.notice}</div>`;
+       <div class="shop-notice">${ui.notice}</div>` + tabbarHtml;
     $("shopBack").onclick = () => {
       shopHaptic("selection"); shopSfx("tick");
       detailId = null; render();
@@ -2897,7 +2961,10 @@ function renderShop() {
       openBot("shop_unequip_" + it.id);
     };
   }
-  render();
+  render(embedded);
+  return {
+    mount: el => { root = el; root.className = "shop"; render(true); }
+  };
 }
 
 /* ---------- 미니앱 보기 전용 화면 (?app=1) ----------
@@ -2912,6 +2979,13 @@ const APP_GAMES = {
   highlow: ["🔼", "HIGH-LOW"], highcard: ["🃏", "HIGH CARD"],
   blackjack: ["♠️", "BLACKJACK"]
 };
+/* 홈 카테고리: 라이브 / 슬롯 / 미니게임 / 카드게임 */
+const APP_CATEGORIES = [
+  ["라이브", ["baccarat"]],
+  ["슬롯", ["slot_fruit", "slot_bolt", "slot_jackpot"]],
+  ["미니게임", ["dice", "mines", "roulette", "crash"]],
+  ["카드게임", ["highlow", "highcard", "blackjack"]]
+];
 const APP_BGS = [
   ["chips", "칩 더미", "radial-gradient(ellipse at 78% 65%,#3a2c08,#0d1526 70%)"],
   ["table", "카드 테이블", "radial-gradient(ellipse at 75% 45%,#14532d,#0d1526 72%)"],
@@ -2925,7 +2999,7 @@ const APP_GUIDE = [
   ["🃏 카드 게임센터", "🔼 HIGH-LOW · RTP 97%\n다음 카드가 높은지 낮은지 맞혀요. 적중할 때마다 누적 배수에 0.97 ÷ 적중 확률이 곱해지고, 최대 43배에서 자동 정산돼요. 같은 숫자는 연승·배수가 유지돼요.\n\n🃏 HIGH CARD · RTP 97%\n높은 카드가 이기고 A가 가장 높아요. 승리 0.94:1, 무승부는 베팅액 반환이에요.\n\n♠️ BLACKJACK · RTP 약 99%\n블랙잭 1.5배, 일반 승리 1:1, 딜러는 17에서 멈춰요. DOUBLE 가능, SPLIT·INSURANCE는 없어요."],
   ["🎮 미니게임", "🎲 다이스 · RTP 97%\n결과값 0.00~100.00 UNDER/OVER, 적중 배수 = 0.97 ÷ 적중 확률이에요.\n\n💣 마인즈 · RTP 97%\n5×5에서 지뢰를 피해 칸을 열수록 배수가 쌓여요. 언제 캐시아웃해도 RTP 97%예요.\n\n🎡 룰렛 · RTP 약 97.3%\n유럽식 0~36. 빨강/검정·홀/짝 1:1, 더즌 2:1, 숫자 직접 35:1이에요.\n\n📈 크래시 · RTP 97%\n목표 배수에 도달하면 그 배수만큼 받아요. 도달 확률 = 0.97 ÷ 목표 배수, 3% 확률로 1.00x에서 바로 크래시해요."],
   ["🎰 슬롯 3종", "🍒 과일 슬롯 · RTP 96.5% · 최대 400배\n스캐터 3개 확률 1/140으로 프리스핀 10회(1.2배), 5연속 당첨 시 다음 스핀 1.2배예요.\n\n⚡ 번개 슬롯 · RTP 97% · 최대 800배\n⚡ 3개 이상 확률 1/20으로 배수 라운드(2→4→8→16배, 단계 성공 50%)에 들어가요. 진입 즉시 캐시아웃하면 RTP 약 82%예요.\n\n👑 잭팟 슬롯 · RTP 94% · 베팅 상한 20,000칩\n베팅의 4%가 프로그레시브 4단 풀에 적립돼요. 잭팟 확률 미니 1/200 · 마이너 1/1,000 · 메이저 1/5,000 · 그랜드 1/25,000이에요."],
-  ["🔍 공정성 검증", "모든 게임은 Provably Fair 방식이에요.\n1. 베팅 전 해시 공개 — 결과가 이미 정해졌다는 증거예요.\n2. 게임 중 씨앗 비공개 — 해시만으로 결과를 알 수 없어요.\n3. 종료 후 씨앗 공개 — 다시 계산하면 실제 결과와 일치해요.\n기록 탭에서 판을 누르면 해시와 공개된 씨앗을 볼 수 있어요. 공개된 씨앗은 폐기되고 다음 판은 새 씨앗으로 시작해요."]
+  ["🔍 공정성 검증", "모든 게임은 Provably Fair 방식이에요.\n1. 베팅 전 해시 공개 — 결과가 이미 정해졌다는 증거예요.\n2. 게임 중 씨앗 비공개 — 해시만으로 결과를 알 수 없어요.\n3. 종료 후 씨앗 공개 — 다시 계산하면 실제 결과와 일치해요.\n더보기 기록에서 판을 누르면 해시와 공개된 씨앗을 볼 수 있어요. 공개된 씨앗은 폐기되고 다음 판은 새 씨앗으로 시작해요."]
 ];
 
 async function renderApp() {
@@ -2988,8 +3062,7 @@ async function renderApp() {
   const headHtml = title =>
     `<div class="app-head"><div class="app-title">${escHtml(title)}</div>` +
     `<div class="app-bal"><div class="app-pill">${coinSvg}${fmt(bal)}</div>` +
-    `<div class="app-pill">${gemSvg}${fmt(gems)}</div>` +
-    `<button class="app-refresh" data-go="go_app">새로고침</button></div></div>` +
+    `<div class="app-pill">${gemSvg}${fmt(gems)}</div></div></div>` +
     (stale ? `<div class="app-stale" role="status">⚠️ 5분이 지난 정보예요. ` +
       `최신 잔액·순위는 새로고침해 주세요.` +
       `<button data-go="go_app">새로고침</button></div>` : "");
@@ -3010,8 +3083,21 @@ async function renderApp() {
       `</div>`
     : `<div class="app-empty">아직 순위가 없어요.</div>`;
 
-  let tab = "home", rankTab = "chip", histFilter = "all",
-      histOpen = -1;
+  /* 진입 경로: 기본 홈, tab=shop이면 상점 탭,
+     screen=card면 내 정보 자랑 카드 만들기,
+     screen=hist/guide면 더보기 하위 화면. 허용 목록만 받는다. */
+  let tab = ["home", "rank", "shop", "me", "more"]
+    .includes(q.get("tab")) ? q.get("tab") : "home";
+  let meScreen = q.get("screen") === "card" ? "card" : "profile";
+  let moreScreen = ["hist", "guide"].includes(q.get("screen"))
+    ? q.get("screen") : "menu";
+  if (meScreen === "card") tab = "me";
+  if (moreScreen !== "menu") tab = "more";
+  let rankTab = "chip", histFilter = "all", histOpen = -1;
+  const scrollPos = {};
+  const viewKey = () => tab === "me" ? "me:" + meScreen
+    : tab === "more" ? "more:" + moreScreen : tab;
+  let shopCtl = null;
   const card = (snap.card && typeof snap.card === "object")
     ? snap.card : {};
   const periods = (card.periods && typeof card.periods === "object")
@@ -3030,23 +3116,29 @@ async function renderApp() {
       `${best === null ? "-" : signed(best)}`;
   };
   const viewHome = () => {
-    const games = arr(snap.games).filter(g =>
-      Array.isArray(g) && APP_GAMES[g[0]]);
-    return headHtml("홈") +
-      `<div class="app-sub">${escHtml(myName)}님, 게임을 고르면 봇 게임 화면으로 이동해요. 베팅과 정산은 봇에서 해요.</div>` +
-      `<div class="app-grid">` + games.map(g => {
-        const meta = APP_GAMES[g[0]];
-        const wide = g[0] === "baccarat" ? " wide" : "";
-        const live = g[0] === "baccarat"
-          ? ` <span class="app-live">🔴 LIVE</span>` : "";
-        return `<button class="app-game${wide}" data-go="go_${g[0]}">` +
-          `<span class="ic">${meta[0]}</span>` +
-          `<span class="nm">${escHtml(meta[1])}${live}</span>` +
-          `<span class="meta">${escHtml(gameMeta(g))}</span></button>`;
-      }).join("") + `</div>` +
-      `<div class="app-btnrow">` +
-      `<button class="app-btn ghost" data-go="go_attendance">🎁 출석 보상${me[10] === 1 ? " (수령 완료)" : ""}</button>` +
-      `<button class="app-btn ghost" data-go="go_shop">🛒 상점</button></div>`;
+    const byId = {};
+    arr(snap.games).forEach(g => {
+      if (Array.isArray(g) && APP_GAMES[g[0]]) byId[g[0]] = g;
+    });
+    const gameBtn = g => {
+      const meta = APP_GAMES[g[0]];
+      const wide = g[0] === "baccarat" ? " wide" : "";
+      const live = g[0] === "baccarat"
+        ? ` <span class="app-live">🔴 LIVE</span>` : "";
+      return `<button class="app-game${wide}" data-go="go_${g[0]}">` +
+        `<span class="ic">${meta[0]}</span>` +
+        `<span class="nm">${escHtml(meta[1])}${live}</span>` +
+        `<span class="meta">${escHtml(gameMeta(g))}</span></button>`;
+    };
+    return `<div class="app-sub">${escHtml(myName)}님, 게임을 고르면 봇 게임 화면으로 이동해요. 베팅과 정산은 봇에서 해요.</div>` +
+      APP_CATEGORIES.map(([title, ids]) => {
+        const games = ids.map(id => byId[id]).filter(Boolean);
+        if (!games.length) return "";
+        return `<div class="app-sec">${escHtml(title)}</div>` +
+          `<div class="app-grid">` + games.map(gameBtn).join("") +
+          `</div>`;
+      }).join("") +
+      `<button class="app-btn ghost" data-go="go_attendance">🎁 출석 보상${me[10] === 1 ? " (수령 완료)" : ""}</button>`;
   };
   const viewRank = () => {
     const season = (snap.season && typeof snap.season === "object")
@@ -3068,8 +3160,7 @@ async function renderApp() {
         `<div class="app-mybar"><span>내 시즌 순위 ${num(mySeason[0]) ? mySeason[0] + "위" : "-"}</span>` +
         `<span style="margin-left:auto">${fmt(num(mySeason[1]) || 0)}점</span></div>`;
     }
-    return headHtml("랭킹") +
-      `<div class="app-tabs">` +
+    return `<div class="app-tabs">` +
       `<button class="app-tab${rankTab === "chip" ? " on" : ""}" data-rank="chip">보유 칩 랭킹</button>` +
       `<button class="app-tab${rankTab === "season" ? " on" : ""}" data-rank="season">시즌 랭킹</button></div>` +
       body;
@@ -3082,8 +3173,7 @@ async function renderApp() {
     const best = arr(prof.best);
     const items = arr(prof.items);
     const badge = str(me[6], 4), title = str(me[7], 24);
-    return headHtml("내 정보") +
-      `<div class="app-card"><div class="big">${escHtml(myName)}</div>` +
+    return `<div class="app-card"><div class="big">${escHtml(myName)}</div>` +
       `<div class="app-sub">${badge ? escHtml(badge) + " " : ""}` +
       `${title ? "[" + escHtml(title) + "] · " : ""}` +
       `보유 ${fmt(bal)}칩 · 💎 ${fmt(gems)} · 순위 ${num(me[4]) ? me[4] + "위" : "-"}</div></div>` +
@@ -3102,10 +3192,10 @@ async function renderApp() {
       `<div class="v">${fmt(num(best[2]) || 0)}회</div></div>` +
       `<div class="app-stat"><div class="k">시즌 순위</div>` +
       `<div class="v">${num(arr((snap.season || {}).my)[0]) ? arr(snap.season.my)[0] + "위" : "-"}</div></div></div>` +
+      `<button class="app-btn" data-me="card">🏆 자랑 카드 만들기</button>` +
       `<div class="app-btnrow">` +
       `<button class="app-btn ghost" data-go="go_attendance">🎁 출석</button>` +
-      `<button class="app-btn ghost" data-go="go_gems">💎 보석 교환</button>` +
-      `<button class="app-btn ghost" data-go="go_shop">🛒 상점</button></div>` +
+      `<button class="app-btn ghost" data-go="go_gems">💎 보석 교환</button></div>` +
       `<div class="app-sec">내 아이템</div>` +
       (items.length
         ? `<div class="app-items">` + items.map(it =>
@@ -3143,6 +3233,11 @@ async function renderApp() {
       const amount = spec.headline || signed(spec.net);
       const cls = spec.gold ? " gold" : spec.net < 0 ? " loss" : "";
       const referral = str(card.referral, 24);
+      const rawUser = str(card.username, 32) || str(me[1], 32);
+      const handle = /^[A-Za-z0-9_]{1,32}$/.test(rawUser)
+        ? "@" + rawUser : (str(card.name, 24) || myName);
+      const todayKst = new Date(Date.now() + 9 * 3600 * 1000)
+        .toISOString().slice(0, 10);
       preview = `<div class="pnl-wrap"><div class="pnl-prev">` +
         `<div class="bg" style="${bgStyle}"></div><div class="shade"></div>` +
         `<div class="brand">XWIN</div><div class="body">` +
@@ -3156,18 +3251,18 @@ async function renderApp() {
         `<div class="row"><div class="label">Position</div>` +
         `<div class="value">${spec.payout === null ? "-" : fmt(spec.payout) + "칩"}</div></div>` +
         `</div></div><div class="footer"><div class="profile">` +
-        `<div class="avatar">${escHtml((str(card.name, 24) || "X").slice(0, 1).toUpperCase())}</div>` +
-        `<div class="handle">${escHtml(str(card.name, 24) || myName)}</div></div>` +
+        `<div class="avatar">${escHtml(handle.replace(/^@/, "").slice(0, 1).toUpperCase() || "X")}</div>` +
+        `<div class="handle">${escHtml(handle)}</div></div>` +
         `<div class="sub">추천인 코드 입력하고 <b>10,000칩</b> 받기 <i>·</i> <em>@Xwin1bot</em>` +
         `${referral ? ` <i>·</i> <b>코드 ${escHtml(referral)}</b>` : ""}</div></div>` +
-        `<div class="foot">가상 칩 전용 · 현금화 불가</div>` +
+        `<div class="foot">${todayKst} · @Xwin1bot</div>` +
         `</div></div>`;
     }
     const srcTabs = [["today", "오늘"], ["week", "이번 주"],
                      ["season", "이번 시즌"], ["streak", "연승"]];
     const gallery = arr(card.gallery);
     const needRegister = !!localPhoto && card.has_upload !== 1;
-    return headHtml("자랑 카드") +
+    return `<button class="app-btn ghost app-back" data-me="profile">← 내 정보</button>` +
       `<div class="app-tabs">` + srcTabs.map(([id, lb]) =>
         `<button class="app-tab${cardSrc === id ? " on" : ""}" data-src="${id}">${lb}</button>`
       ).join("") + `</div>` + preview +
@@ -3194,8 +3289,8 @@ async function renderApp() {
         ? `<div class="app-list">` + gallery.map(g =>
             `<div class="app-row"><div class="who">${escHtml(str(g[2], 24))} ` +
             `${netHtml(num(g[3]))}</div>` +
-            `<button class="app-refresh" data-gal="${num(g[0]) || 0}">다시 보기</button>` +
-            `<button class="app-refresh" data-galshare="${escHtml(str(g[2], 24))}|${num(g[3]) || 0}">공유</button></div>`
+            `<button class="app-smallbtn" data-gal="${num(g[0]) || 0}">다시 보기</button>` +
+            `<button class="app-smallbtn" data-galshare="${escHtml(str(g[2], 24))}|${num(g[3]) || 0}">공유</button></div>`
           ).join("") + `</div>`
         : `<div class="app-empty">아직 만든 카드가 없어요.</div>`);
   };
@@ -3236,7 +3331,7 @@ async function renderApp() {
           : "") +
         `</div>`;
     });
-    return headHtml("기록") +
+    return `<button class="app-btn ghost app-back" data-more="menu">← 더보기</button>` +
       `<div class="app-chips">` + filters.map(([id, lb]) =>
         `<button class="app-chip${histFilter === id ? " on" : ""}" data-filter="${id}">${lb}</button>`
       ).join("") + `</div>` +
@@ -3244,27 +3339,76 @@ async function renderApp() {
         : `<div class="app-empty">이 분류의 기록이 없어요.</div>`) +
       `<div class="app-sub">판을 누르면 공정성 검증 정보(해시·공개된 씨앗)를 볼 수 있어요.</div>`;
   };
-  const viewGuide = () => headHtml("안내") +
+  const viewGuide = () =>
+    `<button class="app-btn ghost app-back" data-more="menu">← 더보기</button>` +
     APP_GUIDE.map(([title, body]) =>
       `<details class="app-acc"><summary>${escHtml(title)}</summary>` +
       `<div class="body">${escHtml(body)}</div></details>`).join("") +
     `<div class="app-btnrow">` +
     `<button class="app-btn ghost" data-link="https://t.me/XWIN1111/18">공정성·확률 안내방</button>` +
-    `<button class="app-btn ghost" data-link="https://t.me/XWIN11111">라이브 바카라 로그방</button></div>` +
-    `<div class="app-sub">가상 칩 전용 게임이에요. 칩은 현금화할 수 없어요.</div>`;
-  const VIEWS = { home: viewHome, rank: viewRank, me: viewMe,
-                  card: viewCard, hist: viewHist, guide: viewGuide };
+    `<button class="app-btn ghost" data-link="https://t.me/XWIN11111">라이브 바카라 로그방</button></div>`;
+  const viewMore = () =>
+    `<div class="app-list">` +
+    `<button class="app-row app-menurow" data-more="hist">` +
+    `<span class="lb">📜 기록 (베팅 내역)</span><span class="go">›</span></button>` +
+    `<button class="app-row app-menurow" data-more="guide">` +
+    `<span class="lb">📖 안내 (확률·규칙)</span><span class="go">›</span></button>` +
+    `<button class="app-row app-menurow" data-link="https://t.me/XWIN1111/18">` +
+    `<span class="lb">🔍 공정성·확률 안내방</span><span class="go">›</span></button>` +
+    `<button class="app-row app-menurow" data-link="https://t.me/XWIN11111">` +
+    `<span class="lb">🎴 라이브 바카라 로그방</span><span class="go">›</span></button>` +
+    `</div>`;
+  const TITLES = { home: "홈", rank: "랭킹", shop: "상점",
+                   me: "내 정보", more: "더보기" };
   const TABS = [["home", "🏠", "홈"], ["rank", "🏆", "랭킹"],
-                ["me", "👤", "내 정보"], ["card", "🃏", "자랑 카드"],
-                ["hist", "📜", "기록"], ["guide", "📖", "안내"]];
-  const render = () => {
-    root.innerHTML = VIEWS[tab]() +
+                ["shop", "🛒", "상점"], ["me", "👤", "내 정보"],
+                ["more", "☰", "더보기"]];
+  const currentView = () => {
+    if (tab === "rank") return viewRank();
+    if (tab === "shop") return `<div id="appShopMount"></div>`;
+    if (tab === "me") return meScreen === "card" ? viewCard() : viewMe();
+    if (tab === "more") return moreScreen === "hist" ? viewHist()
+      : moreScreen === "guide" ? viewGuide() : viewMore();
+    return viewHome();
+  };
+  const currentTitle = () => tab === "me" && meScreen === "card"
+    ? "자랑 카드 만들기"
+    : tab === "more" && moreScreen === "hist" ? "기록"
+    : tab === "more" && moreScreen === "guide" ? "안내"
+    : TITLES[tab];
+  const render = restoreY => {
+    const y = restoreY === undefined ? window.scrollY : restoreY;
+    root.innerHTML = headHtml(currentTitle()) + currentView() +
       `<nav class="app-tabbar">` + TABS.map(([id, ic, lb]) =>
         `<button class="${tab === id ? "on" : ""}" data-tab="${id}">` +
         `<span class="ic">${ic}</span>${lb}</button>`).join("") + `</nav>`;
+    if (tab === "shop") {
+      const mount = $("appShopMount");
+      if (shopCtl) shopCtl.mount(mount);
+      else shopCtl = renderShop({ embedded: true, mount,
+        data: (snap.shop && typeof snap.shop === "object")
+          ? snap.shop : {},
+        bal, gems, ts: num(snap.ts) || 0 });
+    }
     root.querySelectorAll("[data-tab]").forEach(el =>
-      el.onclick = () => { tab = el.dataset.tab; render();
-        window.scrollTo(0, 0); });
+      el.onclick = () => {
+        if (el.dataset.tab === tab) return;
+        scrollPos[viewKey()] = window.scrollY;
+        tab = el.dataset.tab;
+        render(scrollPos[viewKey()] || 0);
+      });
+    root.querySelectorAll("[data-me]").forEach(el =>
+      el.onclick = () => {
+        scrollPos[viewKey()] = window.scrollY;
+        meScreen = el.dataset.me;
+        render(scrollPos[viewKey()] || 0);
+      });
+    root.querySelectorAll("[data-more]").forEach(el =>
+      el.onclick = () => {
+        scrollPos[viewKey()] = window.scrollY;
+        moreScreen = el.dataset.more;
+        render(scrollPos[viewKey()] || 0);
+      });
     root.querySelectorAll("[data-go]").forEach(el =>
       el.onclick = () => openBot(el.dataset.go));
     root.querySelectorAll("[data-rank]").forEach(el =>
@@ -3294,8 +3438,7 @@ async function renderApp() {
     root.querySelectorAll("[data-galshare]").forEach(el =>
       el.onclick = () => {
         const [label, net] = el.dataset.galshare.split("|");
-        shareText(`XWIN ${label} ${signed(Number(net) || 0)}! ` +
-          `가상 칩 전용 · 현금화 불가` +
+        shareText(`XWIN ${label} ${signed(Number(net) || 0)}!` +
           (str(card.referral, 24)
             ? `\n추천인 코드 ${str(card.referral, 24)}` : ""));
       });
@@ -3332,13 +3475,13 @@ async function renderApp() {
     if (share) share.onclick = () => {
       const spec = cardSpec();
       if (!spec) return;
-      shareText(`XWIN ${spec.label} ${signed(spec.net)}! ` +
-        `가상 칩 전용 · 현금화 불가` +
+      shareText(`XWIN ${spec.label} ${signed(spec.net)}!` +
         (str(card.referral, 24)
           ? `\n추천인 코드 ${str(card.referral, 24)}` : ""));
     };
+    window.scrollTo(0, y);
   };
-  render();
+  render(0);
 }
 
 /* ---------- 진입 ---------- */
