@@ -2256,7 +2256,8 @@ const SHOP_DESC = {
   ach_streak10: { ko: "카드 게임센터에서 10연승을 달성하면 받을 수 있어요." },
   ach_jackpot: { ko: "잭팟 슬롯 프로그레시브 잭팟에 당첨되면 받을 수 있어요." },
   ach_100games: { ko: "전체 게임 누적 100판을 플레이하면 받을 수 있어요." },
-  ach_seasonchamp: { ko: "시즌 랭킹 1위로 시즌을 마치면 받을 수 있어요." }
+  ach_seasonchamp: { ko: "시즌 랭킹 1위로 시즌을 마치면 받을 수 있어요." },
+  cardbg: { ko: "자랑 카드 기본 배경이 이 스킨으로 바뀌어요." }
 };
 /* [id, 아이콘, 가격, 통화(c=칩/g=보석), 카테고리, 설명키, 이름 ko/fil/id/pt/hi] */
 const SHOP_ITEMS = [
@@ -2303,7 +2304,10 @@ const SHOP_ITEMS = [
   ["prem_frame","🖼",12,"g","premium","frame","프로필 테두리","Profile Frame","Bingkai Profil","Moldura de Perfil","प्रोफ़ाइल फ्रेम"],
   ["prem_defense","🛡",9,"g","premium","defense","방어 연장","Defense Extension","Perpanjangan Pertahanan","Extensão de Defesa","डिफेंस एक्सटेंशन"],
   ["prem_rankboost","📈",11,"g","premium","rankboost","순위 부스트","Rank Boost","Boost Peringkat","Boost de Ranking","रैंक बूस्ट"],
-  ["prem_seasonpass","🎫",50,"g","premium","seasonpass","시즌 패스","Season Pass","Season Pass","Passe de Temporada","सीज़न पास"]
+  ["prem_seasonpass","🎫",50,"g","premium","seasonpass","시즌 패스","Season Pass","Season Pass","Passe de Temporada","सीज़न पास"],
+  ["skin_cardbg_vault","🏦",15,"g","premium","cardbg","금고 카드 배경","금고 카드 배경","금고 카드 배경","금고 카드 배경","금고 카드 배경"],
+  ["skin_cardbg_night","🌃",15,"g","premium","cardbg","야경 카드 배경","야경 카드 배경","야경 카드 배경","야경 카드 배경","야경 카드 배경"],
+  ["skin_cardbg_roulette","🎡",18,"g","premium","cardbg","룰렛 카드 배경","룰렛 카드 배경","룰렛 카드 배경","룰렛 카드 배경","룰렛 카드 배경"]
 ].map(a => ({ id: a[0], icon: a[1], price: a[2], cur: a[3], cat: a[4],
   desc: a[5], names: { ko: a[6], fil: a[7], id: a[8], pt: a[9], hi: a[10] } }));
 const SHOP_BY_ID = {};
@@ -2376,7 +2380,8 @@ const ICON_MAP = {
   prem_x13:["bolt","#ffc533"], prem_lossback:["shield","#00e701"], title_streakking:["trophy","#ffc533"], title_diamondhand:["gem","#3fb6ff"],
   title_defender:["crown","#ffc533"], prem_entrance:["spark","#ff7ab6"],
   prem_namecolor:["palette","#3fb6ff"], prem_frame:["frame","#d5deef"], prem_defense:["shield","#3fb6ff"],
-  prem_rankboost:["chart","#00e701"], prem_seasonpass:["ticket","#ffc533"]
+  prem_rankboost:["chart","#00e701"], prem_seasonpass:["ticket","#ffc533"],
+  skin_cardbg_vault:["frame","#ffc533"], skin_cardbg_night:["moon","#3fb6ff"], skin_cardbg_roulette:["wheel","#ff5c7a"]
 };
 
 
