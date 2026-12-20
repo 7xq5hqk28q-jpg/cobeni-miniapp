@@ -828,6 +828,78 @@
 "use strict";
 const q = new URLSearchParams(location.search);
 const tg = window.Telegram && window.Telegram.WebApp;
+/* ---------- 기본 화면 햅틱·소리 ----------
+   홈·랭킹·상점·내 정보·더보기 등 보기 화면 전용.
+   게임 애니메이션의 기존 소리·햅틱은 건드리지 않는다.
+   햅틱은 텔레그램 HapticFeedback, 미지원 환경은 조용히 무시.
+   소리는 WebAudio 합성(파일 없음), 첫 터치 후 활성화,
+   켜기/끄기 버튼 없이 기기 무음 설정을 따른다. */
+const uiFx = (() => {
+  let ac = null;
+  const ensure = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ac) ac = new AC();
+      if (ac.state === "suspended" || ac.state === "interrupted") {
+        const p = ac.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+      return ac;
+    } catch (e) { return null; }
+  };
+  document.addEventListener("pointerdown", ensure,
+    { passive: true, capture: true });
+  const tone = (freq, dur, gain, delay, type, slideTo) => {
+    const a = ensure();
+    if (!a || a.state !== "running") return;
+    try {
+      const t = a.currentTime + (delay || 0);
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo)
+        o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(a.destination);
+      o.start(t); o.stop(t + dur + .02);
+    } catch (e) {}
+  };
+  const hap = kind => {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (kind === "error")
+          tg.HapticFeedback.notificationOccurred("error");
+        else if (kind === "selection" &&
+                 tg.HapticFeedback.selectionChanged)
+          tg.HapticFeedback.selectionChanged();
+        else tg.HapticFeedback.impactOccurred("light");
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (navigator.vibrate)
+        navigator.vibrate(kind === "error" ? [30, 40, 30] : 10);
+    } catch (e) {}
+  };
+  return {
+    /* 탭 전환·선택: 가벼운 틱 */
+    tick() { hap("selection"); tone(1400, .035, .025, 0, "square"); },
+    /* 카드·버튼 누름: 짧은 클릭음 */
+    tap() { hap("light"); tone(1200, .04, .03, 0, "square"); },
+    /* 상세 열기: 부드러운 팝음 */
+    pop() { hap("light"); tone(520, .09, .05, 0, "sine", 880); },
+    /* 오류·잠금·잔액 부족: 오류 진동 + 낮은 버저음 */
+    error() {
+      hap("error");
+      tone(220, .16, .045); tone(185, .2, .04, .09);
+    },
+    /* 특가 카운트다운 마지막 10초 틱 */
+    countdown() { hap("light"); tone(1500, .04, .03, 0, "square"); }
+  };
+})();
+
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const $ = id => document.getElementById(id);
 const demo = !q.get("game");
@@ -3086,10 +3158,11 @@ function renderShop(opts) {
     if (detailId && SHOP_BY_ID[detailId]) renderDetail(SHOP_BY_ID[detailId]);
     else renderList();
     const staleBtn = $("shopStaleRefresh");
-    if (staleBtn) staleBtn.onclick = () => openBot("go_shop");
+    if (staleBtn) staleBtn.onclick = () => { uiFx.tick(); openBot("go_shop"); };
     root.querySelectorAll("[data-apptab]").forEach(b =>
       b.onclick = () => {
-        if (b.dataset.apptab !== "shop") openBot("go_app");
+        if (b.dataset.apptab === "shop") return;
+        uiFx.tick(); openBot("go_app");
       });
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -3125,7 +3198,7 @@ function renderShop(opts) {
       </button>`;
     }
     h += `<div class="shop-tabs">` + cats.map(c =>
-      `<button class="shop-tab${c === tab ? " on" : ""}" data-tab="${c}">${stripEmoji(ui.tabs[c])}</button>`
+      `<button class="shop-tab${c === tab ? " on" : ""}" data-shopcat="${c}">${stripEmoji(ui.tabs[c])}</button>`
     ).join("") + `</div>`;
     if (!items.length) h += `<div class="shop-empty">${ui.empty}</div>`;
     else h += `<div class="shop-grid">` + items.map(it =>
@@ -3147,7 +3220,7 @@ function renderShop(opts) {
     }
     if (hasDeal) {
       $("shopDeal").onclick = () => {
-        shopHaptic("light"); shopSfx("tick");
+        uiFx.pop();
         detailId = dealItem.id; render();
       };
       if (dealEnds) dealTimer = setInterval(() => {
@@ -3155,17 +3228,20 @@ function renderShop(opts) {
         const left = remainSec();
         if (el) el.textContent = fmtRemain();
         if (dc) dc.classList.toggle("urgent", left <= 60 && left > 0);
-        if (left <= 10 && left > 0) shopHaptic("light");
+        if (left <= 10 && left > 0) uiFx.countdown();
       }, 1000);
     }
-    root.querySelectorAll("[data-tab]").forEach(b =>
+    root.querySelectorAll("[data-shopcat]").forEach(b =>
       b.onclick = () => {
         shopHaptic("selection"); shopSfx("tick");
-        tab = b.dataset.tab; render();
+        tab = b.dataset.shopcat; render();
       });
     root.querySelectorAll("[data-item]").forEach(b =>
       b.onclick = () => {
-        shopHaptic("light"); shopSfx("tick");
+        const it = SHOP_BY_ID[b.dataset.item];
+        const isLocked = it && (locked.has(it.id) ||
+          SHOP_ACH.has(it.id)) && !owned.has(it.id);
+        if (isLocked) uiFx.error(); else uiFx.pop();
         detailId = b.dataset.item; render();
       });
     const guide = $("shopSproutGuide");
@@ -3708,53 +3784,63 @@ async function renderApp() {
           ? snap.shop : {},
         bal, gems, ts: num(snap.ts) || 0 });
     }
-    root.querySelectorAll("[data-tab]").forEach(el =>
+    root.querySelectorAll(".app-tabbar [data-tab]").forEach(el =>
       el.onclick = () => {
         if (el.dataset.tab === tab) return;
+        uiFx.tick();
         scrollPos[viewKey()] = window.scrollY;
         tab = el.dataset.tab;
         render(scrollPos[viewKey()] || 0);
       });
     root.querySelectorAll("[data-me]").forEach(el =>
       el.onclick = () => {
+        uiFx.tap();
         scrollPos[viewKey()] = window.scrollY;
         meScreen = el.dataset.me;
         render(scrollPos[viewKey()] || 0);
       });
     root.querySelectorAll("[data-more]").forEach(el =>
       el.onclick = () => {
+        uiFx.tap();
         scrollPos[viewKey()] = window.scrollY;
         moreScreen = el.dataset.more;
         render(scrollPos[viewKey()] || 0);
       });
     root.querySelectorAll("[data-go]").forEach(el =>
-      el.onclick = () => openBot(el.dataset.go));
+      el.onclick = () => { uiFx.tap(); openBot(el.dataset.go); });
     root.querySelectorAll("[data-rank]").forEach(el =>
-      el.onclick = () => { rankTab = el.dataset.rank; render(); });
+      el.onclick = () => { uiFx.tick();
+        rankTab = el.dataset.rank; render(); });
     root.querySelectorAll("[data-filter]").forEach(el =>
-      el.onclick = () => { histFilter = el.dataset.filter;
+      el.onclick = () => { uiFx.tick();
+        histFilter = el.dataset.filter;
         histOpen = -1; render(); });
     root.querySelectorAll("[data-hist]").forEach(el =>
       el.onclick = ev => {
         if (ev.target.closest("[data-copy]")) return;
+        uiFx.tap();
         const i = Number(el.dataset.hist);
         histOpen = histOpen === i ? -1 : i; render();
       });
     root.querySelectorAll("[data-copy]").forEach(el =>
       el.onclick = () => {
+        uiFx.tick();
         if (navigator.clipboard)
           navigator.clipboard.writeText(el.dataset.copy);
         el.textContent = "복사됐어요";
       });
     root.querySelectorAll("[data-src]").forEach(el =>
-      el.onclick = () => { cardSrc = el.dataset.src; render(); });
+      el.onclick = () => { uiFx.tick();
+        cardSrc = el.dataset.src; render(); });
     root.querySelectorAll("[data-bg]").forEach(el =>
-      el.onclick = () => { cardBg = el.dataset.bg;
+      el.onclick = () => { uiFx.tick(); cardBg = el.dataset.bg;
         localPhoto = null; render(); });
     root.querySelectorAll("[data-gal]").forEach(el =>
-      el.onclick = () => openBot("cardg_" + el.dataset.gal));
+      el.onclick = () => { uiFx.tap();
+        openBot("cardg_" + el.dataset.gal); });
     root.querySelectorAll("[data-galshare]").forEach(el =>
       el.onclick = () => {
+        uiFx.tap();
         const [label, net] = el.dataset.galshare.split("|");
         shareText(`XWIN ${label} ${signed(Number(net) || 0)}!` +
           (str(card.referral, 24)
@@ -3762,6 +3848,7 @@ async function renderApp() {
       });
     root.querySelectorAll("[data-link]").forEach(el =>
       el.onclick = () => {
+        uiFx.tap();
         const url = el.dataset.link;
         if (!/^https:\/\/t\.me\/[A-Za-z0-9_/]+$/.test(url)) return;
         if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
@@ -3771,11 +3858,12 @@ async function renderApp() {
     if (photo) photo.onchange = () => {
       const file = photo.files && photo.files[0];
       if (!file || !file.type.startsWith("image/") ||
-          file.size > 5 * 1024 * 1024) return;
+          file.size > 5 * 1024 * 1024) { uiFx.error(); return; }
       const reader = new FileReader();
       reader.onload = () => {
         if (typeof reader.result === "string" &&
             reader.result.startsWith("data:image/")) {
+          uiFx.pop();
           localPhoto = reader.result;
           localPhotoName = file.name;
           render();
@@ -3785,18 +3873,22 @@ async function renderApp() {
     };
     const make = $("appMakeCard");
     if (make) make.onclick = () => {
+      uiFx.tap();
       const bg = localPhoto ? "upload" : cardBg;
       openBot(cardSrc === "streak" ? "cards_" + bg
         : "cardp_" + cardSrc + "_" + bg);
     };
     const share = $("appShareCard");
     if (share) share.onclick = () => {
+      uiFx.tap();
       const spec = cardSpec();
       if (!spec) return;
       shareText(`XWIN ${spec.label} ${signed(spec.net)}!` +
         (str(card.referral, 24)
           ? `\n추천인 코드 ${str(card.referral, 24)}` : ""));
     };
+    root.querySelectorAll(".app-acc summary").forEach(el =>
+      el.addEventListener("click", () => uiFx.tick()));
     window.scrollTo(0, y);
   };
   render(0);
