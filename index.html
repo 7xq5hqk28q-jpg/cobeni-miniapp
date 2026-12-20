@@ -3253,9 +3253,8 @@ async function renderApp() {
         `</div></div><div class="footer"><div class="profile">` +
         `<div class="avatar">${escHtml(handle.replace(/^@/, "").slice(0, 1).toUpperCase() || "X")}</div>` +
         `<div class="handle">${escHtml(handle)}</div></div>` +
-        `<div class="sub">추천인 코드 입력하고 <b>10,000칩</b> 받기 <i>·</i> <em>@Xwin1bot</em>` +
-        `${referral ? ` <i>·</i> <b>코드 ${escHtml(referral)}</b>` : ""}</div></div>` +
-        `<div class="foot">${todayKst} · @Xwin1bot</div>` +
+        `<div class="sub">추천인 코드 입력하고 <b>10,000칩</b> 받기</div></div>` +
+        `<div class="foot">${todayKst} · @Xwin1bot${referral ? ` · 코드 ${escHtml(referral)}` : ""}</div>` +
         `</div></div>`;
     }
     const srcTabs = [["today", "오늘"], ["week", "이번 주"],
