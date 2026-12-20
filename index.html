@@ -1887,27 +1887,41 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     } else if (!crashShownAt) {
       crashShownAt = now;
       stopCrashTone();
-      particles = Array.from({ length: 30 }, () => {
+      // 크래시 지점이 목표와 같으면(예: 목표 1000x, 지점 1000.00x)
+      // 도달한 것이다. t<1 구간에서는 m이 목표에 닿지 않아
+      // 여기서 확정하지 않으면 폭발로 잘못 표시된다.
+      if (cashoutAt && !cashed && crashAt >= cashoutAt - 1e-9) {
+        cashed = true;
+        const net = Math.floor(bet * cashoutAt) - bet;
+        $("status").innerHTML =
+          T("🎉 목표 {x}x 도달", { x: cashoutAt.toFixed(2) }) +
+          (bet ? ` · +${chip(net)}` : "");
+      }
+      particles = cashed ? null : Array.from({ length: 30 }, () => {
         const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 230;
         return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70,
                  r: 3 + Math.random() * 5, t0: now };
       });
-      draw(crashAt, durSec, true, now);
+      draw(crashAt, durSec, !cashed, now);
       const mult = $("mult");
-      mult.textContent = "💥 " + crashAt.toFixed(2) + "x";
+      mult.textContent = (cashed ? "" : "💥 ") + crashAt.toFixed(2) + "x";
       $("cardMult").textContent = crashAt.toFixed(2) + "x";
-      $("cardMult").style.color = "#f43f3a";
+      $("cardMult").style.color = cashed ? "#22e06c" : "#f43f3a";
       $("cardPay").textContent = chip(cashed
         ? (settledPayout !== null ? settledPayout
            : Math.floor(bet * cashoutAt)) : 0);
-      mult.style.color = "#f43f3a";
-      $("stage").classList.remove("shake"); void $("stage").offsetWidth;
-      if (!reduced) $("stage").classList.add("shake");
-      sfx("crash"); haptic("heavy");
-      if (!cashed) $("status").textContent = T("💥 크래시");
+      mult.style.color = cashed ? "#22e06c" : "#f43f3a";
+      if (!cashed) {
+        $("stage").classList.remove("shake"); void $("stage").offsetWidth;
+        if (!reduced) $("stage").classList.add("shake");
+        sfx("crash"); haptic("heavy");
+        $("status").textContent = T("💥 크래시");
+      } else {
+        sfx("cashout"); haptic("success");
+      }
       rafId = requestAnimationFrame(frame);
     } else if (now - crashShownAt < (reduced ? 60 : 800)) {
-      draw(crashAt, durSec, true, now);  // 카메라가 마저 따라와 멈추는 동안 파티클 재생
+      draw(crashAt, durSec, !cashed, now);  // 카메라가 마저 따라와 멈추는 동안 파티클 재생
       rafId = requestAnimationFrame(frame);
     } else {
       playing = false;
