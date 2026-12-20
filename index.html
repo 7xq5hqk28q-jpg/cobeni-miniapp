@@ -163,6 +163,7 @@
   .result-card.lose .result-mult{color:#8a97ad;text-shadow:none}
   .result-divider{height:1px;background:rgba(255,255,255,.16);margin:14px 6px}
   .result-net{font-size:24px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+  .result-boost{font-size:13px;font-weight:700;color:#ffc533;margin-top:6px}
   .result-card.lose .result-net{color:#ff5a52}
   .result-head{font-size:15px;font-weight:800;color:#c7d2e4;margin-bottom:10px}
   .result-mult,.result-net{display:inline-block;transform-origin:center}
@@ -969,16 +970,30 @@ function showResultPanel(o) {
   // 패널 금액은 순손익이 아니라 실제 지급액이다.
   // 승리 +지급액, 원금 반환 +베팅금, 패배 0칩.
   const payout = Math.max(0, o.payout || 0);
+  /* 부스트 추가 지급/환급: 봇이 payout(게임 지급액)과 별도로
+     boost 파라미터로 넘기면 패널 금액에 합산해 표시한다.
+     (봇이 payout에 이미 합산한 경우 boost를 또 넘기면 안 된다.) */
+  const boostAmt = Math.min(1e12,
+    Math.max(0, Number(q.get("boost")) || 0));
+  const totalPayout = payout + boostAmt;
   const mult = o.win && betAmt > 0 ? payout / betAmt : 0;
-  const payText = v => payout > 0 ? "+" + chip(v) : chip(0);
-  const panelSkin = q.get("panel") === "gold" ? " skin-gold"
-    : q.get("panel") === "rainbow" ? " skin-rainbow" : "";
+  const payText = v => totalPayout > 0 ? "+" + chip(v) : chip(0);
+  /* 옛 링크의 스킨 파라미터(skin_panel_gold 등)도 받아준다.
+     알 수 없는 값은 기본 패널로 떨어진다. */
+  const panelParam = q.get("panel");
+  const panelSkin = (panelParam === "gold"
+      || panelParam === "skin_panel_gold") ? " skin-gold"
+    : (panelParam === "rainbow"
+      || panelParam === "skin_panel_rainbow") ? " skin-rainbow" : "";
   $("panel").innerHTML =
     `<div class="result-card${o.win ? "" : " lose"}${panelSkin}">
        ${o.headline ? `<div class="result-head">${escHtml(o.headline)}</div>` : ""}
        <div class="result-mult" id="panelMult">0.00x</div>
        <div class="result-divider"></div>
        <div class="result-net" id="panelNet">${payText(0)}</div>
+       ${boostAmt > 0
+         ? `<div class="result-boost">부스트 +${chip(boostAmt)} 포함</div>`
+         : ""}
      </div>`;
   if (o.win && !reduced) { const f = $("winFlash");
     f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
@@ -990,12 +1005,12 @@ function showResultPanel(o) {
   // 햅틱 틱+틱 사운드, 완료 시 긴 진동+차임. 큰 당첨은 강한
   // 패턴, 패배는 약한 진동만.
   const multEl = $("panelMult"), netEl = $("panelNet");
-  const bigWin = o.win && (mult >= 10 || payout >= 100000);
+  const bigWin = o.win && (mult >= 10 || totalPayout >= 100000);
   // 작은 금액 0.6초, 큰 금액 최대 1.8초 (금액 로그 비례).
   // 패배(지급액 0)는 카운트업 없이 짧게 마무리한다.
   const CDUR = reduced ? 1
-    : payout <= 0 ? 350
-    : clamp(600 + (Math.log10(Math.max(1, payout)) - 3) * 300,
+    : totalPayout <= 0 ? 350
+    : clamp(600 + (Math.log10(Math.max(1, totalPayout)) - 3) * 300,
             600, 1800);
   const t0 = performance.now();
   let lastTickStep = -1, finished = false;
@@ -1006,7 +1021,7 @@ function showResultPanel(o) {
   const finishCountup = () => {
     if (finished) return; finished = true;
     multEl.textContent = mult.toFixed(2) + "x";
-    netEl.textContent = payText(payout);
+    netEl.textContent = payText(totalPayout);
     if (reduced) return;
     multEl.classList.add("pop"); netEl.classList.add("pop");
     if (o.win) {
@@ -1031,8 +1046,8 @@ function showResultPanel(o) {
     const t = Math.min(1, (now - t0) / CDUR);
     const e = 1 - Math.pow(1 - t, 3);
     multEl.textContent = (mult * e).toFixed(2) + "x";
-    netEl.textContent = payText(payout * e);
-    if (!reduced && payout > 0 && t < 1) {
+    netEl.textContent = payText(totalPayout * e);
+    if (!reduced && totalPayout > 0 && t < 1) {
       const tickStep = Math.floor(e * 10);
       if (tickStep !== lastTickStep) {
         lastTickStep = tickStep;
@@ -2192,7 +2207,7 @@ const SHOP_DESC = {
     id: "Bingkai panel hasil mini app akan berubah.",
     pt: "A borda do painel de resultado do mini app muda.",
     hi: "मिनी ऐप रिज़ल्ट पैनल का बॉर्डर बदल जाएगा।" },
-  x13: { ko: "15판 동안 당첨 지급 ×1.3 (베팅 30,000칩 이상, 50,000칩분까지 적용, 판당 추가 지급 최대 60,000칩, 7일 유효). HIGH CARD·BLACKJACK·잭팟 슬롯 제외. 50,000칩 베팅에서 가장 유리해요.",
+  x13: { ko: "15판 동안 당첨 지급 ×1.3 (베팅 30,000칩 이상, 50,000칩분까지 적용, 판당 추가 지급 최대 60,000칩, 7일 유효). HIGH CARD·BLACKJACK·잭팟 슬롯 제외. 50,000칩 베팅에서 가장 유리해요. 패배한 판도 남은 판수가 차감돼요. 만료 여부는 정산 시점 기준이에요.",
     fil: "Payout ×1.3 sa 15 na laro (taya 30,000 chips pataas, hanggang 50,000 chips, valid 7 araw).",
     id: "Payout ×1.3 selama 15 permainan (taruhan minimal 30.000 chip, berlaku hingga 50.000 chip, valid 7 hari).",
     pt: "Prêmio ×1.3 por 15 partidas (aposta de 30.000 fichas ou mais, aplicado até 50.000 fichas, válido por 7 dias).",
@@ -2232,7 +2247,7 @@ const SHOP_DESC = {
     id: "+10% poin musim selama 1 jam.",
     pt: "+10% de pontos da temporada por 1 hora.",
     hi: "1 घंटे तक सीज़न पॉइंट +10%।" },
-  seasonpass: { ko: "이번 시즌 매일 10,000칩 보상, 전용 칭호, 상점 10% 할인.",
+  seasonpass: { ko: "이번 시즌 매일 10,000칩 보상, 전용 칭호, 상점 10% 할인. 시즌 종료가 임박하면 남은 보상 일수가 적어요.",
     fil: "10,000 chips araw-araw ngayong season, exclusive title, 10% discount sa shop.",
     id: "10.000 chip setiap hari musim ini, gelar eksklusif, diskon toko 10%.",
     pt: "10.000 fichas por dia nesta temporada, título exclusivo e 10% de desconto na loja.",
@@ -2377,18 +2392,32 @@ function renderShop() {
     .map(s => s.trim()).filter(isCatalogId));
   const owned = idSet(q.get("owned")), equipped = idSet(q.get("equipped")),
         locked = idSet(q.get("locked"));
+  const clampAmt = (v, max) => {
+    const n = Number(v);
+    return Number.isFinite(n)
+      ? Math.min(max, Math.max(0, Math.floor(n))) : 0;
+  };
   const counts = {};
   (q.get("counts") || "").split(",").forEach(p => {
     const i = p.lastIndexOf(":");
     const id = i > 0 ? p.slice(0, i).trim() : "";
-    if (isCatalogId(id)) counts[id] = Number(p.slice(i + 1)) || 0;
+    if (isCatalogId(id)) counts[id] = clampAmt(p.slice(i + 1), 1e6);
   });
-  const bal = Number(q.get("bal")) || 0, gems = Number(q.get("gems")) || 0;
+  const bal = clampAmt(q.get("bal"), 1e15),
+        gems = clampAmt(q.get("gems"), 1e9);
   const dealItem = isCatalogId(q.get("deal"))
     ? SHOP_BY_ID[q.get("deal")] : null;
-  const dealPrice = Number(q.get("deal_price"));
-  const dealEnds = Number(q.get("deal_ends")) || 0;
-  const hasDeal = dealItem && Number.isFinite(dealPrice) && dealPrice >= 0;
+  const dealPrice = clampAmt(q.get("deal_price"), 1e12);
+  const dealEnds = clampAmt(q.get("deal_ends"), 4102444800);
+  /* 스냅샷 발급 시각(ts)/버전(ver): 오래된 링크로 열면 잔액·특가·
+     보유가 낡았을 수 있어 새로고침을 유도한다. 구매 가격은 봇이
+     서버에서 다시 계산하므로 낡은 표시로 싸게 살 수는 없다.
+     특가 종료 시각이 지났으면 특가 가격 표시를 거둔다. */
+  const snapTs = clampAmt(q.get("ts"), 4102444800);
+  const dealExpired = !!(dealItem && dealEnds
+    && dealEnds * 1000 <= Date.now());
+  const hasDeal = dealItem && !dealExpired
+    && q.get("deal_price") !== null;
   const priceOf = it => hasDeal && it.id === dealItem.id ? dealPrice : it.price;
   /* 상점 햅틱·효과음 (소리 토글/구매 성공 연출 없음) */
   let shopAudio = null;
@@ -2515,6 +2544,13 @@ function renderShop() {
   document.querySelector(".wrap").appendChild(root);
   let tab = "badge", detailId = null, dealTimer = null;
   const stripEmoji = t => t.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  const snapAgeSec = snapTs
+    ? Math.floor(Date.now() / 1000) - snapTs : null;
+  const snapStale = !shopSample && (dealExpired || snapAgeSec === null
+    || snapAgeSec > 300 || snapAgeSec < -60);
+  const staleHtml = snapStale
+    ? `<div class="shop-notice" role="status">⚠️ 잔액·특가·보유 정보가 오래됐을 수 있어요. 봇에서 상점을 다시 열어 새로고침해 주세요. 구매 가격은 봇에서 다시 계산돼요.</div>`
+    : "";
   const headHtml =
     `<div class="shop-head"><div class="shop-title">${stripEmoji(ui.title)}</div>
        <div class="shop-bal"><span class="pill">${coinSvg(18)}<span>${chip(bal)}</span></span><span class="pill">${gemSvg(16)}<span>${fmt(gems)}</span></span></div>
@@ -2541,7 +2577,7 @@ function renderShop() {
       : SHOP_ITEMS.filter(it => it.cat === tab &&
           (shopOnSale(it) ||
            (shopSample && it.id === "badge_sprout")));
-    let h = headHtml;
+    let h = headHtml + staleHtml;
     if (sproutGuide() && !sproutGuideClosed && tab === "badge") {
       const sprout = SHOP_BY_ID["badge_sprout"];
       h += `<div class="shop-sprout-guide" id="shopSproutGuide">
@@ -2643,7 +2679,7 @@ function renderShop() {
         + `<div class="shop-insufficient-msg">${insufficientText(it)}</div>`;
     else
       action = `<div class="btns"><button class="act${sproutGuide() && it.id === "badge_sprout" ? " sprout-pulse" : ""}" id="shopBuy">${it.id === "badge_sprout" ? "무료로 구매" : ui.buy}</button></div>`;
-    root.innerHTML = headHtml +
+    root.innerHTML = headHtml + staleHtml +
       `<div class="shop-detail">
          <div class="icbox">${iconHtml(it, 64)}</div>
          <div class="nm">${it.names[LANG]}</div>
