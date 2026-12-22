@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,input,select{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -896,6 +897,19 @@
   .fx-banner,.fx-banner.mega{box-shadow:0 8px 24px rgba(0,0,0,.45)}
   #stage svg[viewBox="0 0 340 348"]{background:none;overflow:visible;
     transform:perspective(900px) rotateX(22deg);transform-origin:50% 55%}
+  .dice-panel .dice-num,.dice-chip,.dice-scale,.dice-head{font-family:Montserrat,Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+  .dice-panel .dice-num{font-weight:900;letter-spacing:-.03em;text-shadow:0 5px 0 #071824}
+  .dice-chip-row{height:50px}
+  .dice-chip{min-width:66px;height:46px;line-height:46px;padding:0 6px;border-radius:0;text-align:center;
+    font-size:18px;font-weight:900;background:#fff;color:#0f212e;
+    clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+  .mine-cell:has(.is-hit)::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
+    background:radial-gradient(circle,#fff 0 18%,#ffc533 32%,#ed4163 52%,transparent 68%);
+    opacity:0;animation:mineBoom .5s ease-out .2s}
+  @keyframes mineBoom{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
+  .mine-cell:has(.is-hit){z-index:2}
+  .dice-chip-row{display:none}
+  .dice-slider{margin-top:18px}
 </style>
 </head>
 <body>
@@ -1480,7 +1494,8 @@ function noise(dur, gain, freq, delay) {
   src.connect(f).connect(g).connect(ac.destination); src.start(t);
 }
 function sfx(name, vol) {
-  if (name === "tick") tone(1500, .035, "square", vol || .07);
+  if (name === "bounce") { tone(2300, .045, "triangle", vol || .14, 900); noise(.025, vol || .14, 4200); }
+  else if (name === "tick") tone(1500, .035, "square", vol || .07);
   else if (name === "rattle") noise(.05, vol || .08, 2600);
   else if (name === "mtick") tone(720, .08, "sine", .1, 1180);
   else if (name === "chime") [988, 1319].forEach((f, i) =>
@@ -1825,15 +1840,23 @@ function playRoulette(result, demoPayout, demoBet) {
     const ballA = t >= 1 ? ballFinal : ballFinal * spinEase(t, 2.55);
     const dropF = smoothstep((t - .55) / .35);
     if (dropF > 0 && !dropped) { dropped = true; haptic("light"); }
-    const bounce = dropF > 0 && dropF < 1
-      ? Math.abs(Math.sin(dropF * Math.PI * 4)) * 5.5 * (1 - dropF) : 0;
-    const ballR = t >= 1 ? 128 : 158 - 30 * dropF - bounce;
-    if (dropF > .25 && dropF < 1 && now - lastRattle > 170) {
-      lastRattle = now; sfx("rattle", .05 * (1 - dropF) + .015);
+    // 튕김 5번: 갈수록 낮고 짧게, 바닥에 닿을 때마다 소리
+    const HOP = [0, .32, .57, .76, .9, 1], AMP = [18, 12, 8, 4.5, 2];
+    let hop = 0, h = 0;
+    if (dropF > 0 && dropF < 1) {
+      while (dropF >= HOP[hop + 1]) hop++;
+      const u = (dropF - HOP[hop]) / (HOP[hop + 1] - HOP[hop]);
+      h = AMP[hop] * 4 * u * (1 - u);
     }
+    const contact = dropF >= 1 ? 6 : dropF > 0 ? hop + 1 : 0;
+    if (contact > (+ball.dataset.hit || 0)) {
+      ball.dataset.hit = contact; sfx("bounce", .2 - contact * .025); haptic("light");
+    }
+    const ballR = t >= 1 ? 128 : 158 - 30 * dropF - h;
+    ball.setAttribute("r", 8.6 + h * .2);
     const [bx, by] = polar(C, C, ballR, ballA);
     ball.setAttribute("cx", bx); ball.setAttribute("cy", by);
-    ballShadow.setAttribute("cx", bx + 4.5); ballShadow.setAttribute("cy", by + 6);
+    ballShadow.setAttribute("cx", bx + 4.5 + h * .4); ballShadow.setAttribute("cy", by + 6 + h * .7);
     if (t < 1) rafId = requestAnimationFrame(frame);
     else { playing = false; finishRoulette(result, demoPayout, demoBet); }
   }
@@ -1959,12 +1982,12 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
         ctx.save(); ctx.setLineDash([9, 8]);
         const near = cashoutAt ? clamp(m / cashoutAt, 0, 1) : 0;
         ctx.globalAlpha = cashed ? 1 : .45 + .55 * near;
-        ctx.strokeStyle = cashed ? "#22e06c" : "#ff8c1a";
+        ctx.strokeStyle = cashed ? "#22e06c" : "#b1bad3";
         ctx.lineWidth = 2 + near * 1.6;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         ctx.globalAlpha = 1;
         ctx.restore();
-        ctx.fillStyle = cashed ? "#22e06c" : "#ff8c1a";
+        ctx.fillStyle = cashed ? "#22e06c" : "#b1bad3";
         ctx.font = "700 19px Pretendard, sans-serif";
         ctx.fillText(T("목표 {x}x", { x: cashoutAt.toFixed(2) }), W - 150, y - 10);
       }
@@ -1991,7 +2014,7 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
     // 곡선 아래 면적
     traceSmooth();
     ctx.lineTo(ex, H + 60); ctx.lineTo(pts[0][0], H + 60); ctx.closePath();
-    ctx.fillStyle = crashed ? "rgba(237,65,99,.55)" : "#ff9d00";
+    ctx.fillStyle = crashed ? "rgba(237,65,99,.35)" : "rgba(0,231,1,.2)";
     ctx.fill();
     // 단색 곡선 (글로우 트레일 없음)
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -2013,37 +2036,36 @@ function playCrash(crashAt, cashoutAt, demoAmount) {
       } else wave = null;
     }
     if (crashed) {
-      // 폭발 파티클
-      if (particles) {
-        particles.forEach(p => {
-          const pt = (now - p.t0) / 750;
-          if (pt >= 1) return;
-          const px = ex + p.vx * pt, py = ey + p.vy * pt + 190 * pt * pt;
-          ctx.beginPath(); ctx.arc(px, py, p.r * (1 - pt * .6), 0, 7);
-          ctx.fillStyle = `rgba(255,${120 + Math.floor(80 * (1 - pt))},60,${1 - pt})`;
-          ctx.fill();
-        });
+      // 그래프는 그대로 두고 로켓 위치에서만 폭발
+      const t0b = cv.boom || (cv.boom = now), k = Math.min(1, (now - t0b) / 700), o = 1 - k;
+      const dot = (x, y, r, c) => { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fillStyle = c; ctx.fill(); };
+      const e = 1 - o * o * o;
+      ctx.beginPath(); ctx.arc(ex, ey, 20 + e * 95, 0, 7);
+      ctx.strokeStyle = `rgba(255,255,255,${o})`; ctx.lineWidth = 8 * o; ctx.stroke();
+      for (let i = 0; i < 9; i++) {
+        const a = i * .7, d = e * (30 + (i % 3) * 16), x = ex + Math.cos(a) * d, y = ey + Math.sin(a) * d;
+        dot(x, y, 26 * o + 4, `rgba(237,65,99,${o})`);
+        dot(x, y, 17 * o, `rgba(255,157,0,${o})`);
+        dot(ex + Math.cos(a + .3) * e * 120, ey + Math.sin(a + .3) * e * 120, 5 * o, `rgba(255,197,51,${o})`);
       }
-      // 크래시 빨간 꺾임: 머리에서 아래로 꺾여 떨어지는 선
-      ctx.strokeStyle = "#f43f3a"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(ex, ey);
-      ctx.lineTo(ex + 34, ey + 42); ctx.lineTo(ex + 58, ey + 118); ctx.stroke();
-      ctx.lineWidth = 8;
-      const s = 17;
-      ctx.beginPath();
-      ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s);
-      ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s); ctx.stroke();
+      dot(ex, ey, 34 * o * o, `rgba(255,255,255,${o})`);
     } else {
-      // 머리 점 잔상 (최근 위치가 옅게 남아 속도감) + 배수 따라 크기 증가
-      headTrail.push([ex, ey]); if (headTrail.length > 14) headTrail.shift();
-      headTrail.forEach(([tx2, ty2], i) => {
-        const f = i / headTrail.length;
-        ctx.beginPath(); ctx.arc(tx2, ty2, 3 + f * 6, 0, 7);
-        ctx.fillStyle = `rgba(34,224,108,${f * .30})`; ctx.fill();
-      });
-      ctx.beginPath();
-      ctx.arc(ex, ey, Math.min(14, 9.5 + Math.log2(Math.max(1, m)) * 1.4), 0, 7);
-      ctx.fillStyle = "#fff"; ctx.fill();
+      const [px, py] = pts[pts.length - 8];
+      const ang = Math.hypot(ex - px, ey - py) > 1 ? Math.atan2(ey - py, ex - px) : -.4;
+      const poly = (c, v) => { ctx.beginPath(); v.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.scale(1.3, 1.3);
+      const f = 18 + Math.random() * 14;
+      poly("#1475e1", [[-20,-8],[-20 - f,0],[-20,8]]);
+      poly("#7de3ff", [[-20,-4],[-20 - f * .55,0],[-20,4]]);
+      poly("#ed4163", [[-10,-10],[-24,-20],[-19,-6]]);
+      poly("#ed4163", [[-10,10],[-24,20],[-19,6]]);
+      ctx.beginPath(); ctx.moveTo(28, 0); ctx.bezierCurveTo(14,-15,-8,-13,-20,-9);
+      ctx.lineTo(-20, 9); ctx.bezierCurveTo(-8,13,14,15,28,0);
+      const g = ctx.createLinearGradient(0,-12,0,12); g.addColorStop(0,"#fff"); g.addColorStop(1,"#8a97ad");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); ctx.arc(5,0,5.5,0,7); ctx.fillStyle = "#1475e1"; ctx.fill();
+      ctx.strokeStyle = "#213743"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
     }
     return [ex, ey];
   }
@@ -2332,8 +2354,8 @@ function playMines(o) {
   }
   /* 타일 한 칸을 3D flip으로 공개: 뒷면에 내용·종류를 먼저 넣고
      다음 프레임에 .flipped를 붙여 rotateY 전환이 재생되게 한다 */
-  const MINE_GEM = '<svg viewBox="0 0 48 48"><path d="M13 8H35L45 19L24 43L3 19Z" fill="#00e701"/><path d="M13 8l5 11H3zM18 19h12L24 43z" fill="#fff" opacity=".4"/><path d="M35 8l10 11H30z" fill="#000" opacity=".2"/></svg>';
-  const MINE_BOMB = '<svg viewBox="0 0 48 48"><path d="M29 17l8-9" stroke="#b1bad3" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="28" r="15" fill="#ed4163"/><circle cx="16" cy="22" r="4" fill="#fff" opacity=".45"/><circle cx="40" cy="7" r="4" fill="#ffc533"/></svg>';
+  const MINE_GEM = '<svg viewBox="0 0 48 48"><defs><linearGradient id="mgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dff8a"/><stop offset="1" stop-color="#00a813"/></linearGradient></defs><path d="M13 8H35L45 19L24 43L3 19Z" fill="url(#mgA)" stroke="#c9ffd0" stroke-width=".8" stroke-linejoin="round"/><path d="M13 8l5 11H3z" fill="#fff" opacity=".35"/><path d="M13 8h22l-5 11H18z" fill="#fff" opacity=".55"/><path d="M35 8l10 11H30z" fill="#fff" opacity=".15"/><path d="M3 19h15l6 24z" fill="#fff" opacity=".12"/><path d="M45 19H30l-6 24z" fill="#000" opacity=".25"/><path d="M15 11l1.200 3.300 3.300 1.200-3.300 1.200L15 20l-1.200-3.300-3.300-1.200 3.300-1.200z" fill="#fff"/></svg>';
+  const MINE_BOMB = '<svg viewBox="0 0 48 48"><defs><radialGradient id="mbA" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#8f1230"/></radialGradient></defs><path d="M29 17Q32 8 38 8" fill="none" stroke="#d5b98a" stroke-width="3.500" stroke-linecap="round"/><rect x="24" y="11" width="10" height="8" rx="2" transform="rotate(40 29 15)" fill="#7d90ad"/><circle cx="22" cy="28" r="15" fill="url(#mbA)"/><ellipse cx="16" cy="21" rx="5" ry="3" transform="rotate(-38 16 21)" fill="#fff" opacity=".65"/><path d="M40 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffc533"/><circle cx="40" cy="8" r="2.500" fill="#fff"/></svg>';
   function revealCell(c, kind, content, delay) {
     const el = $("mc" + c);
     if (!el || el.classList.contains("flipped")) return;
@@ -4208,6 +4230,7 @@ if (q.get("app") === "1") {
   const result = Number.isInteger(r) && r >= 0 && r <= 36 ? r : 0;
   playRoulette(result);
 }
+
 </script>
 </body>
 </html>
